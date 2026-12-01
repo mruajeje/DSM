@@ -1,41 +1,95 @@
 @model CarGo.Web.ViewModels.LoginViewModel
 
 @{
+    Layout = null;
     ViewData["Title"] = "Iniciar sesión";
 }
 
-<div class="row justify-content-center">
-    <div class="col-sm-10 col-md-7 col-lg-5">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Acceso seguro</span>
-                    <h1 class="h3 mb-2">Bienvenido</h1>
-                    <p class="text-body-secondary mb-0">Accede con tu correo electrónico y tu contraseña.</p>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#9ab14c" />
+    <title>@ViewData["Title"] · CarGo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-cargo-olive d-flex align-items-center justify-content-center min-vh-100 py-4">
+
+    <main class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-9 col-md-6 col-lg-4 text-center">
+
+                <!-- Círculo del logo -->
+                <div class="cargo-logo-circle mb-4 shadow-sm">
+                    <span class="fs-2 fw-semibold">logo</span>
                 </div>
-                <form asp-action="Login" method="post">
+
+                <p class="mb-3 fw-medium">Introduce tus credenciales</p>
+
+                <form asp-action="Login" method="post" class="text-start">
                     @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
                     <input asp-for="ReturnUrl" type="hidden" />
+
                     <div class="mb-3">
-                        <label asp-for="Email" class="form-label fw-semibold"></label>
-                        <input asp-for="Email" type="email" class="form-control form-control-lg" autocomplete="email" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+                        <label asp-for="Email" class="visually-hidden">Usuario o email</label>
+                        <input asp-for="Email" type="email" class="form-control input-cargo" placeholder="Usuario/email..." autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-white fw-semibold small"></span>
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="Password" class="form-label fw-semibold"></label>
-                        <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
+                        <label asp-for="Password" class="visually-hidden">Contraseña</label>
+                        <input asp-for="Password" class="form-control input-cargo" placeholder="Contraseña..." autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-white fw-semibold small"></span>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Iniciar sesión</button>
+
+                    <button type="submit" class="btn btn-cargo-plum-rect w-100 text-uppercase">Iniciar sesión</button>
                 </form>
-                <p class="mt-3 mb-0"><a asp-controller="Usuario" asp-action="Register">Crear cuenta</a></p>
+
+                <div class="mt-3 small">
+                    <a asp-controller="Account" asp-action="ForgotPassword" class="text-white d-block mb-2">¿Has olvidado tu contraseña?</a>
+                    <p class="mb-0">
+                        No tengo cuenta. <a asp-controller="Usuario" asp-action="Register" class="text-white fw-bold">Regístrate</a>.
+                    </p>
+                </div>
+
+                <!-- Bloque inferior "Continúa con" con logos SVG centrados -->
+                <div class="mt-4 pt-2">
+                    <p class="small mb-2">Continúa con:</p>
+                    <div class="bg-white rounded-pill py-2 px-4 d-inline-flex align-items-center justify-content-center gap-4 shadow-sm">
+                        <!-- Google -->
+                        <a href="#" class="social-login-btn" aria-label="Continuar con Google">
+                            <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                        </a>
+                        <!-- Apple -->
+                        <a href="#" class="social-login-btn text-dark" aria-label="Continuar con Apple">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-1.01 2.97 1.07.08 2.16-.53 2.83-1.34z"/>
+                            </svg>
+                        </a>
+                        <!-- Facebook -->
+                        <a href="#" class="social-login-btn" aria-label="Continuar con Facebook">
+                            <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+                                <circle cx="24" cy="24" r="24" fill="#1877F2"/>
+                                <path fill="#ffffff" d="M33.3 31.1l1.1-7.1h-6.8v-4.6c0-1.9 1-3.8 4-3.8h3.1v-6s-2.8-.5-5.5-.5c-5.6 0-9.3 3.4-9.3 9.6V24h-6.2v7.1h6.2V48c1.3.2 2.6.3 3.9.3s2.6-.1 3.9-.3V31.1h5.6z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
             </div>
         </div>
-    </div>
-</div>
+    </main>
 
-@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <partial name="_ValidationScriptsPartial" />
-}
+</body>
+</html>

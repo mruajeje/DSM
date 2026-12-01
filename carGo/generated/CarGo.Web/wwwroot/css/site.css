@@ -349,3 +349,54 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     border-radius: 1.75rem;
     border: none;
 }
+
+/* Botones rectangulares de Auth (Login, Registro, Recuperar) */
+.btn-cargo-plum-rect {
+    background-color: #47273C !important;
+    border-color: #47273C !important;
+    color: #ffffff !important;
+    border-radius: 0.25rem !important;
+    min-height: 46px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-cargo-plum-rect:hover,
+.btn-cargo-plum-rect:focus {
+    background-color: #351c2c !important;
+    border-color: #351c2c !important;
+    color: #ffffff !important;
+}
+
+.btn-cargo-olive-rect {
+    background-color: var(--cargo-olive) !important;
+    border-color: var(--cargo-olive) !important;
+    color: #ffffff !important;
+    border-radius: 0.25rem !important;
+    min-height: 46px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-cargo-olive-rect:hover,
+.btn-cargo-olive-rect:focus {
+    background-color: var(--cargo-olive-dark) !important;
+    color: #ffffff !important;
+}
+
+/* Enlaces de iconos sociales en Login */
+.social-login-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease;
+}
+.social-login-btn:hover {
+    transform: scale(1.08);
+}
