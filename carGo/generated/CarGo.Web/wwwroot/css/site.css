@@ -340,7 +340,7 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     display: inline-block;
 }
 
-/* ===== Clases específicas para Auth y Perfil (Daniela) ===== */
+/*Clases específicas para Auth y Perfil (Daniela) */
 .bg-cargo-olive { background-color: var(--cargo-olive) !important; color: #ffffff; }
 .bg-cargo-plum { background-color: var(--cargo-plum) !important; color: #ffffff; }
 .bg-cargo-gray { background-color: #a8a8a8 !important; color: #ffffff; }
@@ -454,4 +454,25 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
 }
 .social-login-btn:hover {
     transform: scale(1.08);
+}
+
+/*boton color oliva del registro*/
+
+.btn-cargo-olive-rect {
+    background-color: #9ab14c !important;
+    border-color: #9ab14c !important;
+    color: #ffffff !important;
+    border-radius: 0.25rem !important;
+    min-height: 46px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-cargo-olive-rect:hover,
+.btn-cargo-olive-rect:focus {
+    background-color: #82983b !important;
+    border-color: #82983b !important;
+    color: #ffffff !important;
 }

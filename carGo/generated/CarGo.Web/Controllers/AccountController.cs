@@ -76,4 +76,17 @@ public sealed class AccountController : Controller
     [AllowAnonymous]
     [HttpGet]
     public IActionResult AccessDenied() => View();
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult ForgotPassword() => View();
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ForgotPassword(string email)
+    {
+        ViewBag.MensajeEnviado = true;
+        return View();
+    }
 }
