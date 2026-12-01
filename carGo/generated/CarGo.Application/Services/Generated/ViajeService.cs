@@ -75,6 +75,16 @@ public sealed partial class ViajeService : ServiceEntity<Viaje>
     {
         Viaje entity = await _repository.ReadAsync(p_oid)
             ?? throw new ModelException("Viaje not found.");
+
+        var tieneRegistrosAsociados =
+            await _repository.HasRelatedRecordsAsync(p_oid);
+
+        if (tieneRegistrosAsociados)
+        {
+            throw new ModelException(
+                "No se puede eliminar el viaje porque tiene reservas, pasajeros, mensajes o reseñas asociados.");
+        }
+
         await _repository.DeleteAsync(entity);
     }
 

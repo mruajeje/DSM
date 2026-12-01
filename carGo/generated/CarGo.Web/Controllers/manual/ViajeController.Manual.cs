@@ -183,4 +183,46 @@ public partial class ViajeController
         return NoContent();
     /*PROTECTED REGION END*/
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EnviarMensaje(int viajeId, string contenido)
+    {
+        // Obtiene automamicamente el usuario de la sesion
+        int usuarioId = HttpContext.Session.GetUser<UsuarioViewModel>()?.Id ?? 0;
+
+        // Para asegurarse de que el usuario esta logueado
+        if (usuarioId <= 0)
+        {
+            TempData["ErrorMessage"] = "No se ha podido identificar al usuario.";
+            return RedirectToAction(nameof(Details), new { id = viajeId });
+        }
+
+        try
+        {
+            // Llamada al servicio para enviar el mensaje
+            await _mensajeService.EnviarMensajeAsync(
+                viajeId,
+                usuarioId,
+                contenido
+            );
+
+            // Muestra un aviso si se envia correctamente
+            TempData["SuccessMessage"] = "Mensaje enviado correctamente.";
+        }
+        catch (ModelException ex)
+        {
+            // Muestra un aviso si ocurre algun error 
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            // Muestra un aviso si ocurre algun error al enviar el mensaje
+            _logger.LogError(ex, "Error al enviar un mensaje al viaje {Id}", viajeId);
+            TempData["ErrorMessage"] = "No se ha podido enviar el mensaje.";
+        }
+
+        // Redirige a la vista de detalles del viaje
+        return RedirectToAction(nameof(Details), new { id = viajeId });
+    }
 }

@@ -102,4 +102,48 @@ public partial class ReservaController
         return RedirectToAction(nameof(Gestionar));
     /*PROTECTED REGION END*/
     }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    /*PROTECTED REGION ID(ReservaController_SolicitarReserva_POST_attributes) START*/
+    /*PROTECTED REGION END*/
+    public async Task<IActionResult> SolicitarReserva(int viajeId, int numPlazas)
+    {
+        /*PROTECTED REGION ID(ReservaController_SolicitarReserva_POST_body) ENABLED START*/
+
+        // Obtener automáticamente el pasajero autenticado.
+        if (!int.TryParse(User.Identity?.Name, out var pasajeroId))
+        {
+            return Challenge();
+        }
+
+        try
+        {
+            await _reservaService.SolicitarReservaAsync(
+                viajeId,
+                pasajeroId,
+                numPlazas);
+
+            TempData["SuccessMessage"] = "Solicitud de reserva enviada correctamente.";
+        }
+        catch (ModelException ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Error al solicitar una reserva para el viaje {ViajeId}.",
+                viajeId);
+
+            TempData["Error"] = "No se ha podido enviar la solicitud de reserva.";
+        }
+
+        return RedirectToAction("Details", "Viaje", new { id = viajeId });
+
+        /*PROTECTED REGION END*/
+    }
+
 }

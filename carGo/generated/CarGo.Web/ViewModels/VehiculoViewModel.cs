@@ -36,6 +36,8 @@ public sealed class VehiculoViewModel : IValidatableObject
     /*PROTECTED REGION END*/
 
     /*PROTECTED REGION ID(VehiculoViewModel_manual) ENABLED START*/
+    public Microsoft.AspNetCore.Http.IFormFile? Foto { get; set; }
+
     private IEnumerable<ValidationResult> ValidateAdditional(ValidationContext validationContext)
     {
         if (!string.IsNullOrWhiteSpace(MarcaModelo) && MarcaModelo.Trim().Length < 2)

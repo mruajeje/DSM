@@ -69,6 +69,50 @@ public sealed class ViajeRepository : RepositoryBase<Viaje>, IViajeRepository
             session => session.DeleteAsync(entity),
             $"Error deleting {EntityName} entity.");
     }
+    
+    public async Task<bool> HasRelatedRecordsAsync(int viajeId)
+    {
+        try
+        {
+            using var context = OpenSession();
+
+            var session = context.Session;
+
+            var tieneReservas = await session.Query<Reserva>()
+                .AnyAsync(reserva => reserva.Viaje.Id == viajeId);
+
+            if (tieneReservas)
+                return true;
+
+            var tieneMensajes = await session.Query<Mensaje>()
+                .AnyAsync(mensaje => mensaje.Viaje.Id == viajeId);
+
+            if (tieneMensajes)
+                return true;
+
+            var tieneResenas = await session.Query<Resena>()
+                .AnyAsync(resena => resena.Viaje.Id == viajeId);
+
+            if (tieneResenas)
+                return true;
+
+            var tienePasajeros = await session.Query<Viaje>()
+                .Where(viaje => viaje.Id == viajeId)
+                .SelectMany(viaje => viaje.Pasajero)
+                .AnyAsync();
+
+            return tienePasajeros;
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex,
+                "Error checking related records for Viaje {ViajeId}.",
+                viajeId);
+
+            throw new DataException(
+                "Error checking related records for Viaje.", ex);
+        }
+    }
 
     public async Task<IReadOnlyList<Viaje>> ReadFilterByOrigenDestinoAsync(string p_origen, string p_destino)
     {

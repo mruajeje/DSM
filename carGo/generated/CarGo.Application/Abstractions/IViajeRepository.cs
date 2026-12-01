@@ -10,4 +10,5 @@ public interface IViajeRepository : IRepository<Viaje>
     Task<IReadOnlyList<Viaje>> ReadFilterByPreferenciasYEstadoAsync(bool p_permiteMascotas, bool p_permiteEquipaje);
     Task<IReadOnlyList<Viaje>> ReadFilterViajesDisponiblesAsync(DateTime p_fechaMinima);
     Task<IReadOnlyList<Viaje>> ReadFilterByConductorVerificadoAsync();
+    Task<bool> HasRelatedRecordsAsync(int viajeId);
 }

@@ -73,13 +73,31 @@
 
                             @if (esPropietario || esAdmin)
                             {
-                                <form asp-controller="Usuario" asp-action="SubirFotoPerfil" method="post" enctype="multipart/form-data" class="mt-2">
+                                <form asp-controller="Usuario"
+                                    asp-action="ActualizarFoto"
+                                    method="post"
+                                    enctype="multipart/form-data"
+                                    class="mt-2">
+
                                     @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@Model.Id" />
-                                    <label for="foto" class="form-label fw-semibold">Cambiar foto de perfil</label>
+
+                                    <input type="hidden" name="id" value="@Model.Id" />
+
+                                    <label for="Foto" class="form-label fw-semibold">
+                                        Cambiar foto de perfil
+                                    </label>
+
                                     <div class="input-group input-group-sm">
-                                        <input type="file" id="foto" name="foto" accept="image/*" class="form-control" required />
-                                        <button type="submit" class="btn btn-cargo-plum btn-sm">Subir</button>
+                                        <input type="file"
+                                            id="Foto"
+                                            name="Foto"
+                                            accept=".jpg,.jpeg,.png,.webp"
+                                            class="form-control"
+                                            required />
+
+                                        <button type="submit" class="btn btn-cargo-plum btn-sm">
+                                            Subir
+                                        </button>
                                     </div>
                                 </form>
                             }

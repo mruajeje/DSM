@@ -19,19 +19,24 @@ namespace CarGo.Web.Controllers;
 /*PROTECTED REGION END*/
 public partial class ViajeController : Controller
 {
-    /*PROTECTED REGION ID(ViajeController_dependencies) START*/
-    private readonly ViajeService _viajeService;
-    private readonly ILogger<ViajeController> _logger;
-    private readonly CarGo.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWorkFactory;
-    public ViajeController(ViajeService viajeService, CarGo.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory, ILogger<ViajeController>? logger = null)
-    {
-        _viajeService = viajeService;
+    /*PROTECTED REGION ID(ViajeController_dependencies) ENABLED START*/
+private readonly ViajeService _viajeService;
+private readonly MensajeService _mensajeService;
+private readonly ILogger<ViajeController> _logger;
+private readonly CarGo.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWorkFactory;
 
-        _formUnitOfWorkFactory = formUnitOfWorkFactory;
-
-        _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<ViajeController>.Instance;
-    }
-    /*PROTECTED REGION END*/
+public ViajeController(
+    ViajeService viajeService,
+    MensajeService mensajeService,
+    CarGo.Application.Abstractions.IUnitOfWorkFactory formUnitOfWorkFactory,
+    ILogger<ViajeController>? logger = null)
+{
+    _viajeService = viajeService;
+    _mensajeService = mensajeService;
+    _formUnitOfWorkFactory = formUnitOfWorkFactory;
+    _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<ViajeController>.Instance;
+}
+/*PROTECTED REGION END*/
 
     [HttpGet]
     /*PROTECTED REGION ID(ViajeController_Index_GET_attributes) START*/
@@ -50,11 +55,27 @@ public partial class ViajeController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
-    /*PROTECTED REGION ID(ViajeController_Details_GET_body) START*/
+        /*PROTECTED REGION ID(ViajeController_Details_GET_body) ENABLED START*/
         var entity = await _viajeService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
+
+        // Cargar los mensajes del viaje.
+        var mensajes = await _mensajeService.ReadFilterByViajeAsync(id);
+        ViewBag.Mensajes = mensajes;
+
+        // Identificar al usuario que ha iniciado sesión.
+        int.TryParse(User.Identity?.Name, out var usuarioActualId);
+
+        // Comprobar si puede solicitar una reserva.
+        ViewBag.PuedeSolicitarReserva =
+            usuarioActualId > 0 &&
+            entity.Estado == EstadoViaje.Publicado &&
+            entity.NumPlazasDisponibles > 0 &&
+            entity.Conductor?.Id != usuarioActualId;
+
         return View(ViajeAssembler.ToViewModel(entity));
-    /*PROTECTED REGION END*/
+        /*PROTECTED REGION END*/
+    
     }
 
     [HttpGet]

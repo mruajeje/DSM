@@ -7,38 +7,83 @@ public partial class VehiculoController
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SubirFoto(int p_oid, IFormFile? foto)
+    public async Task<IActionResult> SubirFoto(int id, CarGo.Web.ViewModels.VehiculoViewModel model)
     {
+        // El usuario solamente puede cambiar la foto de sus propios vehiculos
+
+        if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId))
+            return Forbid();
+
+        var vehiculo = await _vehiculoService.ReadOIDAsync(id);
+
+        if (vehiculo == null)
+            return NotFound();
+
+        // El admin puede cambiar las de cualquier vehiculo
+        if (!User.IsInRole("Admin") && vehiculo.Propietario?.Id != usuarioSesionId)
+            return Forbid();
+
+        var foto = model.Foto;
+
         if (foto == null || foto.Length == 0)
         {
-            TempData["ErrorMessage"] = "Selecciona una imagen válida antes de subirla.";
-            return RedirectToAction(nameof(Details), new { id = p_oid });
+            TempData["ErrorMessage"] = "Selecciona una imagen válida.";
+            return RedirectToAction(nameof(Details), new { id });
         }
+
+        // Limitamos el tamano a 5MB
+        if (foto.Length > 5 * 1024 * 1024)
+        {
+            TempData["ErrorMessage"] = "La imagen no puede superar los 5 MB.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
 
         var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-        var ext = Path.GetExtension(foto.FileName).ToLowerInvariant();
-        if (!extensionesPermitidas.Contains(ext))
+        var extension = Path.GetExtension(foto.FileName).ToLowerInvariant();
+
+        // Se comprueban las extensiones permitidas
+        if (!extensionesPermitidas.Contains(extension))
         {
             TempData["ErrorMessage"] = "Formato no permitido. Usa JPG, PNG o WEBP.";
-            return RedirectToAction(nameof(Details), new { id = p_oid });
+            return RedirectToAction(nameof(Details), new { id });
         }
 
-        var carpetaUploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "vehiculos");
-        Directory.CreateDirectory(carpetaUploads);
+        // Guardamos la imagen en wwwroot/uploads/vehiculos
+        var carpeta = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            "wwwroot",
+            "uploads",
+            "vehiculos"
+        );
 
-        // Borrar foto anterior si tuviera otra extensión
-        foreach (var antiguo in Directory.GetFiles(carpetaUploads, $"vehiculo_{p_oid}.*"))
+        Directory.CreateDirectory(carpeta);
+
+        var nombreArchivo = $"vehiculo_{id}{extension}";
+        var rutaFisica = Path.Combine(carpeta, nombreArchivo);
+        var rutaGuardada = $"/uploads/vehiculos/{nombreArchivo}";
+
+        try
         {
-            System.IO.File.Delete(antiguo);
-        }
+            // Guardamos su ruta en el atributo Foto de la base de datos
+            await using (var stream = new FileStream(rutaFisica, FileMode.Create))
+            {
+                await foto.CopyToAsync(stream);
+            }
 
-        var rutaDestino = Path.Combine(carpetaUploads, $"vehiculo_{p_oid}{ext}");
-        await using (var stream = new FileStream(rutaDestino, FileMode.Create))
+            await _vehiculoService.ActualizarFotoAsync(id, rutaGuardada);
+
+            TempData["SuccessMessage"] = "Foto del vehículo actualizada correctamente.";
+        }
+        catch (Exception ex)
         {
-            await foto.CopyToAsync(stream);
+            if (System.IO.File.Exists(rutaFisica))
+                System.IO.File.Delete(rutaFisica);
+
+            _logger.LogError(ex, "Error al actualizar la foto del vehículo {Id}", id);
+            TempData["ErrorMessage"] = "No se ha podido actualizar la fotografía.";
         }
 
-        TempData["SuccessMessage"] = "Foto del vehículo subida correctamente.";
-        return RedirectToAction(nameof(Details), new { id = p_oid });
+        return RedirectToAction(nameof(Details), new { id });
     }
 }

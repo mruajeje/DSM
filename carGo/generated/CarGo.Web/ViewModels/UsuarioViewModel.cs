@@ -41,6 +41,8 @@ public sealed class UsuarioViewModel : IValidatableObject
 
     /*PROTECTED REGION ID(UsuarioViewModel_manual) ENABLED START*/
     // Add custom properties and validation here.
+
+    public Microsoft.AspNetCore.Http.IFormFile? Foto { get; set; }
     private IEnumerable<ValidationResult> ValidateAdditional(ValidationContext validationContext)
     {
         yield break;

@@ -85,4 +85,29 @@ public sealed class ReservaRepository : RepositoryBase<Reserva>, IReservaReposit
             throw new DataException("Error executing ReadFilter Reserva.readFilterByEstadoYFecha.", ex);
         }
     }
+
+    // Este metodo busca todas las reservas que coincidan simultaneamente con el identificador
+    // del viaje y del pasajero. Se utiliza para comprobar si un pasajero ya tiene una reserva en un viaje determinado.
+    public async Task<IReadOnlyList<Reserva>> ReadByViajeYPasajeroAsync(int viajeId, int pasajeroId)
+    {
+        try
+        {
+            using var context = OpenSession();
+
+            return await context.Session.Query<Reserva>()
+                .Where(reserva =>
+                    reserva.Viaje.Id == viajeId &&
+                    reserva.Pasajero.Id == pasajeroId)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex,
+                "Error reading reservations for trip {ViajeId} and passenger {PasajeroId}.",
+                viajeId, pasajeroId);
+
+            throw new DataException(
+                "Error reading reservations by trip and passenger.", ex);
+        }
+    }
 }

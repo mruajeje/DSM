@@ -82,41 +82,77 @@ public partial class UsuarioController
     // Subida de foto de perfil del usuario autenticado (o de cualquier usuario si es Admin)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SubirFotoPerfil(int p_oid, IFormFile? foto)
+    public async Task<IActionResult> ActualizarFoto(int id, CarGo.Web.ViewModels.UsuarioViewModel model)
     {
-        if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId)) return Forbid();
+        if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId))
+            return Forbid();
 
-        var destinoId = User.IsInRole("Admin") && p_oid > 0 ? p_oid : usuarioSesionId;
+        if (!User.IsInRole("Admin") && usuarioSesionId != id)
+            return Forbid();
+
+        var foto = model.Foto;
 
         if (foto == null || foto.Length == 0)
         {
-            TempData["Error"] = "Selecciona una imagen válida para tu perfil.";
-            return RedirectToAction(nameof(Details), new { id = destinoId });
+            TempData["Error"] = "Selecciona una imagen válida.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        if (foto.Length > 5 * 1024 * 1024)
+        {
+            TempData["Error"] = "La imagen no puede superar los 5 MB.";
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         var extensionesPermitidas = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-        var ext = Path.GetExtension(foto.FileName).ToLowerInvariant();
-        if (!extensionesPermitidas.Contains(ext))
+        var extension = Path.GetExtension(foto.FileName).ToLowerInvariant();
+
+        if (!extensionesPermitidas.Contains(extension))
         {
             TempData["Error"] = "Formato no permitido. Usa JPG, PNG o WEBP.";
-            return RedirectToAction(nameof(Details), new { id = destinoId });
+            return RedirectToAction(nameof(Details), new { id });
         }
 
-        var carpetaUploads = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "usuarios");
-        Directory.CreateDirectory(carpetaUploads);
+        var usuario = await _usuarioService.ReadOIDAsync(id);
 
-        foreach (var antiguo in Directory.GetFiles(carpetaUploads, $"usuario_{destinoId}.*"))
+        if (usuario == null)
+            return NotFound();
+
+        var carpeta = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            "wwwroot",
+            "uploads",
+            "usuarios"
+        );
+
+        Directory.CreateDirectory(carpeta);
+
+        foreach (var antiguo in Directory.GetFiles(carpeta, $"usuario_{id}.*"))
         {
             System.IO.File.Delete(antiguo);
         }
 
-        var rutaDestino = Path.Combine(carpetaUploads, $"usuario_{destinoId}{ext}");
-        await using (var stream = new FileStream(rutaDestino, FileMode.Create))
+        var nombreArchivo = $"usuario_{id}{extension}";
+        var rutaFisica = Path.Combine(carpeta, nombreArchivo);
+        var rutaGuardada = $"/uploads/usuarios/{nombreArchivo}";
+
+        await using (var stream = new FileStream(rutaFisica, FileMode.Create))
         {
             await foto.CopyToAsync(stream);
         }
 
-        TempData["Exito"] = "Foto de perfil actualizada correctamente.";
-        return RedirectToAction(nameof(Details), new { id = destinoId });
+        try
+        {
+            await _usuarioService.ActualizarFotoAsync(id, rutaGuardada);
+            TempData["Exito"] = "Foto de perfil actualizada correctamente.";
+        }
+        catch (Exception ex)
+        {
+            System.IO.File.Delete(rutaFisica);
+            _logger.LogError(ex, "Error al actualizar la foto del usuario {Id}", id);
+            TempData["Error"] = "No se ha podido actualizar la fotografía.";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 }

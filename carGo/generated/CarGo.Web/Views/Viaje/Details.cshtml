@@ -428,6 +428,126 @@ else
         </div>
     </div>
 
+    @if (ViewBag.PuedeSolicitarReserva == true)
+    {
+        <div class="container my-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h4 class="mb-3">Solicitar reserva</h4>
+
+                    <p class="text-muted">
+                        Hay @Model.NumPlazasDisponibles plazas disponibles en este viaje.
+                    </p>
+
+                    <form asp-controller="Reserva"
+                          asp-action="SolicitarReserva"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="viajeId" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label for="numPlazas" class="form-label fw-semibold">
+                                Número de plazas que deseas reservar
+                            </label>
+
+                            <input type="number"
+                                   id="numPlazas"
+                                   name="numPlazas"
+                                   class="form-control"
+                                   min="1"
+                                   max="@Model.NumPlazasDisponibles"
+                                   value="1"
+                                   required />
+                        </div>
+
+                        <button type="submit"
+                                class="btn text-white rounded-pill px-4"
+                                style="background-color: #3d2138;">
+                            Enviar solicitud
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- CHAT DEL VIAJE -->
+    <div class="container my-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header text-white rounded-top-4"
+                style="background-color: #3d2138;">
+                <h4 class="mb-0">Chat del viaje</h4>
+                <small>Comunícate con el conductor y los pasajeros</small>
+            </div>
+
+            <div class="card-body">
+                @{
+                    var mensajesChat = ViewBag.Mensajes as IEnumerable<CarGo.Domain.Entities.Mensaje>
+                        ?? Enumerable.Empty<CarGo.Domain.Entities.Mensaje>();
+                }
+
+                <div class="mb-4" style="max-height: 350px; overflow-y: auto;">
+                    @if (!mensajesChat.Any())
+                    {
+                        <p class="text-muted text-center py-4">
+                            Todavía no hay mensajes en este viaje.
+                        </p>
+                    }
+                    else
+                    {
+                        @foreach (var mensaje in mensajesChat.OrderBy(m => m.FechaHora))
+                        {
+                            <div class="border rounded-3 p-3 mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@mensaje.Remitente?.NombreCompleto</strong>
+                                    <small class="text-muted">
+                                        @mensaje.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                                    </small>
+                                </div>
+                                <p class="mb-0 mt-2">
+                                    @mensaje.Contenido
+                                </p>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <hr />
+
+                <form asp-controller="Viaje"
+                    asp-action="EnviarMensaje"
+                    method="post">
+
+                    <input type="hidden" name="viajeId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="contenido" class="form-label fw-semibold">
+                            Escribe un mensaje
+                        </label>
+
+                        <textarea id="contenido"
+                                name="contenido"
+                                class="form-control"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Escribe aquí tu mensaje..."
+                                required></textarea>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit"
+                                class="btn text-white rounded-pill px-4"
+                                style="background-color: #3d2138;">
+                            Enviar mensaje
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal emergente con el perfil del pasajero -->
     <div class="modal fade cargo-passenger-modal" id="modalPerfilPasajero" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 390px;">

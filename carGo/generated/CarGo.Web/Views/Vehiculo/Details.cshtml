@@ -75,14 +75,31 @@
             <div class="card-header bg-body p-3">
                 <h2 class="h6 mb-0">Foto del vehículo</h2>
             </div>
-            <form asp-action="SubirFoto" method="post" enctype="multipart/form-data" class="card-body p-3">
+            <form asp-action="SubirFoto"
+                method="post"
+                enctype="multipart/form-data"
+                class="card-body p-3">
+
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="p_oid" value="@Model.Id" />
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
                 <div class="mb-3">
-                    <label for="foto" class="form-label">Seleccionar imagen (JPG, PNG, WEBP)</label>
-                    <input type="file" id="foto" name="foto" accept="image/*" class="form-control" required />
+                    <label for="Foto" class="form-label">
+                        Seleccionar imagen (JPG, PNG, WEBP)
+                    </label>
+
+                    <input type="file"
+                        id="Foto"
+                        name="Foto"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        class="form-control"
+                        required />
                 </div>
-                <button type="submit" class="btn btn-outline-primary w-100">Subir foto</button>
+
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    Subir foto
+                </button>
             </form>
         </div>
     </div>
