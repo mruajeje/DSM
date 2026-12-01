@@ -1,7 +1,7 @@
 @model CarGo.Web.ViewModels.UsuarioViewModel
 
 @{
-    ViewData["Title"] = "Detalles";
+    ViewData["Title"] = "Mi perfil";
     var esAdmin = User.IsInRole("Admin");
     var esPropietario = User.Identity?.Name == Model.Id.ToString();
 
@@ -18,99 +18,189 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                <div>
-                    <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Detalles</span>
-                    <h1 class="h3 mb-1">Usuario</h1>
-                    <p class="text-body-secondary mb-0">Información completa del registro.</p>
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="cargo-profile-wrapper shadow-sm">
+
+            <!--PÁGINA PERFIL -->
+            <div id="vistaPerfil">
+                <!-- Avatar izquierda + Nombre y botón Ajustes derecha -->
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="flex-shrink-0">
+                        @if (urlAvatar != null)
+                        {
+                            <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle cargo-avatar-md shadow-sm" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle cargo-avatar-md d-flex align-items-center justify-content-center shadow-sm">
+                                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                                </svg>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="flex-grow-1 text-truncate">
+                        <h1 class="h5 fw-bold mb-2 text-white text-truncate">@Model.NombreCompleto</h1>
+                        @if (esPropietario || esAdmin)
+                        {
+                            <button type="button" class="btn btn-cargo-plum btn-sm px-3 gap-2" onclick="mostrarAjustes(true)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                </svg>
+                                <span>Ajustes</span>
+                            </button>
+                        }
+                    </div>
                 </div>
-                <div class="flex-shrink-0">
-                    @if (urlAvatar != null)
-                    {
-                        <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle shadow-sm" style="width: 84px; height: 84px; object-fit: cover;" />
-                    }
-                    else
-                    {
-                        var inicial = !string.IsNullOrWhiteSpace(Model.NombreCompleto)
-                            ? Model.NombreCompleto.Substring(0, 1).ToUpper()
-                            : "U";
-                        <div class="rounded-circle bg-secondary-subtle text-secondary d-flex align-items-center justify-content-center shadow-sm" style="width: 84px; height: 84px; font-size: 2rem; font-weight: 600;">
-                            @inicial
+
+                <hr class="cargo-divider" />
+
+                <!-- Botones del Perfil -->
+                <div class="d-grid">
+                    <button type="button" class="btn btn-cargo-olive justify-content-start px-4" data-bs-toggle="collapse" data-bs-target="#collapseDatosUsuario" aria-expanded="false">
+                        Accesibilidad y mis datos
+                    </button>
+
+                    <!-- Desplegable con los datos del usuario, subida de foto y DNI -->
+                    <div class="collapse mt-2" id="collapseDatosUsuario">
+                        <div class="card card-body text-dark small">
+                            <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+                            <p class="mb-1"><strong>Teléfono:</strong> @(Model.Telefono ?? "No indicado")</p>
+                            <p class="mb-2"><strong>Verificación:</strong> @Model.EstadoVerificacion</p>
+
+                            @if (esPropietario || esAdmin)
+                            {
+                                <form asp-controller="Usuario" asp-action="SubirFotoPerfil" method="post" enctype="multipart/form-data" class="mt-2">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="p_oid" value="@Model.Id" />
+                                    <label for="foto" class="form-label fw-semibold">Cambiar foto de perfil</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="file" id="foto" name="foto" accept="image/*" class="form-control" required />
+                                        <button type="submit" class="btn btn-cargo-plum btn-sm">Subir</button>
+                                    </div>
+                                </form>
+                            }
+
+                            @if (esPropietario && string.IsNullOrWhiteSpace(Model.Dni))
+                            {
+                                <form asp-controller="Usuario" asp-action="VerificarDni" method="post" class="mt-3">
+                                    <input type="hidden" name="p_oid" value="@Model.Id" />
+                                    <label for="p_dni" class="form-label fw-semibold">Verificar mi DNI</label>
+                                    <div class="input-group input-group-sm">
+                                        <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" required />
+                                        <button type="submit" class="btn btn-cargo-olive btn-sm">Verificar</button>
+                                    </div>
+                                </form>
+                            }
                         </div>
-                    }
+                    </div>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Viaje" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis viajes</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Resena" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis reseñas</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Vehiculo" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis coches</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Notificacion" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Notificaciones</a>
                 </div>
             </div>
-            <div class="card-body p-4">
-                <dl class="row mb-0 gy-2">
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.NombreCompleto)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.NombreCompleto)</dd>
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Email)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Email)</dd>
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Telefono)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Telefono)</dd>
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Dni)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Dni)</dd>
-                    @if (esAdmin)
-                    {
-                        <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.EsAdmin)</dt>
-                        <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.EsAdmin)</dd>
-                    }
-                    <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.EstadoVerificacion)</dt>
-                    <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.EstadoVerificacion)</dd>
-                </dl>
 
-                @if (esPropietario || esAdmin)
+            <!-- AJUSTES  -->
+            <div id="vistaAjustes" class="d-none text-center">
+                <div class="text-start mb-2">
+                    <button type="button" class="btn btn-sm btn-cargo-outline border-white text-white" onclick="mostrarAjustes(false)">
+                        &larr; Volver al perfil
+                    </button>
+                </div>
+
+                <!-- Avatar grande centrado -->
+                @if (urlAvatar != null)
                 {
-                    <hr class="my-4" />
-                    <h2 class="h5">Foto de perfil</h2>
-                    <p class="text-body-secondary">Sube una imagen en formato JPG, PNG o WEBP para actualizar tu avatar.</p>
-                    <form asp-controller="Usuario" asp-action="SubirFotoPerfil" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle cargo-avatar-lg mx-auto mb-2 shadow-sm" />
+                }
+                else
+                {
+                    <div class="rounded-circle cargo-avatar-lg mx-auto mb-2 d-flex align-items-center justify-content-center shadow-sm">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                        </svg>
+                    </div>
+                }
+
+                <!-- Valoración de 4/5 estrellas -->
+                <div class="fs-4 mb-3" aria-label="Valoración 4 de 5 estrellas">
+                    <span class="cargo-star-filled">&#9733;</span>
+                    <span class="cargo-star-filled">&#9733;</span>
+                    <span class="cargo-star-filled">&#9733;</span>
+                    <span class="cargo-star-filled">&#9733;</span>
+                    <span class="cargo-star-empty">&#9733;</span>
+                </div>
+
+                <!-- Botones de Ajustes -->
+                <div class="d-grid text-start">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-cargo-olive justify-content-start px-4">Editar perfil</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Home" asp-action="Privacy" class="btn btn-cargo-olive justify-content-start px-4">Tu privacidad</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Sobre nosotros</a>
+
+                    <hr class="cargo-divider" />
+                    <a asp-controller="Notificacion" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Ayuda</a>
+                </div>
+
+                <hr class="cargo-divider mt-3" />
+
+                <!-- Botón rojo Cerrar Sesión (abre el modal del mockup) -->
+                @if (esPropietario)
+                {
+                    <button type="button" class="btn btn-cargo-danger px-4 mt-2" data-bs-toggle="modal" data-bs-target="#modalCerrarSesion">
+                        Cerrar sesión
+                    </button>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMACIÓN CERRAR SESIÓN -->
+<div class="modal fade" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 p-3 shadow">
+            <div class="modal-header border-0 p-0 pb-2 justify-content-end">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-center px-2 pt-0">
+                <div id="modalCerrarSesionLabel" class="cargo-logout-box mb-3">
+                    ¿Estás seguro de que quieres cerrar sesión?
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-cargo-purple flex-fill" data-bs-dismiss="modal">Cancelar</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="flex-fill m-0">
                         @Html.AntiForgeryToken()
-                        <input type="hidden" name="p_oid" value="@Model.Id" />
-                        <div class="col-sm-7 col-md-5">
-                            <label for="foto" class="form-label">Archivo de imagen</label>
-                            <input type="file" id="foto" name="foto" accept="image/*" class="form-control" required />
-                        </div>
-                        <div class="col-sm-auto">
-                            <button type="submit" class="btn btn-outline-primary">Subir foto</button>
-                        </div>
+                        <button type="submit" class="btn btn-cargo-danger w-100">Cerrar sesión</button>
                     </form>
-                }
-
-                @if (esPropietario && string.IsNullOrWhiteSpace(Model.Dni))
-                {
-                    <hr class="my-4" />
-                    <h2 class="h5">Verificar mi DNI</h2>
-                    <p class="text-body-secondary">Indica tu DNI (8 números y la letra). Una vez guardado no se puede cambiar y queda pendiente de revisión.</p>
-                    <form asp-controller="Usuario" asp-action="VerificarDni" method="post" class="row g-2 align-items-end">
-                        <input type="hidden" name="p_oid" value="@Model.Id" />
-                        <div class="col-sm-6 col-md-4">
-                            <label for="p_dni" class="form-label">DNI</label>
-                            <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" required />
-                        </div>
-                        <div class="col-sm-auto">
-                            <button type="submit" class="btn btn-primary">Verificar DNI</button>
-                        </div>
-                    </form>
-                }
-            </div>
-            <div class="card-footer bg-body p-4">
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-                    @if (esAdmin)
-                    {
-                        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
-                    }
-                    else
-                    {
-                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Volver al inicio</a>
-                    }
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function mostrarAjustes(verAjustes) {
+            document.getElementById('vistaPerfil').classList.toggle('d-none', verAjustes);
+            document.getElementById('vistaAjustes').classList.toggle('d-none', !verAjustes);
+        }
+    </script>
+}

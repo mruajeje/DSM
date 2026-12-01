@@ -476,3 +476,43 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     border-color: #82983b !important;
     color: #ffffff !important;
 }
+
+/*Estilos del perfil y de ajustes */
+.cargo-profile-wrapper {
+    background-color: #a8a8a8;
+    color: #ffffff;
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+}
+
+.cargo-avatar-md {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    background-color: #e5e5e5;
+    color: #3d2138;
+}
+
+.cargo-avatar-lg {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    background-color: #e5e5e5;
+    color: #3d2138;
+}
+
+.cargo-divider {
+    border-top: 1px solid rgba(61, 33, 56, 0.35);
+    margin-block: 0.75rem;
+}
+
+.cargo-star-filled { color: #ffd43b; }
+.cargo-star-empty { color: #e9ecef; }
+
+.cargo-logout-box {
+    background-color: #a8a8a8;
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+}
