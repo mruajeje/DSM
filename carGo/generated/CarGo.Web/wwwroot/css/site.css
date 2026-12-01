@@ -282,3 +282,70 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     color: #222222;
     display: inline-block;
 }
+
+/*Clases específicas para Auth y Perfil (daniela)*/
+.bg-cargo-olive { background-color: var(--cargo-olive) !important; color: #ffffff; }
+.bg-cargo-plum { background-color: var(--cargo-plum) !important; color: #ffffff; }
+.bg-cargo-gray { background-color: #a8a8a8 !important; color: #ffffff; }
+
+.input-cargo {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 0.75rem;
+    min-height: 44px;
+    padding-inline: 1rem;
+    color: #212529;
+}
+.input-cargo:focus {
+    box-shadow: 0 0 0 0.25rem rgba(61, 33, 56, 0.35);
+}
+
+.cargo-logo-circle {
+    width: 130px;
+    height: 130px;
+    background-color: #e5e5e5;
+    color: #222222;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+}
+.cargo-logo-circle-sm {
+    width: 72px;
+    height: 72px;
+    font-size: 0.9rem;
+}
+
+.btn-cargo-danger {
+    background-color: var(--cargo-danger);
+    border-color: var(--cargo-danger);
+    color: #ffffff;
+    border-radius: 999px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+.btn-cargo-danger:hover { background-color: #9e1616; color: #ffffff; }
+
+.btn-cargo-purple {
+    background-color: #5b2ce6;
+    border-color: #5b2ce6;
+    color: #ffffff;
+    border-radius: 999px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+.btn-cargo-purple:hover { background-color: #4820bd; color: #ffffff; }
+
+.card-cargo-recover {
+    background-color: var(--cargo-olive);
+    color: #ffffff;
+    border-radius: 1.75rem;
+    border: none;
+}
