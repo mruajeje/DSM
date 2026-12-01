@@ -9,6 +9,7 @@ public partial class Vehiculo
     public virtual string MarcaModelo { get; set; } = string.Empty;
     public virtual string Matricula { get; set; } = string.Empty;
     public virtual string? InformacionAdicional { get; set; }
+    public virtual string? Foto { get; set; }
     public virtual Usuario Propietario { get; set; } = null!;
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);

@@ -2,6 +2,7 @@
 using CarGo.Application.Abstractions;
 using CarGo.Application.Exceptions;
 using CarGo.Application.Services;
+using CarGo.Application.UseCases.Reserva;
 using CarGo.Domain.Entities;
 using CarGo.Domain.Enums;
 using Moq;
@@ -14,7 +15,8 @@ public class ViajeServiceReservaTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IReservaRepository> _reservaRepoMock;
     private readonly Mock<IViajeRepository> _viajeRepoMock;
-    private readonly ViajeService _service;
+    private readonly ReservaService _service;
+    private readonly ReservaUseCase _useCase;
 
     public ViajeServiceReservaTests()
     {
@@ -25,7 +27,8 @@ public class ViajeServiceReservaTests
         _unitOfWorkMock.Setup(u => u.ReservaRepository).Returns(_reservaRepoMock.Object);
         _unitOfWorkMock.Setup(u => u.ViajeRepository).Returns(_viajeRepoMock.Object);
 
-        _service = new ViajeService(_unitOfWorkMock.Object);
+        _service = new ReservaService(_unitOfWorkMock.Object);
+        _useCase = new ReservaUseCase(_unitOfWorkMock.Object);
     }
 
     [Fact]
@@ -39,7 +42,7 @@ public class ViajeServiceReservaTests
         _reservaRepoMock.Setup(r => r.ReadAsync(5)).ReturnsAsync(reserva);
 
         // Act
-        await _service.Reserva_rechazarPasajeroAsync(5, conductorId);
+        await _service.RechazarPasajeroAsync(5, conductorId);
 
         // Assert
         Assert.Equal(EstadoReserva.Rechazada, reserva.Estado);
@@ -56,7 +59,7 @@ public class ViajeServiceReservaTests
         _reservaRepoMock.Setup(r => r.ReadAsync(5)).ReturnsAsync(reserva);
 
         // Act & Assert
-        await Assert.ThrowsAsync<ModelException>(() => _service.Reserva_rechazarPasajeroAsync(5, 99));
+        await Assert.ThrowsAsync<ModelException>(() => _service.RechazarPasajeroAsync(5, 99));
     }
 
     [Fact]
@@ -82,7 +85,7 @@ public class ViajeServiceReservaTests
         _reservaRepoMock.Setup(r => r.ReadAsync(8)).ReturnsAsync(reserva);
 
         // Act
-        await _service.Reserva_cancelarReservaAsync(8, pasajeroId);
+        await _useCase.CancelarReservaAsync(8, pasajeroId);
 
         // Assert
         Assert.Equal(EstadoReserva.Cancelada, reserva.Estado);

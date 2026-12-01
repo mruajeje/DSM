@@ -12,14 +12,13 @@ public sealed class ViajeServiceAceptarPasajeroTests
     private const int ConductorId = 10;
     private const int PasajeroId = 20;
 
-
     // TEST 1: Aceptar una reserva correctamente
     [Fact]
     public async Task AceptarPasajero_ReservaValida_AceptaYActualizaTodo()
     {
         var ctx = CrearContexto(plazasViaje: 4, plazasReserva: 2);
 
-        await ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
+        await ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
 
         Assert.Equal(EstadoReserva.Aceptada, ctx.Reserva.Estado);
         Assert.Equal(2, ctx.Viaje.NumPlazasDisponibles);
@@ -35,7 +34,6 @@ public sealed class ViajeServiceAceptarPasajeroTests
         Assert.Equal(0, ctx.UnitOfWork.RollbackCount);
     }
 
-
     // TEST 2: Reserva inexistente
     [Fact]
     public async Task AceptarPasajero_ReservaInexistente_LanzaError()
@@ -43,13 +41,12 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto();
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(999, ConductorId));
+            () => ctx.Service.AceptarPasajeroAsync(999, ConductorId));
 
         Assert.Equal(0, ctx.UnitOfWork.CommitCount);
         Assert.Equal(1, ctx.UnitOfWork.RollbackCount);
         Assert.Empty(ctx.UnitOfWork.Notificaciones.Items);
     }
-
 
     // TEST 3: Solo se aceptan reservas pendientes
     [Theory]
@@ -61,11 +58,10 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto(estadoReserva: estado);
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
+            () => ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
 
         AssertNadaCambio(ctx, estado, plazasEsperadas: 4);
     }
-
 
     // TEST 4: El viaje debe estar publicado
     [Theory]
@@ -77,11 +73,10 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto(estadoViaje: estadoViaje);
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
+            () => ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
 
         AssertNadaCambio(ctx, EstadoReserva.Pendiente, plazasEsperadas: 4);
     }
-
 
     // TEST 5: Quien acepta debe ser el conductor
     [Fact]
@@ -90,11 +85,10 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto();
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, PasajeroId));
+            () => ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, PasajeroId));
 
         AssertNadaCambio(ctx, EstadoReserva.Pendiente, plazasEsperadas: 4);
     }
-
 
     // TEST 6: Plazas insuficientes
     [Fact]
@@ -103,11 +97,10 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto(plazasViaje: 1, plazasReserva: 2);
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
+            () => ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
 
         AssertNadaCambio(ctx, EstadoReserva.Pendiente, plazasEsperadas: 1);
     }
-
 
     // TEST 7: Justo las plazas que quedan
     [Fact]
@@ -115,13 +108,12 @@ public sealed class ViajeServiceAceptarPasajeroTests
     {
         var ctx = CrearContexto(plazasViaje: 2, plazasReserva: 2);
 
-        await ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
+        await ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
 
         Assert.Equal(0, ctx.Viaje.NumPlazasDisponibles);
         Assert.Equal(EstadoReserva.Aceptada, ctx.Reserva.Estado);
         Assert.Equal(1, ctx.UnitOfWork.CommitCount);
     }
-
 
     // TEST 8: Reserva sin plazas solicitadas
     [Fact]
@@ -130,7 +122,7 @@ public sealed class ViajeServiceAceptarPasajeroTests
         var ctx = CrearContexto(plazasReserva: 0);
 
         await Assert.ThrowsAsync<ModelException>(
-            () => ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
+            () => ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId));
 
         AssertNadaCambio(ctx, EstadoReserva.Pendiente, plazasEsperadas: 4);
     }
@@ -143,12 +135,11 @@ public sealed class ViajeServiceAceptarPasajeroTests
         ctx.Viaje.Pasajero.Add(ctx.Pasajero);
         ctx.Pasajero.Viajespasajero.Add(ctx.Viaje);
 
-        await ctx.Service.Reserva_aceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
+        await ctx.Service.AceptarPasajeroAsync(ctx.Reserva.Id, ConductorId);
 
         Assert.Single(ctx.Viaje.Pasajero, u => u.Id == PasajeroId);
         Assert.Single(ctx.Pasajero.Viajespasajero, v => v.Id == ctx.Viaje.Id);
     }
-
 
     private static void AssertNadaCambio(Contexto ctx, EstadoReserva estadoReserva, int plazasEsperadas)
     {
@@ -195,17 +186,15 @@ public sealed class ViajeServiceAceptarPasajeroTests
             new FakeRepo<Usuario>(u => u.Id, conductor, pasajero),
             new FakeRepo<Notificacion>(n => n.Id));
 
-        return new Contexto(new ViajeService(uow), uow, viaje, reserva, pasajero);
+        return new Contexto(new ReservaService(uow), uow, viaje, reserva, pasajero);
     }
 
     private sealed record Contexto(
-        ViajeService Service,
+        ReservaService Service,
         FakeUnitOfWork UnitOfWork,
         Viaje Viaje,
         Reserva Reserva,
         Usuario Pasajero);
-
-
 
     private class FakeRepo<T> where T : class
     {
@@ -299,8 +288,6 @@ public sealed class ViajeServiceAceptarPasajeroTests
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
-
-    // Adaptadores: cada interfaz de repositorio delega en el FakeRepo generico.
 
     private sealed class FakeReservaRepo : IReservaRepository
     {

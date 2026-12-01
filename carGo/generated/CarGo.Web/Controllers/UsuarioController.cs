@@ -78,7 +78,7 @@ public partial class UsuarioController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(CarGo.Web.ViewModels.UsuarioViewModel model)
     {
-    /*PROTECTED REGION ID(UsuarioController_Create_POST_body) START*/
+    /*PROTECTED REGION ID(UsuarioController_Create_POST_body) ENABLED START*/
 
         ModelState.Remove(nameof(model.Telefono)); // Campo fuera del contrato Create de Application.
         ModelState.Remove(nameof(model.Dni)); // Campo fuera del contrato Create de Application.
@@ -87,7 +87,7 @@ public partial class UsuarioController : Controller
 
         try
         {
-            await _usuarioService.NewAsync(model.NombreCompleto, model.Email, model.Password!, model.EsAdmin, model.EstadoVerificacion);
+            await _usuarioService.NewAsync(model.NombreCompleto, model.Email, model.Password!, model.EsAdmin, model.EstadoVerificacion, string.Empty);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -135,7 +135,7 @@ public partial class UsuarioController : Controller
         Usuario createdUser;
         try
         {
-            createdUser = await _usuarioService.NewAsync(model.NombreCompleto, model.Email, model.Password!, model.EsAdmin, model.EstadoVerificacion);
+            createdUser = await _usuarioService.NewAsync(model.NombreCompleto, model.Email, model.Password!, model.EsAdmin, model.EstadoVerificacion, string.Empty);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
@@ -205,7 +205,7 @@ public partial class UsuarioController : Controller
         try
         {
             // Contraseña opcional: si viene vacía se conserva la actual
-            await _usuarioService.ModifyAsync(id, model.NombreCompleto, model.Email, (string.IsNullOrEmpty(model.Password) ? stored.Password : model.Password), esAdmin, estado);
+            await _usuarioService.ModifyAsync(id, model.NombreCompleto, model.Email, (string.IsNullOrEmpty(model.Password) ? stored.Password : model.Password), esAdmin, estado, stored.Foto ?? string.Empty);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

@@ -11,7 +11,7 @@ public partial class ReservaController
     [HttpGet]
     public async Task<IActionResult> Gestionar(bool mias = false)
     {
-        var reservas = (await _viajeService.Reserva_readAllAsync())
+        var reservas = (await _reservaService.ReadAllAsync())
             .Select(ReservaAssembler.ToViewModel)
             .ToList();
 
@@ -47,7 +47,7 @@ public partial class ReservaController
             return View(modelo);
         }
 
-        var resultados = await _viajeService.Reserva_readFilterByEstadoYFechaAsync(estado.Value, inicio, fin);
+        var resultados = await _reservaService.ReadFilterByEstadoYFechaAsync(estado.Value, inicio, fin);
         modelo.Buscado = true;
         modelo.Resultados = resultados.Select(ReservaAssembler.ToViewModel).ToList();
         return View(modelo);

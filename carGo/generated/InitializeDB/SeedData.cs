@@ -1,5 +1,6 @@
 ﻿using CarGo.Application.Services;
 using CarGo.Application.UseCases.Pago;
+using CarGo.Application.UseCases.Reserva;
 using CarGo.Domain.Entities;
 using CarGo.Domain.ValueObjects;
 using CarGo.Domain.Enums;
@@ -23,7 +24,7 @@ public static class SeedData
             using var unitOfWorkFactory = new UnitOfWorkFactory(cfg, loggerFactory);
 
             var usuarioService = new UsuarioService(unitOfWorkFactory);
-            var sampleUsuario = await usuarioService.NewAsync("Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente);
+            var sampleUsuario = await usuarioService.NewAsync("Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente, string.Empty);
             var sampleUsuarioLoginToken = await usuarioService.LoginEmailAsync(sampleUsuario.Id, "Password123!");
             Ensure(!string.IsNullOrWhiteSpace(sampleUsuarioLoginToken), "Usuario.loginEmail returns a login token for sampleUsuario.");
             var sampleUsuarioReadBack = await usuarioService.ReadOIDAsync(sampleUsuario.Id);
@@ -34,7 +35,7 @@ public static class SeedData
             Ensure(sampleUsuarioReadFilterByEmailResult is not null, "Usuario.readFilterByEmail filter executes.");
             var sampleUsuarioReadFilterByDniResult = await usuarioService.ReadFilterByDniAsync("Sample Usuario Dni");
             Ensure(sampleUsuarioReadFilterByDniResult is not null, "Usuario.readFilterByDni filter executes.");
-            await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente);
+            await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente, string.Empty);
             Ensure(await usuarioService.ReadOIDAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var vehiculoService = new VehiculoService(unitOfWorkFactory);
@@ -69,17 +70,18 @@ public static class SeedData
             await viajeService.ModifyAsync(sampleViaje.Id, new Ubicacion { Ciudad = "Sample Ubicacion Ciudad", Direccion = "Sample Ubicacion Direccion", Latitud = 5.5, Longitud = 5.5 }, new Ubicacion { Ciudad = "Sample Ubicacion Ciudad", Direccion = "Sample Ubicacion Direccion", Latitud = 5.5, Longitud = 5.5 }, new DateTime(2026, 1, 5, 9, 0, 0), 5, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 5.5 }, true, true, EstadoViaje.Publicado);
             Ensure(await viajeService.ReadOIDAsync(sampleViaje.Id) is not null, "Viaje modify keeps the entity readable.");
 
-            var sampleReserva = await viajeService.Reserva_newAsync(6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), sampleViaje.Id, sampleUsuario.Id);
+            var reservaService = new ReservaService(unitOfWorkFactory);
+            var sampleReserva = await reservaService.NewAsync(6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), sampleViaje.Id, sampleUsuario.Id);
             Ensure(sampleReserva.Viaje?.Equals(sampleViaje) == true, "Reserva.new relates sampleReserva and sampleViaje.");
             Ensure(sampleReserva.Pasajero?.Equals(sampleUsuario) == true, "Reserva.new relates sampleReserva and sampleUsuario.");
-            var sampleReservaReadBack = await viajeService.Reserva_readOIDAsync(sampleReserva.Id);
+            var sampleReservaReadBack = await reservaService.ReadOIDAsync(sampleReserva.Id);
             Ensure(sampleReservaReadBack is not null, "Reserva read by OID returns the generated entity.");
-            var sampleReservaReadAll = await viajeService.Reserva_readAllAsync();
+            var sampleReservaReadAll = await reservaService.ReadAllAsync();
             Ensure(sampleReservaReadAll.Count > 0, "Reserva read all returns generated data.");
-            var sampleReservaReadFilterByEstadoYFechaResult = await viajeService.Reserva_readFilterByEstadoYFechaAsync(EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), new DateTime(2026, 1, 6, 9, 0, 0));
+            var sampleReservaReadFilterByEstadoYFechaResult = await reservaService.ReadFilterByEstadoYFechaAsync(EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), new DateTime(2026, 1, 6, 9, 0, 0));
             Ensure(sampleReservaReadFilterByEstadoYFechaResult is not null, "Reserva.readFilterByEstadoYFecha filter executes.");
-            await viajeService.Reserva_modifyAsync(sampleReserva.Id, 6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0));
-            Ensure(await viajeService.Reserva_readOIDAsync(sampleReserva.Id) is not null, "Reserva modify keeps the entity readable.");
+            await reservaService.ModifyAsync(sampleReserva.Id, 6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0));
+            Ensure(await reservaService.ReadOIDAsync(sampleReserva.Id) is not null, "Reserva modify keeps the entity readable.");
 
             var pagoService = new PagoService(unitOfWorkFactory);
             var samplePago = await pagoService.NewAsync(new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 7.5 }, new DateTime(2026, 1, 7, 9, 0, 0), EstadoPago.Pendiente, sampleReserva.Id);
@@ -99,6 +101,8 @@ public static class SeedData
             Ensure(sampleMensajeReadBack is not null, "Mensaje read by OID returns the generated entity.");
             var sampleMensajeReadAll = await mensajeService.ReadAllAsync();
             Ensure(sampleMensajeReadAll.Count > 0, "Mensaje read all returns generated data.");
+            var sampleMensajeReadFilterByViajeResult = await mensajeService.ReadFilterByViajeAsync(8);
+            Ensure(sampleMensajeReadFilterByViajeResult is not null, "Mensaje.readFilterByViaje filter executes.");
             await mensajeService.ModifyAsync(sampleMensaje.Id, "Sample Mensaje Contenido", new DateTime(2026, 1, 8, 9, 0, 0));
             Ensure(await mensajeService.ReadOIDAsync(sampleMensaje.Id) is not null, "Mensaje modify keeps the entity readable.");
 
@@ -143,9 +147,12 @@ public static class SeedData
             sampleViaje.Mensajes.Clear();
             sampleViaje.Resenas.Clear();
             await viajeService.ModifierViajeDefaultAsync(sampleViaje);
+            // Detach optional references and shared collections before deleting seed data.
+            sampleReserva.Pago = null;
+            await reservaService.ModifierReservaDefaultAsync(sampleReserva);
             await vehiculoService.DestroyAsync(sampleVehiculo.Id);
             await pagoService.DestroyAsync(samplePago.Id);
-            await viajeService.Reserva_destroyAsync(sampleReserva.Id);
+            await reservaService.DestroyAsync(sampleReserva.Id);
             await mensajeService.DestroyAsync(sampleMensaje.Id);
             await resenaService.DestroyAsync(sampleResena.Id);
             await viajeService.DestroyAsync(sampleViaje.Id);
@@ -155,7 +162,7 @@ public static class SeedData
             Ensure((await usuarioService.ReadAllAsync()).Count == 0, "Usuario seed cleanup completed.");
             Ensure((await vehiculoService.ReadAllAsync()).Count == 0, "Vehiculo seed cleanup completed.");
             Ensure((await viajeService.ReadAllAsync()).Count == 0, "Viaje seed cleanup completed.");
-            Ensure((await viajeService.Reserva_readAllAsync()).Count == 0, "Reserva seed cleanup completed.");
+            Ensure((await reservaService.ReadAllAsync()).Count == 0, "Reserva seed cleanup completed.");
             Ensure((await pagoService.ReadAllAsync()).Count == 0, "Pago seed cleanup completed.");
             Ensure((await mensajeService.ReadAllAsync()).Count == 0, "Mensaje seed cleanup completed.");
             Ensure((await resenaService.ReadAllAsync()).Count == 0, "Resena seed cleanup completed.");
@@ -181,12 +188,13 @@ public static class SeedData
 
             var vehiculoSvc = new VehiculoService(unitOfWorkFactory);
             var viajeSvc = new ViajeService(unitOfWorkFactory);
+            var reservaSvc = new ReservaService(unitOfWorkFactory);
             var notifSvc = new NotificacionService(unitOfWorkFactory);
 
-            var admin = await usuarioSvc.NewAsync("Admin CarGo", "admin@cargo.com", "Admin123!", true, EstadoVerificacion.Verificado);
-            var ana = await usuarioSvc.NewAsync("Ana Garcia", "ana@cargo.com", "Ana12345!", false, EstadoVerificacion.Verificado);
-            var luis = await usuarioSvc.NewAsync("Luis Martinez", "luis@cargo.com", "Luis12345!", false, EstadoVerificacion.Verificado);
-            var marta = await usuarioSvc.NewAsync("Marta Lopez", "marta@cargo.com", "Marta12345!", false, EstadoVerificacion.Pendiente);
+            var admin = await usuarioSvc.NewAsync("Admin CarGo", "admin@cargo.com", "Admin123!", true, EstadoVerificacion.Verificado, string.Empty);
+            var ana = await usuarioSvc.NewAsync("Ana Garcia", "ana@cargo.com", "Ana12345!", false, EstadoVerificacion.Verificado, string.Empty);
+            var luis = await usuarioSvc.NewAsync("Luis Martinez", "luis@cargo.com", "Luis12345!", false, EstadoVerificacion.Verificado, string.Empty);
+            var marta = await usuarioSvc.NewAsync("Marta Lopez", "marta@cargo.com", "Marta12345!", false, EstadoVerificacion.Pendiente, string.Empty);
 
             await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Gris, 5 plazas", ana.Id);
             await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Azul, aire acondicionado", luis.Id);
@@ -205,8 +213,8 @@ public static class SeedData
             await viajeSvc.NewAsync(madrid, valencia, hoy.AddDays(-5).AddHours(10), 0, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Finalizado, luis.Id);
             await viajeSvc.NewAsync(barcelona, alicante, hoy.AddDays(4).AddHours(6), 3, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 30 }, true, true, EstadoViaje.Cancelado, ana.Id);
 
-            await viajeSvc.Reserva_newAsync(1, EstadoReserva.Pendiente, DateTime.Now, v1.Id, marta.Id);
-            await viajeSvc.Reserva_newAsync(2, EstadoReserva.Aceptada, DateTime.Now, v2.Id, marta.Id);
+            await reservaSvc.NewAsync(1, EstadoReserva.Pendiente, DateTime.Now, v1.Id, marta.Id);
+            await reservaSvc.NewAsync(2, EstadoReserva.Aceptada, DateTime.Now, v2.Id, marta.Id);
 
             await notifSvc.NewAsync("Bienvenida", "Bienvenido a CarGo", DateTime.Now, false, marta.Id);
             Console.WriteLine("Demo data inserted (4 usuarios, 2 vehiculos, 6 viajes, 2 reservas).");

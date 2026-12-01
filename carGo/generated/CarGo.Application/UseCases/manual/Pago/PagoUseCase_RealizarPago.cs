@@ -12,6 +12,11 @@ namespace CarGo.Application.UseCases.Pago;
 
 public sealed partial class PagoUseCase
 {
+
+    public PagoUseCase(IUnitOfWorkFactory unitOfWorkFactory)
+        : this(unitOfWorkFactory.Create())
+    {
+    }
     public async Task RealizarPagoAsync(int p_oid)
     {
         /*PROTECTED REGION ID(CarGo.Application.UseCases_Pago_realizarPago) ENABLED START*/

@@ -27,6 +27,9 @@
     <property name="EstadoVerificacion" type="CarGo.Domain.Enums.EstadoVerificacion, CarGo.Domain">
       <column name="estadoVerificacion" not-null="true"/>
     </property>
+    <property name="Foto" type="String">
+      <column name="foto"/>
+    </property>
     <bag name="Vehiculos" inverse="true">
       <key>
         <column name="FK_Usuario_propietario"/>

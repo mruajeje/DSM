@@ -2634,5 +2634,1629 @@
       "INSERT INTO Notificacion (titulo, texto, fechaHora, leida, FK_Usuario_usuarioNotificado, id) VALUES (?, ?, ?, ?, ?, ?)"
     ]
   }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=c6dd805a-a7fe-46ed-b4eb-ad8c596400e0 SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "c6dd805a-a7fe-46ed-b4eb-ad8c596400e0",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=c6dd805a-a7fe-46ed-b4eb-ad8c596400e0 SqlStatements=INSERT INTO Usuario (password, nombreCompleto, email, telefono, dni, esAdmin, estadoVerificacion, foto, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "c6dd805a-a7fe-46ed-b4eb-ad8c596400e0",
+    "SqlStatements": [
+      "INSERT INTO Usuario (password, nombreCompleto, email, telefono, dni, esAdmin, estadoVerificacion, foto, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=622bd02d-5080-468a-ad1e-5c4b2644d0fb SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "622bd02d-5080-468a-ad1e-5c4b2644d0fb",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=622bd02d-5080-468a-ad1e-5c4b2644d0fb SqlStatements=UPDATE Usuario SET password = ?, nombreCompleto = ?, email = ?, telefono = ?, dni = ?, esAdmin = ?, estadoVerificacion = ?, foto = ? WHERE id = ?",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "622bd02d-5080-468a-ad1e-5c4b2644d0fb",
+    "SqlStatements": [
+      "UPDATE Usuario SET password = ?, nombreCompleto = ?, email = ?, telefono = ?, dni = ?, esAdmin = ?, estadoVerificacion = ?, foto = ? WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=fc0ec89f-9c1e-41b9-87c6-dae5a07493e7 SqlStatementCount=1",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "fc0ec89f-9c1e-41b9-87c6-dae5a07493e7",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=fc0ec89f-9c1e-41b9-87c6-dae5a07493e7 SqlStatements=INSERT INTO Vehiculo (marcaModelo, matricula, informacionAdicional, foto, FK_Usuario_propietario, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "fc0ec89f-9c1e-41b9-87c6-dae5a07493e7",
+    "SqlStatements": [
+      "INSERT INTO Vehiculo (marcaModelo, matricula, informacionAdicional, foto, FK_Usuario_propietario, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=e6841fed-b24d-422c-90b8-bbde4dc3652b SqlStatementCount=0",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "e6841fed-b24d-422c-90b8-bbde4dc3652b",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=75ae0586-976e-4dea-8d9f-03ec7d8b65c9 SqlStatementCount=1",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "75ae0586-976e-4dea-8d9f-03ec7d8b65c9",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=75ae0586-976e-4dea-8d9f-03ec7d8b65c9 SqlStatements=INSERT INTO Viaje (fechaHoraSalida, numPlazasDisponibles, permiteMascotas, permiteEquipaje, observaciones, estado, latitudActual, longitudActual, fechaUltimaPosicion, origen_ciudad, origen_direccion, origen_latitud, origen_longitud, destino_ciudad, destino_direccion, destino_latitud, destino_longitud, precio_moneda, precio_cantidad, FK_Usuario_conductor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "75ae0586-976e-4dea-8d9f-03ec7d8b65c9",
+    "SqlStatements": [
+      "INSERT INTO Viaje (fechaHoraSalida, numPlazasDisponibles, permiteMascotas, permiteEquipaje, observaciones, estado, latitudActual, longitudActual, fechaUltimaPosicion, origen_ciudad, origen_direccion, origen_latitud, origen_longitud, destino_ciudad, destino_direccion, destino_latitud, destino_longitud, precio_moneda, precio_cantidad, FK_Usuario_conductor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=bd3abbdf-65bf-4bf4-9305-eaacec38ea50 SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "bd3abbdf-65bf-4bf4-9305-eaacec38ea50",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=2890f9da-e23f-4567-b79d-7d31d5be4810 SqlStatementCount=1",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "2890f9da-e23f-4567-b79d-7d31d5be4810",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=2890f9da-e23f-4567-b79d-7d31d5be4810 SqlStatements=INSERT INTO Reserva (numPlazasReservadas, estado, fechaSolicitud, FK_Viaje_viaje, FK_Usuario_pasajero, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "2890f9da-e23f-4567-b79d-7d31d5be4810",
+    "SqlStatements": [
+      "INSERT INTO Reserva (numPlazasReservadas, estado, fechaSolicitud, FK_Viaje_viaje, FK_Usuario_pasajero, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=1b904eb5-d6e0-45a4-9273-8fc4323275eb SqlStatementCount=0",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "1b904eb5-d6e0-45a4-9273-8fc4323275eb",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=885f9834-c40f-48c3-8e1f-778ee1fa22ce SqlStatementCount=1",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "885f9834-c40f-48c3-8e1f-778ee1fa22ce",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=885f9834-c40f-48c3-8e1f-778ee1fa22ce SqlStatements=INSERT INTO Pago (fechaPago, estado, idTransaccionPasarela, monto_moneda, monto_cantidad, FK_Reserva_reserva, id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "885f9834-c40f-48c3-8e1f-778ee1fa22ce",
+    "SqlStatements": [
+      "INSERT INTO Pago (fechaPago, estado, idTransaccionPasarela, monto_moneda, monto_cantidad, FK_Reserva_reserva, id) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=f8fe4bdb-7131-4052-92a9-b08380c6f481 SqlStatementCount=0",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "f8fe4bdb-7131-4052-92a9-b08380c6f481",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=2f408357-6874-4d23-8c84-fe95f737fa45 SqlStatementCount=1",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "2f408357-6874-4d23-8c84-fe95f737fa45",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=2f408357-6874-4d23-8c84-fe95f737fa45 SqlStatements=INSERT INTO Mensaje (contenido, fechaHora, FK_Viaje_viaje, FK_Usuario_remitente, id) VALUES (?, ?, ?, ?, ?)",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "2f408357-6874-4d23-8c84-fe95f737fa45",
+    "SqlStatements": [
+      "INSERT INTO Mensaje (contenido, fechaHora, FK_Viaje_viaje, FK_Usuario_remitente, id) VALUES (?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=3fa1af82-2826-4429-82e5-aca688a81165 SqlStatementCount=0",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "3fa1af82-2826-4429-82e5-aca688a81165",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=d2628b5b-0e63-4583-9f36-a253ab7676e8 SqlStatementCount=1",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "d2628b5b-0e63-4583-9f36-a253ab7676e8",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=d2628b5b-0e63-4583-9f36-a253ab7676e8 SqlStatements=INSERT INTO Resena (puntuacion, comentario, fechaCreacion, estado, motivoModeracion, FK_Viaje_viaje, FK_Usuario_autor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "d2628b5b-0e63-4583-9f36-a253ab7676e8",
+    "SqlStatements": [
+      "INSERT INTO Resena (puntuacion, comentario, fechaCreacion, estado, motivoModeracion, FK_Viaje_viaje, FK_Usuario_autor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=0a339a4b-54e6-4ef9-b603-6e0cdb4200c3 SqlStatementCount=0",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "0a339a4b-54e6-4ef9-b603-6e0cdb4200c3",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=14cbd9ce-65a0-422f-9372-1c63af4712b7 SqlStatementCount=1",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "14cbd9ce-65a0-422f-9372-1c63af4712b7",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:40",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=14cbd9ce-65a0-422f-9372-1c63af4712b7 SqlStatements=INSERT INTO Notificacion (titulo, texto, fechaHora, leida, FK_Usuario_usuarioNotificado, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "14cbd9ce-65a0-422f-9372-1c63af4712b7",
+    "SqlStatements": [
+      "INSERT INTO Notificacion (titulo, texto, fechaHora, leida, FK_Usuario_usuarioNotificado, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=96c261c4-6dfa-4212-911d-1865afbc7dba SqlStatementCount=0",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "96c261c4-6dfa-4212-911d-1865afbc7dba",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=c5a548ff-981c-4dd5-a0b5-a627939a7e83 SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "c5a548ff-981c-4dd5-a0b5-a627939a7e83",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=c5a548ff-981c-4dd5-a0b5-a627939a7e83 SqlStatements=INSERT INTO REL_UsuarioPasajero (FK_Usuario_viajespasajero, FK_Viaje_pasajero) VALUES (?, ?)",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "c5a548ff-981c-4dd5-a0b5-a627939a7e83",
+    "SqlStatements": [
+      "INSERT INTO REL_UsuarioPasajero (FK_Usuario_viajespasajero, FK_Viaje_pasajero) VALUES (?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=1645843e-68d2-46f1-8724-969581b25f62 SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "1645843e-68d2-46f1-8724-969581b25f62",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=723c8847-1cbc-4a33-af0a-f7c6401b4a5c SqlStatementCount=0",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "723c8847-1cbc-4a33-af0a-f7c6401b4a5c",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=597f4757-df90-4a11-b72c-52080aa19e90 SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "597f4757-df90-4a11-b72c-52080aa19e90",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=c5ccf981-26bb-4b9d-a9d6-2e6f7a43177e SqlStatementCount=0",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "c5ccf981-26bb-4b9d-a9d6-2e6f7a43177e",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=9366ba78-d03a-47de-a812-de1081ab2b8f SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "9366ba78-d03a-47de-a812-de1081ab2b8f",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=1d6c4178-fc92-4e1d-94a4-73a7c2559d1e SqlStatementCount=0",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "1d6c4178-fc92-4e1d-94a4-73a7c2559d1e",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.DeleteAsync Operation=Delete Entity=Vehiculo TransactionId=ca1a9dda-591d-4edd-8ca4-851c27af93f2 SqlStatementCount=1",
+  "BusinessOperation": "VehiculoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Vehiculo",
+    "TransactionId": "ca1a9dda-591d-4edd-8ca4-851c27af93f2",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=VehiculoRepository.DeleteAsync Operation=Delete Entity=Vehiculo TransactionId=ca1a9dda-591d-4edd-8ca4-851c27af93f2 SqlStatements=DELETE FROM Vehiculo WHERE id = ?",
+  "BusinessOperation": "VehiculoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Vehiculo",
+    "TransactionId": "ca1a9dda-591d-4edd-8ca4-851c27af93f2",
+    "SqlStatements": [
+      "DELETE FROM Vehiculo WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.DeleteAsync Operation=Delete Entity=Pago TransactionId=421c497f-87b2-46e6-b0c4-5f92f35ffa7a SqlStatementCount=1",
+  "BusinessOperation": "PagoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Pago",
+    "TransactionId": "421c497f-87b2-46e6-b0c4-5f92f35ffa7a",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=PagoRepository.DeleteAsync Operation=Delete Entity=Pago TransactionId=421c497f-87b2-46e6-b0c4-5f92f35ffa7a SqlStatements=DELETE FROM Pago WHERE id = ?",
+  "BusinessOperation": "PagoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Pago",
+    "TransactionId": "421c497f-87b2-46e6-b0c4-5f92f35ffa7a",
+    "SqlStatements": [
+      "DELETE FROM Pago WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.DeleteAsync Operation=Delete Entity=Reserva TransactionId=599e0b52-1d40-4b73-b011-4408351b82ce SqlStatementCount=1",
+  "BusinessOperation": "ReservaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Reserva",
+    "TransactionId": "599e0b52-1d40-4b73-b011-4408351b82ce",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ReservaRepository.DeleteAsync Operation=Delete Entity=Reserva TransactionId=599e0b52-1d40-4b73-b011-4408351b82ce SqlStatements=DELETE FROM Reserva WHERE id = ?",
+  "BusinessOperation": "ReservaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Reserva",
+    "TransactionId": "599e0b52-1d40-4b73-b011-4408351b82ce",
+    "SqlStatements": [
+      "DELETE FROM Reserva WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.DeleteAsync Operation=Delete Entity=Mensaje TransactionId=ea81dd66-09f4-4922-8bbb-82c5ee074247 SqlStatementCount=1",
+  "BusinessOperation": "MensajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Mensaje",
+    "TransactionId": "ea81dd66-09f4-4922-8bbb-82c5ee074247",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=MensajeRepository.DeleteAsync Operation=Delete Entity=Mensaje TransactionId=ea81dd66-09f4-4922-8bbb-82c5ee074247 SqlStatements=DELETE FROM Mensaje WHERE id = ?",
+  "BusinessOperation": "MensajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Mensaje",
+    "TransactionId": "ea81dd66-09f4-4922-8bbb-82c5ee074247",
+    "SqlStatements": [
+      "DELETE FROM Mensaje WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.DeleteAsync Operation=Delete Entity=Resena TransactionId=ca628ad7-8207-4c64-9168-c82b0c38c9f1 SqlStatementCount=1",
+  "BusinessOperation": "ResenaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Resena",
+    "TransactionId": "ca628ad7-8207-4c64-9168-c82b0c38c9f1",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ResenaRepository.DeleteAsync Operation=Delete Entity=Resena TransactionId=ca628ad7-8207-4c64-9168-c82b0c38c9f1 SqlStatements=DELETE FROM Resena WHERE id = ?",
+  "BusinessOperation": "ResenaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Resena",
+    "TransactionId": "ca628ad7-8207-4c64-9168-c82b0c38c9f1",
+    "SqlStatements": [
+      "DELETE FROM Resena WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction rolled back. BusinessOperation=ViajeRepository.DeleteAsync Operation=Delete Entity=Viaje TransactionId=20e31beb-f6b5-4c3c-98f3-b58c83fe105a SqlStatementCount=1",
+  "BusinessOperation": "ViajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Viaje",
+    "TransactionId": "20e31beb-f6b5-4c3c-98f3-b58c83fe105a",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements rolled back. BusinessOperation=ViajeRepository.DeleteAsync Operation=Delete Entity=Viaje TransactionId=20e31beb-f6b5-4c3c-98f3-b58c83fe105a SqlStatements=DELETE FROM Viaje WHERE id = ?",
+  "BusinessOperation": "ViajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Viaje",
+    "TransactionId": "20e31beb-f6b5-4c3c-98f3-b58c83fe105a",
+    "SqlStatements": [
+      "DELETE FROM Viaje WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:53:41",
+  "Level": "Error",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "Error deleting Viaje entity.",
+  "Properties": {
+    "ErrorMessage": "Error deleting Viaje entity."
+  },
+  "Exception": {
+    "Type": "NHibernate.Exceptions.GenericADOException",
+    "Message": "could not delete: [CarGo.Domain.Entities.Viaje#98304][SQL: DELETE FROM Viaje WHERE id = ?]",
+    "StackTrace": "   at NHibernate.Persister.Entity.AbstractEntityPersister.DeleteAsync(Object id, Object version, Int32 j, Object obj, SqlCommandInfo sql, ISessionImplementor session, Object[] loadedState, CancellationToken cancellationToken)\r\n   at NHibernate.Persister.Entity.AbstractEntityPersister.DeleteAsync(Object id, Object version, Object obj, ISessionImplementor session, CancellationToken cancellationToken)\r\n   at NHibernate.Action.EntityDeleteAction.ExecuteAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.InnerExecuteAsync(IExecutable executable, CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync[T](List\u00601 list, CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Event.Default.AbstractFlushingEventListener.PerformExecutionsAsync(IEventSource session, CancellationToken cancellationToken)\r\n   at NHibernate.Event.Default.DefaultFlushEventListener.OnFlushAsync(FlushEvent event, CancellationToken cancellationToken)\r\n   at NHibernate.Impl.SessionImpl.FlushAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Impl.SessionImpl.BeforeTransactionCompletionAsync(ITransaction tx, CancellationToken cancellationToken)\r\n   at NHibernate.Transaction.AdoTransaction.CommitAsync(CancellationToken cancellationToken)\r\n   at CarGo.Infrastructure.Repositories.RepositoryBase\u00601.CommitAsync(RepositorySessionContext context, String operation) in C:\\Users\\mrive\\Desktop\\tercero\\primercuatri\\dsm\\DSM\\carGo\\generated\\CarGo.Infrastructure\\Repositories\\RepositoryBase.cs:line 76\r\n   at CarGo.Infrastructure.Repositories.RepositoryBase\u00601.ExecuteRepositoryOperationInTransactionAsync(String operation, Func\u00602 action, String errorMessage) in C:\\Users\\mrive\\Desktop\\tercero\\primercuatri\\dsm\\DSM\\carGo\\generated\\CarGo.Infrastructure\\Repositories\\RepositoryBase.cs:line 59"
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=73518191-a135-409f-99bd-3c28013d09b2 SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "73518191-a135-409f-99bd-3c28013d09b2",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=73518191-a135-409f-99bd-3c28013d09b2 SqlStatements=INSERT INTO Usuario (password, nombreCompleto, email, telefono, dni, esAdmin, estadoVerificacion, foto, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "73518191-a135-409f-99bd-3c28013d09b2",
+    "SqlStatements": [
+      "INSERT INTO Usuario (password, nombreCompleto, email, telefono, dni, esAdmin, estadoVerificacion, foto, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=f8c07c95-ac78-4554-9bae-2b00e28c3473 SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "f8c07c95-ac78-4554-9bae-2b00e28c3473",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=f8c07c95-ac78-4554-9bae-2b00e28c3473 SqlStatements=UPDATE Usuario SET password = ?, nombreCompleto = ?, email = ?, telefono = ?, dni = ?, esAdmin = ?, estadoVerificacion = ?, foto = ? WHERE id = ?",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "f8c07c95-ac78-4554-9bae-2b00e28c3473",
+    "SqlStatements": [
+      "UPDATE Usuario SET password = ?, nombreCompleto = ?, email = ?, telefono = ?, dni = ?, esAdmin = ?, estadoVerificacion = ?, foto = ? WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=64d12a3b-f5af-47bd-ab86-f20c59a4194c SqlStatementCount=1",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "64d12a3b-f5af-47bd-ab86-f20c59a4194c",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=64d12a3b-f5af-47bd-ab86-f20c59a4194c SqlStatements=INSERT INTO Vehiculo (marcaModelo, matricula, informacionAdicional, foto, FK_Usuario_propietario, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "64d12a3b-f5af-47bd-ab86-f20c59a4194c",
+    "SqlStatements": [
+      "INSERT INTO Vehiculo (marcaModelo, matricula, informacionAdicional, foto, FK_Usuario_propietario, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.SaveAsync Operation=Save Entity=Vehiculo TransactionId=dc65c0d2-4d8f-4e14-ac86-4bbc610170f3 SqlStatementCount=0",
+  "BusinessOperation": "VehiculoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Vehiculo",
+    "TransactionId": "dc65c0d2-4d8f-4e14-ac86-4bbc610170f3",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=f905079a-67dc-42a5-8396-a4ee2af5e7dd SqlStatementCount=1",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "f905079a-67dc-42a5-8396-a4ee2af5e7dd",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=f905079a-67dc-42a5-8396-a4ee2af5e7dd SqlStatements=INSERT INTO Viaje (fechaHoraSalida, numPlazasDisponibles, permiteMascotas, permiteEquipaje, observaciones, estado, latitudActual, longitudActual, fechaUltimaPosicion, origen_ciudad, origen_direccion, origen_latitud, origen_longitud, destino_ciudad, destino_direccion, destino_latitud, destino_longitud, precio_moneda, precio_cantidad, FK_Usuario_conductor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "f905079a-67dc-42a5-8396-a4ee2af5e7dd",
+    "SqlStatements": [
+      "INSERT INTO Viaje (fechaHoraSalida, numPlazasDisponibles, permiteMascotas, permiteEquipaje, observaciones, estado, latitudActual, longitudActual, fechaUltimaPosicion, origen_ciudad, origen_direccion, origen_latitud, origen_longitud, destino_ciudad, destino_direccion, destino_latitud, destino_longitud, precio_moneda, precio_cantidad, FK_Usuario_conductor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=255ef27a-c3a2-433d-9dba-8a73aa37815f SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "255ef27a-c3a2-433d-9dba-8a73aa37815f",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=bab4adef-1da2-4f48-9016-92a42d433f44 SqlStatementCount=1",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "bab4adef-1da2-4f48-9016-92a42d433f44",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=bab4adef-1da2-4f48-9016-92a42d433f44 SqlStatements=INSERT INTO Reserva (numPlazasReservadas, estado, fechaSolicitud, FK_Viaje_viaje, FK_Usuario_pasajero, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "bab4adef-1da2-4f48-9016-92a42d433f44",
+    "SqlStatements": [
+      "INSERT INTO Reserva (numPlazasReservadas, estado, fechaSolicitud, FK_Viaje_viaje, FK_Usuario_pasajero, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=887d6c83-f37b-4c37-8aed-9217a1b60d7c SqlStatementCount=0",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "887d6c83-f37b-4c37-8aed-9217a1b60d7c",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=431fb62b-c513-4d4e-903e-3c0742173983 SqlStatementCount=1",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "431fb62b-c513-4d4e-903e-3c0742173983",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=431fb62b-c513-4d4e-903e-3c0742173983 SqlStatements=INSERT INTO Pago (fechaPago, estado, idTransaccionPasarela, monto_moneda, monto_cantidad, FK_Reserva_reserva, id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "431fb62b-c513-4d4e-903e-3c0742173983",
+    "SqlStatements": [
+      "INSERT INTO Pago (fechaPago, estado, idTransaccionPasarela, monto_moneda, monto_cantidad, FK_Reserva_reserva, id) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.SaveAsync Operation=Save Entity=Pago TransactionId=9e0b5852-a7ab-4b96-9033-6c78ca65f568 SqlStatementCount=0",
+  "BusinessOperation": "PagoRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Pago",
+    "TransactionId": "9e0b5852-a7ab-4b96-9033-6c78ca65f568",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=31c92fd3-0237-4825-98d0-dd27357c7a9c SqlStatementCount=1",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "31c92fd3-0237-4825-98d0-dd27357c7a9c",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=31c92fd3-0237-4825-98d0-dd27357c7a9c SqlStatements=INSERT INTO Mensaje (contenido, fechaHora, FK_Viaje_viaje, FK_Usuario_remitente, id) VALUES (?, ?, ?, ?, ?)",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "31c92fd3-0237-4825-98d0-dd27357c7a9c",
+    "SqlStatements": [
+      "INSERT INTO Mensaje (contenido, fechaHora, FK_Viaje_viaje, FK_Usuario_remitente, id) VALUES (?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.SaveAsync Operation=Save Entity=Mensaje TransactionId=db23963b-1981-403e-97e8-10691c853690 SqlStatementCount=0",
+  "BusinessOperation": "MensajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Mensaje",
+    "TransactionId": "db23963b-1981-403e-97e8-10691c853690",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=aedf7b6d-15a8-4c0f-8499-764213cbd0de SqlStatementCount=1",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "aedf7b6d-15a8-4c0f-8499-764213cbd0de",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=aedf7b6d-15a8-4c0f-8499-764213cbd0de SqlStatements=INSERT INTO Resena (puntuacion, comentario, fechaCreacion, estado, motivoModeracion, FK_Viaje_viaje, FK_Usuario_autor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "aedf7b6d-15a8-4c0f-8499-764213cbd0de",
+    "SqlStatements": [
+      "INSERT INTO Resena (puntuacion, comentario, fechaCreacion, estado, motivoModeracion, FK_Viaje_viaje, FK_Usuario_autor, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.SaveAsync Operation=Save Entity=Resena TransactionId=bb6595ec-6de6-49b7-a492-aaf4fcde9740 SqlStatementCount=0",
+  "BusinessOperation": "ResenaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Resena",
+    "TransactionId": "bb6595ec-6de6-49b7-a492-aaf4fcde9740",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=517fd870-dda7-41d3-a6f3-5116c3ce58d5 SqlStatementCount=1",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "517fd870-dda7-41d3-a6f3-5116c3ce58d5",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=517fd870-dda7-41d3-a6f3-5116c3ce58d5 SqlStatements=INSERT INTO Notificacion (titulo, texto, fechaHora, leida, FK_Usuario_usuarioNotificado, id) VALUES (?, ?, ?, ?, ?, ?)",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "517fd870-dda7-41d3-a6f3-5116c3ce58d5",
+    "SqlStatements": [
+      "INSERT INTO Notificacion (titulo, texto, fechaHora, leida, FK_Usuario_usuarioNotificado, id) VALUES (?, ?, ?, ?, ?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.NotificacionRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=NotificacionRepository.SaveAsync Operation=Save Entity=Notificacion TransactionId=188294a6-5956-4033-bfbb-e20b90ebd9df SqlStatementCount=0",
+  "BusinessOperation": "NotificacionRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Notificacion",
+  "Properties": {
+    "BusinessOperation": "NotificacionRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Notificacion",
+    "TransactionId": "188294a6-5956-4033-bfbb-e20b90ebd9df",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=806eabdb-984d-42b1-b56d-8ae801a76f64 SqlStatementCount=1",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "806eabdb-984d-42b1-b56d-8ae801a76f64",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=806eabdb-984d-42b1-b56d-8ae801a76f64 SqlStatements=INSERT INTO REL_UsuarioPasajero (FK_Usuario_viajespasajero, FK_Viaje_pasajero) VALUES (?, ?)",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "806eabdb-984d-42b1-b56d-8ae801a76f64",
+    "SqlStatements": [
+      "INSERT INTO REL_UsuarioPasajero (FK_Usuario_viajespasajero, FK_Viaje_pasajero) VALUES (?, ?)"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=594c46b2-0a07-46b7-b763-5b771554107c SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "594c46b2-0a07-46b7-b763-5b771554107c",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=4d0b5289-508a-4432-8d32-ca3b1df6244f SqlStatementCount=0",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "4d0b5289-508a-4432-8d32-ca3b1df6244f",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:20",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=cb718b91-1beb-4e85-a2ae-3bd6fb4de3dc SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "cb718b91-1beb-4e85-a2ae-3bd6fb4de3dc",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.UsuarioRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=UsuarioRepository.SaveAsync Operation=Save Entity=Usuario TransactionId=464a343b-7c16-4c72-9558-1435f75ab81d SqlStatementCount=0",
+  "BusinessOperation": "UsuarioRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Usuario",
+  "Properties": {
+    "BusinessOperation": "UsuarioRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Usuario",
+    "TransactionId": "464a343b-7c16-4c72-9558-1435f75ab81d",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ViajeRepository.SaveAsync Operation=Save Entity=Viaje TransactionId=84decc7e-bb48-4d80-a8ff-ff29ebb70cdc SqlStatementCount=0",
+  "BusinessOperation": "ViajeRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Viaje",
+    "TransactionId": "84decc7e-bb48-4d80-a8ff-ff29ebb70cdc",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.SaveAsync Operation=Save Entity=Reserva TransactionId=1fcb148d-82d8-4605-80f9-fd32c1b2abbc SqlStatementCount=0",
+  "BusinessOperation": "ReservaRepository.SaveAsync",
+  "Operation": "Save",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.SaveAsync",
+    "Operation": "Save",
+    "Entity": "Reserva",
+    "TransactionId": "1fcb148d-82d8-4605-80f9-fd32c1b2abbc",
+    "SqlStatementCount": 0
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=VehiculoRepository.DeleteAsync Operation=Delete Entity=Vehiculo TransactionId=cabd904e-3cd3-4c4a-9194-65ce6fc1f459 SqlStatementCount=1",
+  "BusinessOperation": "VehiculoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Vehiculo",
+    "TransactionId": "cabd904e-3cd3-4c4a-9194-65ce6fc1f459",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.VehiculoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=VehiculoRepository.DeleteAsync Operation=Delete Entity=Vehiculo TransactionId=cabd904e-3cd3-4c4a-9194-65ce6fc1f459 SqlStatements=DELETE FROM Vehiculo WHERE id = ?",
+  "BusinessOperation": "VehiculoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Vehiculo",
+  "Properties": {
+    "BusinessOperation": "VehiculoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Vehiculo",
+    "TransactionId": "cabd904e-3cd3-4c4a-9194-65ce6fc1f459",
+    "SqlStatements": [
+      "DELETE FROM Vehiculo WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=PagoRepository.DeleteAsync Operation=Delete Entity=Pago TransactionId=703a9ce4-6dd0-45da-90ce-dce9f637315e SqlStatementCount=1",
+  "BusinessOperation": "PagoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Pago",
+    "TransactionId": "703a9ce4-6dd0-45da-90ce-dce9f637315e",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.PagoRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=PagoRepository.DeleteAsync Operation=Delete Entity=Pago TransactionId=703a9ce4-6dd0-45da-90ce-dce9f637315e SqlStatements=DELETE FROM Pago WHERE id = ?",
+  "BusinessOperation": "PagoRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Pago",
+  "Properties": {
+    "BusinessOperation": "PagoRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Pago",
+    "TransactionId": "703a9ce4-6dd0-45da-90ce-dce9f637315e",
+    "SqlStatements": [
+      "DELETE FROM Pago WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ReservaRepository.DeleteAsync Operation=Delete Entity=Reserva TransactionId=f2ac4085-8779-4d2e-9072-2a08b7789222 SqlStatementCount=1",
+  "BusinessOperation": "ReservaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Reserva",
+    "TransactionId": "f2ac4085-8779-4d2e-9072-2a08b7789222",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ReservaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ReservaRepository.DeleteAsync Operation=Delete Entity=Reserva TransactionId=f2ac4085-8779-4d2e-9072-2a08b7789222 SqlStatements=DELETE FROM Reserva WHERE id = ?",
+  "BusinessOperation": "ReservaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Reserva",
+  "Properties": {
+    "BusinessOperation": "ReservaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Reserva",
+    "TransactionId": "f2ac4085-8779-4d2e-9072-2a08b7789222",
+    "SqlStatements": [
+      "DELETE FROM Reserva WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=MensajeRepository.DeleteAsync Operation=Delete Entity=Mensaje TransactionId=bf74eef5-11aa-4ce5-a781-6b86368977df SqlStatementCount=1",
+  "BusinessOperation": "MensajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Mensaje",
+    "TransactionId": "bf74eef5-11aa-4ce5-a781-6b86368977df",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.MensajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=MensajeRepository.DeleteAsync Operation=Delete Entity=Mensaje TransactionId=bf74eef5-11aa-4ce5-a781-6b86368977df SqlStatements=DELETE FROM Mensaje WHERE id = ?",
+  "BusinessOperation": "MensajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Mensaje",
+  "Properties": {
+    "BusinessOperation": "MensajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Mensaje",
+    "TransactionId": "bf74eef5-11aa-4ce5-a781-6b86368977df",
+    "SqlStatements": [
+      "DELETE FROM Mensaje WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction committed successfully. BusinessOperation=ResenaRepository.DeleteAsync Operation=Delete Entity=Resena TransactionId=12f84ae4-03f2-47be-8d71-f78beb0c52ad SqlStatementCount=1",
+  "BusinessOperation": "ResenaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Resena",
+    "TransactionId": "12f84ae4-03f2-47be-8d71-f78beb0c52ad",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ResenaRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements committed. BusinessOperation=ResenaRepository.DeleteAsync Operation=Delete Entity=Resena TransactionId=12f84ae4-03f2-47be-8d71-f78beb0c52ad SqlStatements=DELETE FROM Resena WHERE id = ?",
+  "BusinessOperation": "ResenaRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Resena",
+  "Properties": {
+    "BusinessOperation": "ResenaRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Resena",
+    "TransactionId": "12f84ae4-03f2-47be-8d71-f78beb0c52ad",
+    "SqlStatements": [
+      "DELETE FROM Resena WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Information",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository transaction rolled back. BusinessOperation=ViajeRepository.DeleteAsync Operation=Delete Entity=Viaje TransactionId=4ab56a20-78a8-4890-95c4-8e476e170f7e SqlStatementCount=1",
+  "BusinessOperation": "ViajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Viaje",
+    "TransactionId": "4ab56a20-78a8-4890-95c4-8e476e170f7e",
+    "SqlStatementCount": 1
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Debug",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "NHibernate repository SQL statements rolled back. BusinessOperation=ViajeRepository.DeleteAsync Operation=Delete Entity=Viaje TransactionId=4ab56a20-78a8-4890-95c4-8e476e170f7e SqlStatements=DELETE FROM Viaje WHERE id = ?",
+  "BusinessOperation": "ViajeRepository.DeleteAsync",
+  "Operation": "Delete",
+  "Entity": "Viaje",
+  "Properties": {
+    "BusinessOperation": "ViajeRepository.DeleteAsync",
+    "Operation": "Delete",
+    "Entity": "Viaje",
+    "TransactionId": "4ab56a20-78a8-4890-95c4-8e476e170f7e",
+    "SqlStatements": [
+      "DELETE FROM Viaje WHERE id = ?"
+    ]
+  }
+},
+{
+  "TimestampUtc": "2026-12-01, 15:57:21",
+  "Level": "Error",
+  "Category": "CarGo.Infrastructure.Repositories.ViajeRepository",
+  "EventId": 0,
+  "Message": "Error deleting Viaje entity.",
+  "Properties": {
+    "ErrorMessage": "Error deleting Viaje entity."
+  },
+  "Exception": {
+    "Type": "NHibernate.Exceptions.GenericADOException",
+    "Message": "could not delete: [CarGo.Domain.Entities.Viaje#98304][SQL: DELETE FROM Viaje WHERE id = ?]",
+    "StackTrace": "   at NHibernate.Persister.Entity.AbstractEntityPersister.DeleteAsync(Object id, Object version, Int32 j, Object obj, SqlCommandInfo sql, ISessionImplementor session, Object[] loadedState, CancellationToken cancellationToken)\r\n   at NHibernate.Persister.Entity.AbstractEntityPersister.DeleteAsync(Object id, Object version, Object obj, ISessionImplementor session, CancellationToken cancellationToken)\r\n   at NHibernate.Action.EntityDeleteAction.ExecuteAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.InnerExecuteAsync(IExecutable executable, CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync[T](List\u00601 list, CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Engine.ActionQueue.ExecuteActionsAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Event.Default.AbstractFlushingEventListener.PerformExecutionsAsync(IEventSource session, CancellationToken cancellationToken)\r\n   at NHibernate.Event.Default.DefaultFlushEventListener.OnFlushAsync(FlushEvent event, CancellationToken cancellationToken)\r\n   at NHibernate.Impl.SessionImpl.FlushAsync(CancellationToken cancellationToken)\r\n   at NHibernate.Impl.SessionImpl.BeforeTransactionCompletionAsync(ITransaction tx, CancellationToken cancellationToken)\r\n   at NHibernate.Transaction.AdoTransaction.CommitAsync(CancellationToken cancellationToken)\r\n   at CarGo.Infrastructure.Repositories.RepositoryBase\u00601.CommitAsync(RepositorySessionContext context, String operation) in C:\\Users\\mrive\\Desktop\\tercero\\primercuatri\\dsm\\DSM\\carGo\\generated\\CarGo.Infrastructure\\Repositories\\RepositoryBase.cs:line 76\r\n   at CarGo.Infrastructure.Repositories.RepositoryBase\u00601.ExecuteRepositoryOperationInTransactionAsync(String operation, Func\u00602 action, String errorMessage) in C:\\Users\\mrive\\Desktop\\tercero\\primercuatri\\dsm\\DSM\\carGo\\generated\\CarGo.Infrastructure\\Repositories\\RepositoryBase.cs:line 59"
+  }
 }
 ]

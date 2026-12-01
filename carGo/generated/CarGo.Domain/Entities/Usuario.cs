@@ -14,6 +14,7 @@ public partial class Usuario
     public virtual string? Dni { get; set; }
     public virtual bool EsAdmin { get; set; }
     public virtual EstadoVerificacion EstadoVerificacion { get; set; }
+    public virtual string? Foto { get; set; }
     public virtual IList<Vehiculo> Vehiculos { get; set; } = new List<Vehiculo>();
     public virtual IList<Viaje> Viajes { get; set; } = new List<Viaje>();
     public virtual IList<Viaje> Viajespasajero { get; set; } = new List<Viaje>();

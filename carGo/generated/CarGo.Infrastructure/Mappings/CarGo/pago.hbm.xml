@@ -23,8 +23,8 @@
         <column name="monto_cantidad" not-null="true"/>
       </property>
     </component>
-    <many-to-one name="Reserva" class="Reserva">
-      <column name="FK_Reserva_reserva" not-null="true"/>
+    <many-to-one name="Reserva" class="Reserva" unique="true">
+      <column name="FK_Reserva_reserva" unique="true" not-null="true"/>
     </many-to-one>
   </class>
   <query name="PagoReadAllHQL">from Pago</query>

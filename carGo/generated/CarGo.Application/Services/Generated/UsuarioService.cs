@@ -59,7 +59,7 @@ public sealed partial class UsuarioService : ServiceEntity<Usuario>
         }
     }
 
-    public async Task<Usuario> NewAsync(string p_nombreCompleto, string p_email, string p_password, bool p_esAdmin, EstadoVerificacion p_estadoVerificacion)
+    public async Task<Usuario> NewAsync(string p_nombreCompleto, string p_email, string p_password, bool p_esAdmin, EstadoVerificacion p_estadoVerificacion, string p_foto)
     {
         Usuario entity = new Usuario
         {
@@ -68,6 +68,7 @@ public sealed partial class UsuarioService : ServiceEntity<Usuario>
             Email = p_email,
             EsAdmin = p_esAdmin,
             EstadoVerificacion = p_estadoVerificacion,
+            Foto = p_foto,
         };
 
         await _repository.SaveAsync(entity);
@@ -81,7 +82,7 @@ public sealed partial class UsuarioService : ServiceEntity<Usuario>
         await _repository.DeleteAsync(entity);
     }
 
-    public async Task ModifyAsync(int p_oid, string p_nombreCompleto, string p_email, string p_password, bool p_esAdmin, EstadoVerificacion p_estadoVerificacion)
+    public async Task ModifyAsync(int p_oid, string p_nombreCompleto, string p_email, string p_password, bool p_esAdmin, EstadoVerificacion p_estadoVerificacion, string p_foto)
     {
         Usuario entity = await _repository.ReadAsync(p_oid)
             ?? throw new ModelException("Usuario not found.");
@@ -90,6 +91,7 @@ public sealed partial class UsuarioService : ServiceEntity<Usuario>
         entity.Email = p_email;
         entity.EsAdmin = p_esAdmin;
         entity.EstadoVerificacion = p_estadoVerificacion;
+        entity.Foto = p_foto;
         await _repository.SaveAsync(entity);
     }
 

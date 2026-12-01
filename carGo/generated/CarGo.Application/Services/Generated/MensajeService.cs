@@ -41,6 +41,16 @@ public sealed partial class MensajeService : ServiceEntity<Mensaje>
     public Task<Mensaje> ModifierMensajeDefaultAsync(Mensaje entity) =>
         ModifierDefaultAsync(entity);
 
+    public async Task ApplyMensajeRelationsAsync(Mensaje entity, int? p_viaje_id, int? p_remitente_id)
+    {
+        if (p_viaje_id is null) throw new ModelException("Mensaje.Viaje is required.");
+        entity.Viaje = p_viaje_id is int selectedViaje
+            ? await _unitOfWork.ViajeRepository.ReadAsync(selectedViaje) ?? throw new ModelException("Viaje not found for Mensaje.Viaje.") : null!;
+        if (p_remitente_id is null) throw new ModelException("Mensaje.Remitente is required.");
+        entity.Remitente = p_remitente_id is int selectedRemitente
+            ? await _unitOfWork.UsuarioRepository.ReadAsync(selectedRemitente) ?? throw new ModelException("Usuario not found for Mensaje.Remitente.") : null!;
+    }
+
     public async Task<Mensaje> NewAsync(string p_contenido, DateTime p_fechaHora, int p_viaje_oid, int p_remitente_oid)
     {
         Viaje viajeEntity = await _unitOfWork.ViajeRepository.ReadAsync(p_viaje_oid)
@@ -85,6 +95,11 @@ public sealed partial class MensajeService : ServiceEntity<Mensaje>
     public async Task<IReadOnlyList<Mensaje>> ReadAllAsync()
     {
         return await _repository.ReadAllAsync();
+    }
+
+    public async Task<IReadOnlyList<Mensaje>> ReadFilterByViajeAsync(int p_viaje_oid)
+    {
+        return await _repository.ReadFilterByViajeAsync(p_viaje_oid);
     }
 
 }

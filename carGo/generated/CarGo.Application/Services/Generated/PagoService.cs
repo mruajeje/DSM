@@ -42,6 +42,22 @@ public sealed partial class PagoService : ServiceEntity<Pago>
     public Task<Pago> ModifierPagoDefaultAsync(Pago entity) =>
         ModifierDefaultAsync(entity);
 
+    public async Task ApplyPagoRelationsAsync(Pago entity, int? p_reserva_id)
+    {
+        if (p_reserva_id is null) throw new ModelException("Pago.Reserva is required.");
+        var selectedReserva = p_reserva_id is int selectedReservaId
+            ? await _unitOfWork.ReservaRepository.ReadAsync(selectedReservaId) ?? throw new ModelException("Reserva not found for Pago.Reserva.") : null;
+        if (selectedReserva is not null && selectedReserva.Pago is not null && !selectedReserva.Pago.Equals(entity))
+            throw new ModelException("Reserva.Pago is already associated with another Pago.");
+        var previousReserva = entity.Reserva;
+        if (previousReserva is not null && !previousReserva.Equals(selectedReserva) && previousReserva.Pago?.Equals(entity) == true)
+        {
+            previousReserva.Pago = null!;
+        }
+        entity.Reserva = selectedReserva!;
+        if (selectedReserva is not null) selectedReserva.Pago = entity;
+    }
+
     public async Task<Pago> NewAsync(Dinero p_monto, DateTime p_fechaPago, EstadoPago p_estado, int p_reserva_oid)
     {
         Reserva reservaEntity = await _unitOfWork.ReservaRepository.ReadAsync(p_reserva_oid)

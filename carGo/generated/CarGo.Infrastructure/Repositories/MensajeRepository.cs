@@ -70,5 +70,19 @@ public sealed class MensajeRepository : RepositoryBase<Mensaje>, IMensajeReposit
             $"Error deleting {EntityName} entity.");
     }
 
-
+    public async Task<IReadOnlyList<Mensaje>> ReadFilterByViajeAsync(int p_viaje_oid)
+    {
+        try
+        {
+            using var context = OpenSession();
+            return await context.Session.Query<Mensaje>()
+                .Where(entity => entity.Viaje.Id == p_viaje_oid)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger?.LogError(ex, "Error executing ReadFilter Mensaje.readFilterByViaje.");
+            throw new DataException("Error executing ReadFilter Mensaje.readFilterByViaje.", ex);
+        }
+    }
 }

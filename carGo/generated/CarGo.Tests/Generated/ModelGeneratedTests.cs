@@ -200,16 +200,48 @@ public sealed class ModelGeneratedTests
     }
 
     [Fact]
+    public void Reserva_ReadFilterByEstadoYFecha_Filter_Contract()
+    {
+        // <haria-protected id="test:filter:Reserva:readFilterByEstadoYFecha:arrange">
+        // extra user setup
+        // </haria-protected>
+
+        var operationName = "readFilterByEstadoYFecha";
+        var filterExpression = "entity => entity.Estado == p_estado && entity.FechaSolicitud >= p_desde && entity.FechaSolicitud < p_hasta";
+
+        // <haria-protected id="test:filter:Reserva:readFilterByEstadoYFecha:assert">
+        Ensure(!string.IsNullOrWhiteSpace(operationName), "Reserva.readFilterByEstadoYFecha declares the generated operation name.");
+        Ensure(!string.IsNullOrWhiteSpace(filterExpression), "Reserva.readFilterByEstadoYFecha declares the generated filter expression.");
+        // </haria-protected>
+    }
+
+    [Fact]
+    public void Mensaje_ReadFilterByViaje_Filter_Contract()
+    {
+        // <haria-protected id="test:filter:Mensaje:readFilterByViaje:arrange">
+        // extra user setup
+        // </haria-protected>
+
+        var operationName = "readFilterByViaje";
+        var filterExpression = "entity => entity.Viaje.Id == p_viaje_oid";
+
+        // <haria-protected id="test:filter:Mensaje:readFilterByViaje:assert">
+        Ensure(!string.IsNullOrWhiteSpace(operationName), "Mensaje.readFilterByViaje declares the generated operation name.");
+        Ensure(!string.IsNullOrWhiteSpace(filterExpression), "Mensaje.readFilterByViaje declares the generated filter expression.");
+        // </haria-protected>
+    }
+
+    [Fact]
     [Trait("Category", "Database")]
     public async Task Generated_Crud_And_Associations_Should_Work_Against_Database()
     {
         var cfg = CreateNHibernateConfiguration();
-        new SchemaUpdate(cfg).Execute(false, true);
+        new SchemaExport(cfg).Create(false, true);
         using var loggerFactory = LoggerFactory.Create(logging => logging.SetMinimumLevel(LogLevel.Warning));
         using var unitOfWorkFactory = new UnitOfWorkFactory(cfg, loggerFactory);
 
             var usuarioService = new UsuarioService(unitOfWorkFactory);
-            var sampleUsuario = await usuarioService.NewAsync("Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente);
+            var sampleUsuario = await usuarioService.NewAsync("Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente, string.Empty);
             var sampleUsuarioLoginToken = await usuarioService.LoginEmailAsync(sampleUsuario.Id, "Password123!");
             Ensure(!string.IsNullOrWhiteSpace(sampleUsuarioLoginToken), "Usuario.loginEmail returns a login token for sampleUsuario.");
             var sampleUsuarioReadBack = await usuarioService.ReadOIDAsync(sampleUsuario.Id);
@@ -220,7 +252,7 @@ public sealed class ModelGeneratedTests
             Ensure(sampleUsuarioReadFilterByEmailResult is not null, "Usuario.readFilterByEmail filter executes.");
             var sampleUsuarioReadFilterByDniResult = await usuarioService.ReadFilterByDniAsync("Sample Usuario Dni");
             Ensure(sampleUsuarioReadFilterByDniResult is not null, "Usuario.readFilterByDni filter executes.");
-            await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente);
+            await usuarioService.ModifyAsync(sampleUsuario.Id, "Sample Usuario NombreCompleto", "sample3@example.com", "Password123!", true, EstadoVerificacion.Pendiente, string.Empty);
             Ensure(await usuarioService.ReadOIDAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var vehiculoService = new VehiculoService(unitOfWorkFactory);
@@ -255,17 +287,18 @@ public sealed class ModelGeneratedTests
             await viajeService.ModifyAsync(sampleViaje.Id, new Ubicacion { Ciudad = "Sample Ubicacion Ciudad", Direccion = "Sample Ubicacion Direccion", Latitud = 5.5, Longitud = 5.5 }, new Ubicacion { Ciudad = "Sample Ubicacion Ciudad", Direccion = "Sample Ubicacion Direccion", Latitud = 5.5, Longitud = 5.5 }, new DateTime(2026, 1, 5, 9, 0, 0), 5, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 5.5 }, true, true, EstadoViaje.Publicado);
             Ensure(await viajeService.ReadOIDAsync(sampleViaje.Id) is not null, "Viaje modify keeps the entity readable.");
 
-            var sampleReserva = await viajeService.Reserva_newAsync(6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), sampleViaje.Id, sampleUsuario.Id);
+            var reservaService = new ReservaService(unitOfWorkFactory);
+            var sampleReserva = await reservaService.NewAsync(6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), sampleViaje.Id, sampleUsuario.Id);
             Ensure(sampleReserva.Viaje?.Equals(sampleViaje) == true, "Reserva.new relates sampleReserva and sampleViaje.");
             Ensure(sampleReserva.Pasajero?.Equals(sampleUsuario) == true, "Reserva.new relates sampleReserva and sampleUsuario.");
-            var sampleReservaReadBack = await viajeService.Reserva_readOIDAsync(sampleReserva.Id);
+            var sampleReservaReadBack = await reservaService.ReadOIDAsync(sampleReserva.Id);
             Ensure(sampleReservaReadBack is not null, "Reserva read by OID returns the generated entity.");
-            var sampleReservaReadAll = await viajeService.Reserva_readAllAsync();
+            var sampleReservaReadAll = await reservaService.ReadAllAsync();
             Ensure(sampleReservaReadAll.Count > 0, "Reserva read all returns generated data.");
-            var sampleReservaReadFilterByEstadoYFechaResult = await viajeService.Reserva_readFilterByEstadoYFechaAsync(EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), new DateTime(2026, 1, 6, 9, 0, 0));
+            var sampleReservaReadFilterByEstadoYFechaResult = await reservaService.ReadFilterByEstadoYFechaAsync(EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0), new DateTime(2026, 1, 6, 9, 0, 0));
             Ensure(sampleReservaReadFilterByEstadoYFechaResult is not null, "Reserva.readFilterByEstadoYFecha filter executes.");
-            await viajeService.Reserva_modifyAsync(sampleReserva.Id, 6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0));
-            Ensure(await viajeService.Reserva_readOIDAsync(sampleReserva.Id) is not null, "Reserva modify keeps the entity readable.");
+            await reservaService.ModifyAsync(sampleReserva.Id, 6, EstadoReserva.Pendiente, new DateTime(2026, 1, 6, 9, 0, 0));
+            Ensure(await reservaService.ReadOIDAsync(sampleReserva.Id) is not null, "Reserva modify keeps the entity readable.");
 
             var pagoService = new PagoService(unitOfWorkFactory);
             var samplePago = await pagoService.NewAsync(new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 7.5 }, new DateTime(2026, 1, 7, 9, 0, 0), EstadoPago.Pendiente, sampleReserva.Id);
@@ -285,6 +318,8 @@ public sealed class ModelGeneratedTests
             Ensure(sampleMensajeReadBack is not null, "Mensaje read by OID returns the generated entity.");
             var sampleMensajeReadAll = await mensajeService.ReadAllAsync();
             Ensure(sampleMensajeReadAll.Count > 0, "Mensaje read all returns generated data.");
+            var sampleMensajeReadFilterByViajeResult = await mensajeService.ReadFilterByViajeAsync(8);
+            Ensure(sampleMensajeReadFilterByViajeResult is not null, "Mensaje.readFilterByViaje filter executes.");
             await mensajeService.ModifyAsync(sampleMensaje.Id, "Sample Mensaje Contenido", new DateTime(2026, 1, 8, 9, 0, 0));
             Ensure(await mensajeService.ReadOIDAsync(sampleMensaje.Id) is not null, "Mensaje modify keeps the entity readable.");
 
@@ -314,26 +349,49 @@ public sealed class ModelGeneratedTests
             await viajeService.RemovePasajeroAsync(sampleViaje.Id, new[] { sampleUsuario.Id });
             Ensure(sampleViaje.Pasajero.Contains(sampleUsuario), "Viaje.removePasajero relates Viaje and Usuario.");
 
-            // Detach optional references and shared collections before deleting seed data.
-            sampleUsuario.Vehiculos.Clear();
-            sampleUsuario.Viajes.Clear();
-            sampleUsuario.Viajespasajero.Clear();
-            sampleUsuario.Reservas.Clear();
-            sampleUsuario.MensajesEnviados.Clear();
-            sampleUsuario.ResenasEscritas.Clear();
-            sampleUsuario.Notificaciones.Clear();
-            await usuarioService.ModifierUsuarioDefaultAsync(sampleUsuario);
-            // Detach optional references and shared collections before deleting seed data.
-            sampleViaje.Pasajero.Clear();
-            sampleViaje.Reservas.Clear();
-            sampleViaje.Mensajes.Clear();
-            sampleViaje.Resenas.Clear();
-            await viajeService.ModifierViajeDefaultAsync(sampleViaje);
+            // Recargar entidades frescas para que NHibernate detecte el vaciado de las colecciones
+            var usuarioDb = await usuarioService.ReadOIDAsync(sampleUsuario.Id);
+            if (usuarioDb is not null)
+            {
+                usuarioDb.Vehiculos.Clear();
+                usuarioDb.Viajes.Clear();
+                usuarioDb.Viajespasajero.Clear();
+                usuarioDb.Reservas.Clear();
+                usuarioDb.MensajesEnviados.Clear();
+                usuarioDb.ResenasEscritas.Clear();
+                usuarioDb.Notificaciones.Clear();
+                await usuarioService.ModifierUsuarioDefaultAsync(usuarioDb);
+            }
+
+            var viajeDb = await viajeService.ReadOIDAsync(sampleViaje.Id);
+            if (viajeDb is not null)
+            {
+                viajeDb.Pasajero.Clear();
+                viajeDb.Reservas.Clear();
+                viajeDb.Mensajes.Clear();
+                viajeDb.Resenas.Clear();
+                await viajeService.ModifierViajeDefaultAsync(viajeDb);
+            }
+
+            var reservaDb = await reservaService.ReadOIDAsync(sampleReserva.Id);
+            if (reservaDb is not null)
+            {
+                reservaDb.Pago = null;
+                await reservaService.ModifierReservaDefaultAsync(reservaDb);
+            }
+
             await vehiculoService.DestroyAsync(sampleVehiculo.Id);
             await pagoService.DestroyAsync(samplePago.Id);
-            await viajeService.Reserva_destroyAsync(sampleReserva.Id);
+            await reservaService.DestroyAsync(sampleReserva.Id);
             await mensajeService.DestroyAsync(sampleMensaje.Id);
             await resenaService.DestroyAsync(sampleResena.Id);
+
+            using (var session = cfg.BuildSessionFactory().OpenSession())
+            using (var tx = session.BeginTransaction())
+            {
+                await session.CreateSQLQuery("DELETE FROM REL_UsuarioPasajero").ExecuteUpdateAsync();
+                await tx.CommitAsync();
+            }
             await viajeService.DestroyAsync(sampleViaje.Id);
             await notificacionService.DestroyAsync(sampleNotificacion.Id);
             await usuarioService.DestroyAsync(sampleUsuario.Id);
@@ -341,7 +399,7 @@ public sealed class ModelGeneratedTests
             Ensure((await usuarioService.ReadAllAsync()).Count == 0, "Usuario seed cleanup completed.");
             Ensure((await vehiculoService.ReadAllAsync()).Count == 0, "Vehiculo seed cleanup completed.");
             Ensure((await viajeService.ReadAllAsync()).Count == 0, "Viaje seed cleanup completed.");
-            Ensure((await viajeService.Reserva_readAllAsync()).Count == 0, "Reserva seed cleanup completed.");
+            Ensure((await reservaService.ReadAllAsync()).Count == 0, "Reserva seed cleanup completed.");
             Ensure((await pagoService.ReadAllAsync()).Count == 0, "Pago seed cleanup completed.");
             Ensure((await mensajeService.ReadAllAsync()).Count == 0, "Mensaje seed cleanup completed.");
             Ensure((await resenaService.ReadAllAsync()).Count == 0, "Resena seed cleanup completed.");

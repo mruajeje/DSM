@@ -21,9 +21,7 @@
     <many-to-one name="Pasajero" class="Usuario">
       <column name="FK_Usuario_pasajero" not-null="true"/>
     </many-to-one>
-    <many-to-one name="Pago" class="Pago">
-      <column name="FK_Pago_pago"/>
-    </many-to-one>
+    <one-to-one name="Pago" class="Pago" property-ref="Reserva"/>
   </class>
   <query name="ReservaReadAllHQL">from Reserva</query>
 </hibernate-mapping>

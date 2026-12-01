@@ -42,6 +42,13 @@ public sealed partial class ViajeService : ServiceEntity<Viaje>
     public Task<Viaje> ModifierViajeDefaultAsync(Viaje entity) =>
         ModifierDefaultAsync(entity);
 
+    public async Task ApplyViajeRelationsAsync(Viaje entity, int? p_conductor_id)
+    {
+        if (p_conductor_id is null) throw new ModelException("Viaje.Conductor is required.");
+        entity.Conductor = p_conductor_id is int selectedConductor
+            ? await _unitOfWork.UsuarioRepository.ReadAsync(selectedConductor) ?? throw new ModelException("Usuario not found for Viaje.Conductor.") : null!;
+    }
+
     public async Task<Viaje> NewAsync(Ubicacion p_origen, Ubicacion p_destino, DateTime p_fechaHoraSalida, int p_numPlazasDisponibles, Dinero p_precio, bool p_permiteMascotas, bool p_permiteEquipaje, EstadoViaje p_estado, int p_conductor_oid)
     {
         Usuario conductorEntity = await _unitOfWork.UsuarioRepository.ReadAsync(p_conductor_oid)
@@ -170,59 +177,6 @@ public sealed partial class ViajeService : ServiceEntity<Viaje>
     public async Task<IReadOnlyList<Viaje>> ReadFilterByConductorVerificadoAsync()
     {
         return await _repository.ReadFilterByConductorVerificadoAsync();
-    }
-
-    public async Task<Reserva> Reserva_newAsync(int p_numPlazasReservadas, EstadoReserva p_estado, DateTime p_fechaSolicitud, int p_viaje_oid, int p_pasajero_oid)
-    {
-        Viaje viajeEntity = await _unitOfWork.ViajeRepository.ReadAsync(p_viaje_oid)
-            ?? throw new ModelException("Viaje not found for Reserva.Viaje.");
-
-        Usuario pasajeroEntity = await _unitOfWork.UsuarioRepository.ReadAsync(p_pasajero_oid)
-            ?? throw new ModelException("Usuario not found for Reserva.Pasajero.");
-
-        Reserva entity = new Reserva
-        {
-            NumPlazasReservadas = p_numPlazasReservadas,
-            Estado = p_estado,
-            FechaSolicitud = p_fechaSolicitud,
-            Viaje = viajeEntity,
-            Pasajero = pasajeroEntity,
-        };
-
-        await _unitOfWork.ReservaRepository.SaveAsync(entity);
-        return entity;
-    }
-
-    public async Task Reserva_destroyAsync(int p_oid)
-    {
-        Reserva entity = await _unitOfWork.ReservaRepository.ReadAsync(p_oid)
-            ?? throw new ModelException("Reserva not found.");
-        await _unitOfWork.ReservaRepository.DeleteAsync(entity);
-    }
-
-    public async Task Reserva_modifyAsync(int p_oid, int p_numPlazasReservadas, EstadoReserva p_estado, DateTime p_fechaSolicitud)
-    {
-        Reserva entity = await _unitOfWork.ReservaRepository.ReadAsync(p_oid)
-            ?? throw new ModelException("Reserva not found.");
-        entity.NumPlazasReservadas = p_numPlazasReservadas;
-        entity.Estado = p_estado;
-        entity.FechaSolicitud = p_fechaSolicitud;
-        await _unitOfWork.ReservaRepository.SaveAsync(entity);
-    }
-
-    public async Task<Reserva?> Reserva_readOIDAsync(int p_oid)
-    {
-        return await _unitOfWork.ReservaRepository.ReadAsync(p_oid);
-    }
-
-    public async Task<IReadOnlyList<Reserva>> Reserva_readAllAsync()
-    {
-        return await _unitOfWork.ReservaRepository.ReadAllAsync();
-    }
-
-    public async Task<IReadOnlyList<Reserva>> Reserva_readFilterByEstadoYFechaAsync(EstadoReserva p_estado, DateTime p_desde, DateTime p_hasta)
-    {
-        return await _unitOfWork.ReservaRepository.ReadFilterByEstadoYFechaAsync(p_estado, p_desde, p_hasta);
     }
 
 }

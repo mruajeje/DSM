@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using CarGo.Domain.Entities;
 using CarGo.Application.Services;
+using CarGo.Application.UseCases.Reserva;
 using CarGo.Web.Assemblers;
 
 using CarGo.Domain.Enums;
@@ -36,7 +37,7 @@ public partial class ReservaController
 
         try
         {
-            await _viajeService.Reserva_aceptarPasajeroAsync(p_oid, conductorId);
+            await _reservaService.AceptarPasajeroAsync(p_oid, conductorId);
             TempData["Exito"] = "Reserva aceptada correctamente.";
         }
         catch (ModelException ex)
@@ -63,7 +64,7 @@ public partial class ReservaController
 
         try
         {
-            await _viajeService.Reserva_rechazarPasajeroAsync(p_oid, conductorId);
+            await _reservaService.RechazarPasajeroAsync(p_oid, conductorId);
             TempData["Exito"] = "Reserva rechazada.";
         }
         catch (ModelException ex)
@@ -90,7 +91,7 @@ public partial class ReservaController
 
         try
         {
-            await _viajeService.Reserva_cancelarReservaAsync(p_oid, usuarioId);
+            await _reservaUseCase.CancelarReservaAsync(p_oid, usuarioId);
             TempData["Exito"] = "Reserva cancelada.";
         }
         catch (ModelException ex)

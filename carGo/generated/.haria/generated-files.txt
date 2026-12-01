@@ -22,11 +22,13 @@ CarGo.Application\Services\Generated\MensajeService.cs
 CarGo.Application\Services\Generated\NotificacionService.cs
 CarGo.Application\Services\Generated\PagoService.cs
 CarGo.Application\Services\Generated\ResenaService.cs
+CarGo.Application\Services\Generated\ReservaService.cs
 CarGo.Application\Services\Generated\ServiceEntity.cs
 CarGo.Application\Services\Generated\UsuarioService.cs
 CarGo.Application\Services\Generated\VehiculoService.cs
 CarGo.Application\Services\Generated\ViajeService.cs
 CarGo.Application\UseCases\Generated\Pago\PagoUseCase.cs
+CarGo.Application\UseCases\Generated\Reserva\ReservaUseCase.cs
 CarGo.Application\UseCases\Generated\UseCaseDeclarations.cs
 CarGo.Domain\CarGo.Domain.csproj
 CarGo.Domain\Entities\Mensaje.cs

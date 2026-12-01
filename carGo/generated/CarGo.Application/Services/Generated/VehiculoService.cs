@@ -41,6 +41,13 @@ public sealed partial class VehiculoService : ServiceEntity<Vehiculo>
     public Task<Vehiculo> ModifierVehiculoDefaultAsync(Vehiculo entity) =>
         ModifierDefaultAsync(entity);
 
+    public async Task ApplyVehiculoRelationsAsync(Vehiculo entity, int? p_propietario_id)
+    {
+        if (p_propietario_id is null) throw new ModelException("Vehiculo.Propietario is required.");
+        entity.Propietario = p_propietario_id is int selectedPropietario
+            ? await _unitOfWork.UsuarioRepository.ReadAsync(selectedPropietario) ?? throw new ModelException("Usuario not found for Vehiculo.Propietario.") : null!;
+    }
+
     public async Task<Vehiculo> NewAsync(string p_marcaModelo, string p_matricula, string p_informacionAdicional, int p_propietario_oid)
     {
         Usuario propietarioEntity = await _unitOfWork.UsuarioRepository.ReadAsync(p_propietario_oid)

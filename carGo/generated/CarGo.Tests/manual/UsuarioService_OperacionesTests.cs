@@ -26,7 +26,7 @@ public sealed class UsuarioService_OperacionesTests
         ctx.Hasher.PasswordValido = true;
 
         var resultado = await ctx.Service.LoginEmailAsync(
-            "usuario@test.com", "password123");
+            UsuarioId, "password123");
 
         Assert.Equal("token-de-prueba", resultado);
         Assert.Equal(1, ctx.Hasher.VerifyCount);
@@ -44,43 +44,41 @@ public sealed class UsuarioService_OperacionesTests
         ctx.Hasher.PasswordValido = false;
 
         var resultado = await ctx.Service.LoginEmailAsync(
-            "usuario@test.com", "incorrecta");
+            UsuarioId, "incorrecta");
 
-        Assert.Equal(string.Empty, resultado);
+        Assert.Null(resultado);
         Assert.Equal(1, ctx.Hasher.VerifyCount);
         Assert.Equal(0, ctx.TokenGenerator.CreateTokenCount);
     }
 
-    // TEST 3: Correo inexistente
+    // TEST 3: Usuario inexistente
     [Fact]
-    public async Task LoginEmail_CorreoInexistente_DevuelveVacio()
+    public async Task LoginEmail_UsuarioInexistente_DevuelveVacio()
     {
         var ctx = CrearContextoUsuario(
             email: "usuario@test.com",
             password: "hash-correcto");
 
         var resultado = await ctx.Service.LoginEmailAsync(
-            "otro@test.com", "password123");
+            999, "password123");
 
-        Assert.Equal(string.Empty, resultado);
+        Assert.Null(resultado);
         Assert.Equal(0, ctx.Hasher.VerifyCount);
         Assert.Equal(0, ctx.TokenGenerator.CreateTokenCount);
     }
 
-    // TEST 4: El correo se busca sin distinguir mayúsculas
+    // TEST 4: El filtro por correo busca sin distinguir mayúsculas
     [Fact]
-    public async Task LoginEmail_CorreoConMayusculas_DevuelveToken()
+    public async Task ReadFilterByEmail_CorreoConMayusculas_EncuentraUsuario()
     {
         var ctx = CrearContextoUsuario(
             email: "usuario@test.com",
             password: "hash-correcto");
 
-        ctx.Hasher.PasswordValido = true;
+        var resultado = await ctx.Service.ReadFilterByEmailAsync("USUARIO@TEST.COM");
 
-        var resultado = await ctx.Service.LoginEmailAsync(
-            "USUARIO@TEST.COM", "password123");
-
-        Assert.Equal("token-de-prueba", resultado);
+        Assert.Single(resultado);
+        Assert.Equal(UsuarioId, resultado[0].Id);
     }
 
     // ==========================================

@@ -15,6 +15,9 @@
     <property name="InformacionAdicional" type="String">
       <column name="informacionAdicional"/>
     </property>
+    <property name="Foto" type="String">
+      <column name="foto"/>
+    </property>
     <many-to-one name="Propietario" class="Usuario">
       <column name="FK_Usuario_propietario" not-null="true"/>
     </many-to-one>

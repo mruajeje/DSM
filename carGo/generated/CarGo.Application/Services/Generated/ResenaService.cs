@@ -41,6 +41,16 @@ public sealed partial class ResenaService : ServiceEntity<Resena>
     public Task<Resena> ModifierResenaDefaultAsync(Resena entity) =>
         ModifierDefaultAsync(entity);
 
+    public async Task ApplyResenaRelationsAsync(Resena entity, int? p_viaje_id, int? p_autor_id)
+    {
+        if (p_viaje_id is null) throw new ModelException("Resena.Viaje is required.");
+        entity.Viaje = p_viaje_id is int selectedViaje
+            ? await _unitOfWork.ViajeRepository.ReadAsync(selectedViaje) ?? throw new ModelException("Viaje not found for Resena.Viaje.") : null!;
+        if (p_autor_id is null) throw new ModelException("Resena.Autor is required.");
+        entity.Autor = p_autor_id is int selectedAutor
+            ? await _unitOfWork.UsuarioRepository.ReadAsync(selectedAutor) ?? throw new ModelException("Usuario not found for Resena.Autor.") : null!;
+    }
+
     public async Task<Resena> NewAsync(int p_puntuacion, string p_comentario, DateTime p_fechaCreacion, EstadoResena p_estado, int p_viaje_oid, int p_autor_oid)
     {
         Viaje viajeEntity = await _unitOfWork.ViajeRepository.ReadAsync(p_viaje_oid)

@@ -31,6 +31,16 @@ public static class HariaApplicationRegistration
         services.AddScoped<CarGo.Application.Services.ResenaService>();
         services.AddScoped<CarGo.Application.Services.NotificacionService>();
         services.AddScoped<CarGo.Application.Services.UsuarioService>();
+        services.AddScoped<CarGo.Application.Services.VehiculoService>();
+        services.AddScoped<CarGo.Application.Services.ViajeService>();
+        services.AddScoped<CarGo.Application.Services.ReservaService>();
+        services.AddScoped<CarGo.Application.Services.PagoService>();
+        services.AddScoped<CarGo.Application.Services.MensajeService>();
+        services.AddScoped<CarGo.Application.Services.ResenaService>();
+        services.AddScoped<CarGo.Application.Services.NotificacionService>();
+        services.AddScoped<CarGo.Application.Services.UsuarioService>();
+        services.AddScoped<CarGo.Application.UseCases.Reserva.ReservaUseCase>();
+        services.AddScoped<CarGo.Application.UseCases.Pago.PagoUseCase>();
         return services;
     }
 
