@@ -1,19 +1,38 @@
 html { font-size: 14px; }
 @media (min-width: 768px) { html { font-size: 16px; } }
 
-body { min-width: 320px; }
+:root {
+    --cargo-olive: #9ab14c;
+    --cargo-olive-dark: #82983b;
+    --cargo-plum: #3d2138;
+    --cargo-plum-dark: #2a1526;
+    --cargo-seat-driver: #7b68ee;
+    --cargo-gray-card: #a8a8a8;
+    --cargo-danger: #c01c1c;
+    --cargo-bg: #f6f7f5;
+
+    --bs-primary: var(--cargo-plum);
+    --bs-primary-rgb: 61, 33, 56;
+    --bs-secondary: var(--cargo-olive);
+    --bs-secondary-rgb: 154, 177, 76;
+}
+
+body {
+    min-width: 320px;
+    background-color: var(--cargo-bg);
+}
 
 .hero-panel {
-  background:
-    radial-gradient(circle at 90% 10%, rgba(13, 110, 253, .18), transparent 35%),
-    linear-gradient(135deg, var(--bs-body-bg), var(--bs-tertiary-bg));
-  border: 1px solid var(--bs-border-color-translucent);
+    background:
+        radial-gradient(circle at 90% 10%, rgba(154, 177, 76, .18), transparent 35%),
+        linear-gradient(135deg, var(--bs-body-bg), var(--bs-tertiary-bg));
+    border: 1px solid var(--bs-border-color-translucent);
 }
 
 .card { border-radius: 1rem; }
 .table > :not(caption) > * > * { padding: .85rem .75rem; vertical-align: middle; }
 .form-control, .form-select, .btn { border-radius: .65rem; }
-.form-control:focus, .form-select:focus { box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .15); }
+.form-control:focus, .form-select:focus { box-shadow: 0 0 0 .25rem rgba(61, 33, 56, .2); }
 
 code { color: var(--bs-code-color); }
 
@@ -26,9 +45,9 @@ code { color: var(--bs-code-color); }
 .cargo-brand { font-weight: 700; font-size: 1.25rem; letter-spacing: .01em; color: var(--bs-body-color); }
 
 .cargo-icon-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  color: var(--bs-body-color); text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    color: var(--bs-body-color); text-decoration: none;
 }
 .cargo-icon-btn:hover, .cargo-icon-btn.active { background: var(--bs-tertiary-bg); }
 
@@ -36,36 +55,36 @@ code { color: var(--bs-code-color); }
 body.cargo-has-dock { padding-bottom: 5.5rem; }
 
 .cargo-dock {
-  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%);
-  z-index: 1040;
-  display: flex; align-items: center; justify-content: space-between; gap: .25rem;
-  width: min(34rem, calc(100% - 1.5rem));
-  padding: .5rem .75rem;
-  background: var(--bs-dark, #212529);
-  border-radius: 2rem;
-  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25);
+    position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%);
+    z-index: 1040;
+    display: flex; align-items: center; justify-content: space-between; gap: .25rem;
+    width: min(34rem, calc(100% - 1.5rem));
+    padding: .5rem .75rem;
+    background: var(--bs-dark, #212529);
+    border-radius: 2rem;
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25);
 }
 
 .cargo-dock-slot { position: relative; display: flex; }
 
 .cargo-dock-item {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
-  min-width: 4rem; padding: .4rem .75rem;
-  background: transparent; border: 0; border-radius: 1.25rem;
-  color: rgba(255, 255, 255, .65); font-size: .72rem; line-height: 1; text-decoration: none;
-  transition: color .15s, background .15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+    min-width: 4rem; padding: .4rem .75rem;
+    background: transparent; border: 0; border-radius: 1.25rem;
+    color: rgba(255, 255, 255, .65); font-size: .72rem; line-height: 1; text-decoration: none;
+    transition: color .15s, background .15s;
 }
 .cargo-dock-item:hover, .cargo-dock-item:focus-visible { color: #fff; background: rgba(255, 255, 255, .1); }
 .cargo-dock-item.active, .cargo-dock-item.show { color: #fff; background: rgba(255, 255, 255, .16); }
 
 /* Botón central "+" */
 .cargo-dock-plus {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 3.4rem; height: 3.4rem; margin-top: -1.6rem;
-  border: .25rem solid var(--bs-body-bg, #fff); border-radius: 50%;
-  background: var(--bs-primary, #0d6efd); color: #fff;
-  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .25);
-  transition: transform .15s, filter .15s;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 3.4rem; height: 3.4rem; margin-top: -1.6rem;
+    border: .25rem solid var(--bs-body-bg, #fff); border-radius: 50%;
+    background: var(--cargo-plum); color: #fff;
+    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .25);
+    transition: transform .15s, filter .15s;
 }
 .cargo-dock-plus:hover, .cargo-dock-plus:focus-visible { filter: brightness(1.1); transform: scale(1.06); }
 .cargo-dock-plus svg { width: 26px; height: 26px; }
@@ -73,28 +92,73 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
 .cargo-dock-menu { min-width: 13rem; max-height: 70vh; overflow-y: auto; border-radius: 1rem; }
 
 .cargo-dock-item:focus-visible, .cargo-dock-plus:focus-visible, .cargo-icon-btn:focus-visible {
-  outline: 3px solid var(--bs-primary, #0d6efd); outline-offset: 2px;
+    outline: 3px solid var(--cargo-plum); outline-offset: 2px;
 }
 
 @media (max-width: 420px) {
-  .cargo-dock-item { min-width: 3.2rem; padding: .4rem .4rem; }
+    .cargo-dock-item { min-width: 3.2rem; padding: .4rem .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cargo-dock-item, .cargo-dock-plus { transition: none; }
+    .cargo-dock-item, .cargo-dock-plus { transition: none; }
 }
 
-
-:root {
-    --cargo-olive: #9ab14c;
-    --cargo-olive-dark: #82983b;
-    --cargo-plum: #3d2138;
-    --cargo-plum-dark: #2a1526;
-    --cargo-seat-driver: #7b68ee;
-    --cargo-gray-card: #a8a8a8;
-    --cargo-danger: #c01c1c;
+/* ===== Tarjetas y botones generales de Viajes y Vehículo ===== */
+.cargo-card {
+    border: 2px solid var(--cargo-plum) !important;
+    border-radius: 1.25rem !important;
+    overflow: hidden;
+    background-color: #ffffff;
 }
 
-/* Marco móvil centrado que en escritorio se adapta limpiamente */
+.cargo-header-olive {
+    background-color: var(--cargo-olive) !important;
+    color: #ffffff !important;
+}
+
+.cargo-header-plum {
+    background-color: var(--cargo-plum) !important;
+    color: #ffffff !important;
+}
+
+.btn-cargo-plum {
+    background-color: var(--cargo-plum) !important;
+    border-color: var(--cargo-plum) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-cargo-plum:hover,
+.btn-cargo-plum:focus {
+    background-color: var(--cargo-plum-dark) !important;
+    border-color: var(--cargo-plum-dark) !important;
+    color: #ffffff !important;
+}
+
+.btn-cargo-outline {
+    border: 2px solid var(--cargo-plum) !important;
+    color: var(--cargo-plum) !important;
+    background-color: #ffffff !important;
+    border-radius: 999px !important;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-cargo-outline:hover {
+    background-color: var(--cargo-plum) !important;
+    color: #ffffff !important;
+}
+
+/* ===== Vistas estilo mockup móvil (Crea tu viaje / Tu viaje / Vehículo) ===== */
 .cargo-phone-container {
     width: 100%;
     max-width: 440px;
@@ -113,7 +177,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     border: 2px solid #e5e7eb;
 }
 
-/* Cabecera blanca redondeada ("Crea tu viaje", "Modifica tu viaje", "Tu viaje") */
 .cargo-title-box {
     background: #ffffff;
     border: 1.5px solid #4a4a4a;
@@ -126,7 +189,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     margin-bottom: 1rem;
 }
 
-/* Píldoras verde oliva de los formularios y botones de Tu viaje */
 .cargo-pill-olive {
     background-color: var(--cargo-olive);
     color: #ffffff;
@@ -146,7 +208,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     color: #ffffff;
 }
 
-/* Input dentro de píldora verde oliva */
 .cargo-input-pill {
     background-color: var(--cargo-olive);
     color: #ffffff;
@@ -167,7 +228,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     box-shadow: 0 0 0 0.2rem rgba(61, 33, 56, 0.35);
 }
 
-/* Switch estilo CarGo (morado oscuro cuando está activo) */
 .cargo-switch.form-check-input {
     width: 3.4rem;
     height: 1.8rem;
@@ -181,7 +241,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     border-color: var(--cargo-plum);
 }
 
-/* Píldora morada para número de plazas y botón Hecho */
 .cargo-pill-plum {
     background-color: var(--cargo-plum);
     color: #ffffff;
@@ -213,7 +272,7 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     text-decoration: none;
 }
 
-/* Contenedor cenital del coche y botones de plazas */
+/* Esquema cenital del coche y botones de plazas */
 .cargo-car-stage {
     position: relative;
     width: 240px;
@@ -258,13 +317,11 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     color: #666666;
 }
 
-/* Posiciones de los 4 asientos sobre la vista superior del coche */
-.seat-front-left  { top: 122px; left: 58px; }  /* Conductor */
-.seat-front-right { top: 122px; right: 58px; } /* Copiloto */
-.seat-rear-left   { top: 196px; left: 58px; }  /* Trasero izq */
-.seat-rear-right  { top: 196px; right: 58px; } /* Trasero der */
+.seat-front-left  { top: 122px; left: 58px; }
+.seat-front-right { top: 122px; right: 58px; }
+.seat-rear-left   { top: 196px; left: 58px; }
+.seat-rear-right  { top: 196px; right: 58px; }
 
-/* Tarjeta modal de perfil de pasajero (igual que la captura 4) */
 .cargo-passenger-modal .modal-content {
     background-color: var(--cargo-gray-card);
     border: 2px solid #4a4a4a;
@@ -283,7 +340,7 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     display: inline-block;
 }
 
-/*Clases específicas para Auth y Perfil (daniela)*/
+/* ===== Clases específicas para Auth y Perfil (Daniela) ===== */
 .bg-cargo-olive { background-color: var(--cargo-olive) !important; color: #ffffff; }
 .bg-cargo-plum { background-color: var(--cargo-plum) !important; color: #ffffff; }
 .bg-cargo-gray { background-color: #a8a8a8 !important; color: #ffffff; }
@@ -350,7 +407,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     border: none;
 }
 
-/* Botones rectangulares de Auth (Login, Registro, Recuperar) */
 .btn-cargo-plum-rect {
     background-color: #47273C !important;
     border-color: #47273C !important;
@@ -388,7 +444,6 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     color: #ffffff !important;
 }
 
-/* Enlaces de iconos sociales en Login */
 .social-login-btn {
     width: 38px;
     height: 38px;
