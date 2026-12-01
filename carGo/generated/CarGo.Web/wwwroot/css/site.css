@@ -89,86 +89,196 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     --cargo-olive-dark: #82983b;
     --cargo-plum: #3d2138;
     --cargo-plum-dark: #2a1526;
+    --cargo-seat-driver: #7b68ee;
+    --cargo-gray-card: #a8a8a8;
     --cargo-danger: #c01c1c;
-    --cargo-bg: #f6f7f5;
-
-    --bs-primary: var(--cargo-plum);
-    --bs-primary-rgb: 61, 33, 56;
-    --bs-secondary: var(--cargo-olive);
-    --bs-secondary-rgb: 154, 177, 76;
-    --bs-body-bg: var(--cargo-bg);
 }
 
-/* Cabeceras y contenedores con estilo CarGo */
-.cargo-card {
-    border: 2px solid var(--cargo-plum);
-    border-radius: 1.25rem;
-    overflow: hidden;
+/* Marco móvil centrado que en escritorio se adapta limpiamente */
+.cargo-phone-container {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    border-radius: 28px;
+    padding: 1.25rem;
+    box-shadow: 0 12px 32px rgba(61, 33, 56, 0.16);
+}
+
+.cargo-phone-gray {
+    background-color: #a6a6a6;
+}
+
+.cargo-phone-white {
     background-color: #ffffff;
+    border: 2px solid #e5e7eb;
 }
 
-.cargo-header-olive {
+/* Cabecera blanca redondeada ("Crea tu viaje", "Modifica tu viaje", "Tu viaje") */
+.cargo-title-box {
+    background: #ffffff;
+    border: 1.5px solid #4a4a4a;
+    border-radius: 16px;
+    padding: 0.85rem 1rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: #222222;
+    margin-bottom: 1rem;
+}
+
+/* Píldoras verde oliva de los formularios y botones de Tu viaje */
+.cargo-pill-olive {
     background-color: var(--cargo-olive);
     color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 1.25rem;
+    font-weight: 600;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
 }
 
-.cargo-header-plum {
-    background-color: var(--cargo-plum);
+.cargo-pill-olive:hover {
+    background-color: var(--cargo-olive-dark);
     color: #ffffff;
 }
 
-/* Botones tipo píldora y táctiles (WCAG >= 44px) */
-.btn-cargo-plum {
+/* Input dentro de píldora verde oliva */
+.cargo-input-pill {
+    background-color: var(--cargo-olive);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 1.25rem;
+    font-weight: 500;
+    min-height: 44px;
+}
+
+.cargo-input-pill::placeholder {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.cargo-input-pill:focus {
+    background-color: var(--cargo-olive-dark);
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(61, 33, 56, 0.35);
+}
+
+/* Switch estilo CarGo (morado oscuro cuando está activo) */
+.cargo-switch.form-check-input {
+    width: 3.4rem;
+    height: 1.8rem;
+    border: 2px solid var(--cargo-plum);
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.cargo-switch.form-check-input:checked {
     background-color: var(--cargo-plum);
     border-color: var(--cargo-plum);
-    color: #ffffff;
-    border-radius: 999px;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
 }
 
-.btn-cargo-plum:hover,
-.btn-cargo-plum:focus {
-    background-color: var(--cargo-plum-dark);
-    border-color: var(--cargo-plum-dark);
-    color: #ffffff;
-}
-
-.btn-cargo-olive {
-    background-color: var(--cargo-olive);
-    border-color: var(--cargo-olive);
-    color: #ffffff;
-    border-radius: 999px;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-}
-
-.btn-cargo-olive:hover,
-.btn-cargo-olive:focus {
-    background-color: var(--cargo-olive-dark);
-    border-color: var(--cargo-olive-dark);
-    color: #ffffff;
-}
-
-.btn-cargo-outline {
-    border: 2px solid var(--cargo-plum);
-    color: var(--cargo-plum);
-    background-color: transparent;
-    border-radius: 999px;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-}
-
-.btn-cargo-outline:hover {
+/* Píldora morada para número de plazas y botón Hecho */
+.cargo-pill-plum {
     background-color: var(--cargo-plum);
     color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    min-height: 44px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.cargo-pill-plum:hover {
+    background-color: var(--cargo-plum-dark);
+    color: #ffffff;
+}
+
+.cargo-pill-danger {
+    background-color: var(--cargo-danger);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    min-height: 44px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* Contenedor cenital del coche y botones de plazas */
+.cargo-car-stage {
+    position: relative;
+    width: 240px;
+    height: 330px;
+    margin: 0.5rem auto 1.25rem auto;
+}
+
+.cargo-seat-btn {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2.5px solid #222222;
+    background-color: #ffffff;
+    color: #222222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    transition: transform 0.15s ease;
+}
+
+.cargo-seat-btn:hover {
+    transform: scale(1.08);
+}
+
+.cargo-seat-driver {
+    background-color: var(--cargo-seat-driver);
+    color: #1f1635;
+}
+
+.cargo-seat-reserved {
+    background-color: #ffffff;
+    border-color: var(--cargo-plum);
+}
+
+.cargo-seat-free {
+    background-color: rgba(255, 255, 255, 0.72);
+    border-style: dashed;
+    color: #666666;
+}
+
+/* Posiciones de los 4 asientos sobre la vista superior del coche */
+.seat-front-left  { top: 122px; left: 58px; }  /* Conductor */
+.seat-front-right { top: 122px; right: 58px; } /* Copiloto */
+.seat-rear-left   { top: 196px; left: 58px; }  /* Trasero izq */
+.seat-rear-right  { top: 196px; right: 58px; } /* Trasero der */
+
+/* Tarjeta modal de perfil de pasajero (igual que la captura 4) */
+.cargo-passenger-modal .modal-content {
+    background-color: var(--cargo-gray-card);
+    border: 2px solid #4a4a4a;
+    border-radius: 22px;
+    padding: 1.25rem;
+}
+
+.cargo-badge-tag {
+    background: #ffffff;
+    border: 1.5px solid #4a4a4a;
+    border-radius: 999px;
+    padding: 0.15rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #222222;
+    display: inline-block;
 }
