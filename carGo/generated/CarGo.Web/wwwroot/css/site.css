@@ -475,12 +475,26 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
     color: #ffffff !important;
 }
 
-/*Estilos del perfil y de ajustes */
-.cargo-profile-wrapper {
-    background-color: #a8a8a8;
+/*  Estilos de Página Perfil y Ajustes */
+body:has(.cargo-profile-page) {
+    background-color: #a8a8a8 !important;
     color: #ffffff;
-    border-radius: 1.5rem;
-    padding: 1.5rem;
+}
+
+body:has(.cargo-profile-page) footer {
+    background-color: #a8a8a8 !important;
+    border-top-color: rgba(61, 33, 56, 0.25) !important;
+    color: #ffffff !important;
+}
+
+body:has(.cargo-profile-page) footer a {
+    color: #ffffff !important;
+}
+
+.cargo-profile-wrapper {
+    background-color: transparent;
+    color: #ffffff;
+    padding: 0.5rem 0;
 }
 
 .cargo-avatar-md {
@@ -500,8 +514,10 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
 }
 
 .cargo-divider {
+    border: 0;
     border-top: 1px solid rgba(61, 33, 56, 0.35);
-    margin-block: 0.75rem;
+    opacity: 1;
+    margin-block: 1rem;
 }
 
 .cargo-star-filled { color: #ffd43b; }

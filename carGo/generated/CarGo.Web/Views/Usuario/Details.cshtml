@@ -17,13 +17,13 @@
     }
 }
 
-<div class="row justify-content-center">
-    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
-        <div class="cargo-profile-wrapper shadow-sm">
+<div class="row justify-content-center cargo-profile-page">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="cargo-profile-wrapper">
 
-            <!--PÁGINA PERFIL -->
+            <!-- VISTA 1: PÁGINA PERFIL -->
             <div id="vistaPerfil">
-                <!-- Avatar izquierda + Nombre y botón Ajustes derecha -->
+                <!-- Cabecera: Avatar izquierda + Nombre y botón Ajustes derecha -->
                 <div class="d-flex align-items-center gap-3 mb-3">
                     <div class="flex-shrink-0">
                         @if (urlAvatar != null)
@@ -58,14 +58,14 @@
 
                 <hr class="cargo-divider" />
 
-                <!-- Botones del Perfil -->
+                <!-- Botones verde oliva del Perfil -->
                 <div class="d-grid">
-                    <button type="button" class="btn btn-cargo-olive justify-content-start px-4" data-bs-toggle="collapse" data-bs-target="#collapseDatosUsuario" aria-expanded="false">
-                        Accesibilidad y mis datos
+                    <button type="button" class="btn cargo-pill-olive justify-content-start px-4 my-2" data-bs-toggle="collapse" data-bs-target="#collapseDatosUsuario" aria-expanded="false">
+                        Accesibilidad
                     </button>
 
                     <!-- Desplegable con los datos del usuario, subida de foto y DNI -->
-                    <div class="collapse mt-2" id="collapseDatosUsuario">
+                    <div class="collapse mb-2" id="collapseDatosUsuario">
                         <div class="card card-body text-dark small">
                             <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
                             <p class="mb-1"><strong>Teléfono:</strong> @(Model.Telefono ?? "No indicado")</p>
@@ -91,7 +91,7 @@
                                     <label for="p_dni" class="form-label fw-semibold">Verificar mi DNI</label>
                                     <div class="input-group input-group-sm">
                                         <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" required />
-                                        <button type="submit" class="btn btn-cargo-olive btn-sm">Verificar</button>
+                                        <button type="submit" class="btn cargo-pill-olive btn-sm">Verificar</button>
                                     </div>
                                 </form>
                             }
@@ -99,20 +99,22 @@
                     </div>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Viaje" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis viajes</a>
+                    <a asp-controller="Viaje" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis viajes</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Resena" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis reseñas</a>
+                    <a asp-controller="Resena" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis reseñas</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Vehiculo" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Mis coches</a>
+                    <a asp-controller="Vehiculo" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis coches</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Notificacion" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Notificaciones</a>
+                    <a asp-controller="Notificacion" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Notificaciones</a>
+
+                    <hr class="cargo-divider" />
                 </div>
             </div>
 
-            <!-- AJUSTES  -->
+            <!--  VISTA 2: AJUSTES  -->
             <div id="vistaAjustes" class="d-none text-center">
                 <div class="text-start mb-2">
                     <button type="button" class="btn btn-sm btn-cargo-outline border-white text-white" onclick="mostrarAjustes(false)">
@@ -146,19 +148,19 @@
 
                 <!-- Botones de Ajustes -->
                 <div class="d-grid text-start">
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-cargo-olive justify-content-start px-4">Editar perfil</a>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn cargo-pill-olive justify-content-start px-4 my-2">Editar perfil</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Home" asp-action="Privacy" class="btn btn-cargo-olive justify-content-start px-4">Tu privacidad</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="btn cargo-pill-olive justify-content-start px-4 my-2">Tu privacidad</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Sobre nosotros</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Sobre nosotros</a>
 
                     <hr class="cargo-divider" />
-                    <a asp-controller="Notificacion" asp-action="Index" class="btn btn-cargo-olive justify-content-start px-4">Ayuda</a>
+                    <a asp-controller="Notificacion" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Ayuda</a>
+
+                    <hr class="cargo-divider" />
                 </div>
-
-                <hr class="cargo-divider mt-3" />
 
                 <!-- Botón rojo Cerrar Sesión (abre el modal del mockup) -->
                 @if (esPropietario)
@@ -173,7 +175,7 @@
     </div>
 </div>
 
-<!-- MODAL CONFIRMACIÓN CERRAR SESIÓN -->
+<!--  MODAL CONFIRMACIÓN CERRAR SESIÓN  -->
 <div class="modal fade" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content rounded-4 border-0 p-3 shadow">
