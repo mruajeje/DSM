@@ -38,16 +38,20 @@
 
 @if (TempData["SuccessMessage"] is string okMsg)
 {
-    <div class="alert alert-success alert-dismissible fade show mx-auto mt-2" style="max-width: 440px;" role="alert">
-        @okMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="container mt-2">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @okMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     </div>
 }
 @if (TempData["ErrorMessage"] is string errMsg)
 {
-    <div class="alert alert-danger alert-dismissible fade show mx-auto mt-2" style="max-width: 440px;" role="alert">
-        @errMsg
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="container mt-2">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     </div>
 }
 
@@ -62,9 +66,8 @@
         .cargo-geo-wrapper {
             position: relative;
             width: 100%;
-            max-width: 440px;
-            height: 76dvh;
-            min-height: 560px;
+            height: calc(100dvh - 10.5rem);
+            min-height: 520px;
             margin: 0 auto;
             border-radius: 28px;
             overflow: hidden;
@@ -91,6 +94,8 @@
         .cargo-geo-bottom {
             position: absolute; bottom: 16px; left: 16px; right: 16px; z-index: 1000;
             display: flex; flex-direction: column; gap: 10px;
+            max-width: 540px;
+            margin: 0 auto;
         }
         .cargo-olive-card {
             background-color: #9ab14c; color: #ffffff; border-radius: 18px; padding: 12px 18px;
@@ -122,7 +127,6 @@
             <div class="cargo-geo-top">
                 @if (forzarMapa && antesDeEmpezar)
                 {
-                    <!-- Si venimos de pulsar "Ver recorrido" antes de empezar, volvemos a la vista del coche -->
                     <a asp-action="Details" asp-route-id="@Model.Id" class="cargo-btn-back" title="Volver al vehículo">&#8592;</a>
                 }
                 else
@@ -178,14 +182,19 @@
                     </div>
                 </div>
 
-                <div class="cargo-olive-card">
-                    Llegada estimada a su origen:
-                    <strong>@horaOrigen (@Model.OrigenCiudad)</strong>
-                </div>
-
-                <div class="cargo-olive-card">
-                    Llegada estimada a su destino:
-                    <strong>@horaDestino (@Model.DestinoCiudad)</strong>
+                <div class="row g-2">
+                    <div class="col-12 col-sm-6">
+                        <div class="cargo-olive-card h-100">
+                            Llegada estimada a su origen:
+                            <strong>@horaOrigen (@Model.OrigenCiudad)</strong>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="cargo-olive-card h-100">
+                            Llegada estimada a su destino:
+                            <strong>@horaDestino (@Model.DestinoCiudad)</strong>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="cargo-action-pill">
@@ -284,136 +293,142 @@
 else
 {
     /* =========================================================================
-       VISTA 2: ESQUEMA DEL COCHE CON PLAZAS
-       - Antes de empezar: muestra "Ver recorrido" + editar/cancelar + plazas
-       - Acabado: oculta "Ver recorrido" y permite poner reseña en el perfil del pasajero
+       VISTA 2: ESQUEMA DEL COCHE CON PLAZAS (Responsive: 1 col móvil, 2 cols escritorio)
        ========================================================================= */
     <div class="container py-3">
         <div class="cargo-phone-container cargo-phone-white">
             <!-- Cabecera superior con botón volver -->
             <div class="cargo-title-box d-flex align-items-center justify-content-between">
-                <a asp-action="Index" class="text-decoration-none text-dark fs-4 lh-1" title="Volver">&#8592;</a>
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark fs-4 lh-1" title="Volver">&#8592;</a>
                 <span>@(estaAcabado ? "Viaje finalizado" : "Tu viaje")</span>
                 <span style="width: 24px;"></span>
             </div>
 
-            <!-- Coche en vista cenital con los 4 asientos interactivos -->
-            <div class="cargo-car-stage">
-                <svg viewBox="0 0 220 320" class="w-100 h-100" aria-label="Esquema del vehículo">
-                    <defs>
-                        <filter id="carShadow" x="-10%" y="-10%" width="125%" height="125%">
-                            <feDropShadow dx="4" dy="6" stdDeviation="6" flood-opacity="0.22" />
-                        </filter>
-                    </defs>
-                    <rect x="35" y="14" width="150" height="292" rx="46" fill="#f4f5f7" stroke="#2f3237" stroke-width="4" filter="url(#carShadow)" />
-                    <rect x="20" y="92" width="16" height="24" rx="6" fill="#2f3237" />
-                    <rect x="184" y="92" width="16" height="24" rx="6" fill="#2f3237" />
-                    <path d="M 48 82 Q 110 62 172 82 L 164 114 Q 110 102 56 114 Z" fill="#1e2229" />
-                    <rect x="48" y="112" width="124" height="142" rx="18" fill="#4b5058" />
-                    <path d="M 54 252 Q 110 262 166 252 L 160 278 Q 110 288 60 278 Z" fill="#1e2229" />
-                    <ellipse cx="62" cy="24" rx="14" ry="6" fill="#d9e2ec" />
-                    <ellipse cx="158" cy="24" rx="14" ry="6" fill="#d9e2ec" />
-                    <rect x="52" y="298" width="26" height="6" rx="3" fill="#c01c1c" />
-                    <rect x="142" y="298" width="26" height="6" rx="3" fill="#c01c1c" />
-                </svg>
+            <div class="row g-4 align-items-center">
+                <!-- Columna izquierda: Coche en vista cenital con los 4 asientos interactivos -->
+                <div class="col-12 col-md-5">
+                    <div class="cargo-car-stage my-0">
+                        <svg viewBox="0 0 220 320" class="w-100 h-100" aria-label="Esquema del vehículo">
+                            <defs>
+                                <filter id="carShadow" x="-10%" y="-10%" width="125%" height="125%">
+                                    <feDropShadow dx="4" dy="6" stdDeviation="6" flood-opacity="0.22" />
+                                </filter>
+                            </defs>
+                            <rect x="35" y="14" width="150" height="292" rx="46" fill="#f4f5f7" stroke="#2f3237" stroke-width="4" filter="url(#carShadow)" />
+                            <rect x="20" y="92" width="16" height="24" rx="6" fill="#2f3237" />
+                            <rect x="184" y="92" width="16" height="24" rx="6" fill="#2f3237" />
+                            <path d="M 48 82 Q 110 62 172 82 L 164 114 Q 110 102 56 114 Z" fill="#1e2229" />
+                            <rect x="48" y="112" width="124" height="142" rx="18" fill="#4b5058" />
+                            <path d="M 54 252 Q 110 262 166 252 L 160 278 Q 110 288 60 278 Z" fill="#1e2229" />
+                            <ellipse cx="62" cy="24" rx="14" ry="6" fill="#d9e2ec" />
+                            <ellipse cx="158" cy="24" rx="14" ry="6" fill="#d9e2ec" />
+                            <rect x="52" y="298" width="26" height="6" rx="3" fill="#c01c1c" />
+                            <rect x="142" y="298" width="26" height="6" rx="3" fill="#c01c1c" />
+                        </svg>
 
-                <!-- Asiento 1: Conductor (Arriba izquierda, morado) -->
-                <button type="button"
-                        class="cargo-seat-btn cargo-seat-driver seat-front-left"
-                        title="Conductor: @Model.ConductorLabel"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalPerfilPasajero"
-                        data-rol="Conductor"
-                        data-usuario-id="@(Model.ConductorId ?? 0)"
-                        data-nombre="@(string.IsNullOrWhiteSpace(Model.ConductorLabel) ? "Conductor asignado" : Model.ConductorLabel)"
-                        data-equipaje="@Model.PermiteEquipaje.ToString().ToLower()"
-                        data-mascotas="@Model.PermiteMascotas.ToString().ToLower()"
-                        data-observaciones="@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "Conductor principal del trayecto." : Model.Observaciones)">
-                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
-                    </svg>
-                </button>
-
-                <!-- Asientos de pasajeros (Copiloto, Trasero Izq, Trasero Der) -->
-                @{
-                    var posicionesAsiento = new[] { "seat-front-right", "seat-rear-left", "seat-rear-right" };
-                    var nombresEjemplo = new[] { "Nathan Drake", "Elena Fisher", "Victor Sullivan" };
-                }
-
-                @for (int i = 0; i < 3; i++)
-                {
-                    bool reservada = i < plazasReservadas;
-                    if (reservada)
-                    {
+                        <!-- Asiento 1: Conductor (Arriba izquierda, morado) -->
                         <button type="button"
-                                class="cargo-seat-btn cargo-seat-reserved @posicionesAsiento[i]"
-                                title="Ver perfil del pasajero @(i + 1)"
+                                class="cargo-seat-btn cargo-seat-driver seat-front-left"
+                                title="Conductor: @Model.ConductorLabel"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalPerfilPasajero"
-                                data-rol="Pasajero"
-                                data-usuario-id="@(i + 2)"
-                                data-nombre="@nombresEjemplo[i]"
+                                data-rol="Conductor"
+                                data-usuario-id="@(Model.ConductorId ?? 0)"
+                                data-nombre="@(string.IsNullOrWhiteSpace(Model.ConductorLabel) ? "Conductor asignado" : Model.ConductorLabel)"
                                 data-equipaje="@Model.PermiteEquipaje.ToString().ToLower()"
                                 data-mascotas="@Model.PermiteMascotas.ToString().ToLower()"
-                                data-observaciones="@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "Me gusta escuchar música durante los viajes." : Model.Observaciones)">
+                                data-observaciones="@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "Conductor principal del trayecto." : Model.Observaciones)">
                             <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
                             </svg>
                         </button>
-                    }
-                    else
-                    {
-                        <button type="button"
-                                class="cargo-seat-btn cargo-seat-free @posicionesAsiento[i]"
-                                title="Plaza libre"
-                                disabled>
-                            <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
-                            </svg>
-                        </button>
-                    }
-                }
-            </div>
 
-            <!-- Botones inferiores según si el viaje aún no ha empezado o ya ha acabado -->
-            <div class="d-grid gap-3 px-2">
-                <div class="cargo-pill-olive">
-                    Destino: @Model.DestinoCiudad
+                        <!-- Asientos de pasajeros (Copiloto, Trasero Izq, Trasero Der) -->
+                        @{
+                            var posicionesAsiento = new[] { "seat-front-right", "seat-rear-left", "seat-rear-right" };
+                            var nombresEjemplo = new[] { "Nathan Drake", "Elena Fisher", "Victor Sullivan" };
+                        }
+
+                        @for (int i = 0; i < 3; i++)
+                        {
+                            bool reservada = i < plazasReservadas;
+                            if (reservada)
+                            {
+                                <button type="button"
+                                        class="cargo-seat-btn cargo-seat-reserved @posicionesAsiento[i]"
+                                        title="Ver perfil del pasajero @(i + 1)"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalPerfilPasajero"
+                                        data-rol="Pasajero"
+                                        data-usuario-id="@(i + 2)"
+                                        data-nombre="@nombresEjemplo[i]"
+                                        data-equipaje="@Model.PermiteEquipaje.ToString().ToLower()"
+                                        data-mascotas="@Model.PermiteMascotas.ToString().ToLower()"
+                                        data-observaciones="@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "Me gusta escuchar música durante los viajes." : Model.Observaciones)">
+                                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
+                                    </svg>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="cargo-seat-btn cargo-seat-free @posicionesAsiento[i]"
+                                        title="Plaza libre"
+                                        disabled>
+                                    <svg width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" />
+                                    </svg>
+                                </button>
+                            }
+                        }
+                    </div>
                 </div>
 
-                <div class="cargo-pill-olive">
-                    Fecha de inicio: @Model.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")
+                <!-- Columna derecha: Datos y botones inferiores -->
+                <div class="col-12 col-md-7">
+                    <div class="d-grid gap-3">
+                        <div class="cargo-pill-olive">
+                            Origen: @Model.OrigenCiudad (@Model.OrigenDireccion)
+                        </div>
+
+                        <div class="cargo-pill-olive">
+                            Destino: @Model.DestinoCiudad (@Model.DestinoDireccion)
+                        </div>
+
+                        <div class="cargo-pill-olive">
+                            Fecha de inicio: @Model.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+
+                        @if (antesDeEmpezar)
+                        {
+                            <a asp-action="Details" asp-route-id="@Model.Id" asp-route-verRecorrido="true" class="cargo-pill-plum">
+                                Ver recorrido
+                            </a>
+
+                            <div class="d-grid d-sm-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@Model.Id" class="cargo-pill-olive flex-fill">
+                                    Editar viaje
+                                </a>
+
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="cargo-pill-danger px-4">
+                                    Cancelar
+                                </a>
+                            </div>
+                        }
+                        else if (estaAcabado)
+                        {
+                            <div class="alert alert-light border text-center small mb-0 rounded-4">
+                                Viaje finalizado. Pulsa sobre una plaza ocupada del vehículo para ver el perfil del pasajero y escribir una reseña.
+                            </div>
+                        }
+                    </div>
                 </div>
-
-                @if (antesDeEmpezar)
-                {
-                    <!-- Opción para ver geolocalización y recorrido antes de que empiece -->
-                    <a asp-action="Details" asp-route-id="@Model.Id" asp-route-verRecorrido="true" class="cargo-pill-plum">
-                        Ver recorrido
-                    </a>
-
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="cargo-pill-olive">
-                        Editar viaje
-                    </a>
-
-                    <div class="text-center mt-1">
-                        <a asp-action="Delete" asp-route-id="@Model.Id" class="cargo-pill-danger px-5">
-                            Cancelar
-                        </a>
-                    </div>
-                }
-                else if (estaAcabado)
-                {
-                    <!-- Cuando ha acabado: sin botón de geolocalización y con aviso para valorar plazas -->
-                    <div class="text-center small text-muted pt-1">
-                        Pulsa sobre una plaza ocupada para ver el perfil y dejar una reseña.
-                    </div>
-                }
             </div>
         </div>
     </div>
 
-    <!-- Modal emergente con el perfil del pasajero (y botón de reseña cuando el viaje ha acabado) -->
+    <!-- Modal emergente con el perfil del pasajero -->
     <div class="modal fade cargo-passenger-modal" id="modalPerfilPasajero" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 390px;">
             <div class="modal-content">
@@ -487,7 +502,6 @@ else
 
                 @if (estaAcabado)
                 {
-                    <!-- Botón para escribir reseña (solo visible cuando el viaje ha acabado) -->
                     <div class="d-grid mt-3 pt-2 border-top border-secondary">
                         <a id="btnEscribirResena"
                            asp-controller="Resena"

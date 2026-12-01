@@ -161,20 +161,18 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
 /* ===== Vistas estilo mockup móvil (Crea tu viaje / Tu viaje / Vehículo) ===== */
 .cargo-phone-container {
     width: 100%;
-    max-width: 440px;
+    max-width: 100%;
     margin: 0 auto;
-    border-radius: 28px;
-    padding: 1.25rem;
-    box-shadow: 0 12px 32px rgba(61, 33, 56, 0.16);
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    border: none;
 }
 
-.cargo-phone-gray {
-    background-color: #a6a6a6;
-}
-
+.cargo-phone-gray,
 .cargo-phone-white {
-    background-color: #ffffff;
-    border: 2px solid #e5e7eb;
+    background-color: transparent;
+    border: none;
 }
 
 .cargo-title-box {

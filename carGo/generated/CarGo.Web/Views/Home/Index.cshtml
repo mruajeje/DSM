@@ -3,114 +3,23 @@
 @{
     ViewData["Title"] = "Inicio";
     var autenticado = User.Identity?.IsAuthenticated == true;
+
+    bool tieneFiltrosActivos = !string.IsNullOrWhiteSpace(Model?.Origen)
+                            || !string.IsNullOrWhiteSpace(Model?.Destino)
+                            || Model?.FechaDesde.HasValue == true
+                            || Model?.PlazasMinimas.HasValue == true
+                            || Model?.PermiteMascotas == true
+                            || Model?.PermiteEquipaje == true;
 }
-
-<style>
-    .cargo-feed-shell {
-        width: 100%;
-        max-width: 480px;
-        margin: 0 auto;
-        background-color: var(--cargo-plum);
-        border-radius: 30px;
-        padding: 10px;
-        box-shadow: 0 12px 32px rgba(61, 33, 56, 0.22);
-    }
-
-    .cargo-feed-inner {
-        background-color: var(--cargo-olive);
-        border-radius: 22px;
-        min-height: 76dvh;
-        padding: 0 1rem 1.5rem 1rem;
-        position: relative;
-        overflow: hidden;
-    }
-
-    /* Barra superior con esquina curva berenjena para lupa y notificaciones */
-    .cargo-feed-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-right: -1rem;
-        margin-bottom: 0.75rem;
-    }
-
-    .cargo-feed-corner-tab {
-        background-color: var(--cargo-plum);
-        border-bottom-left-radius: 28px;
-        padding: 10px 14px 12px 18px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .cargo-circle-action {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background-color: #ffffff;
-        color: var(--cargo-plum);
-        border: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-        transition: transform 0.15s ease;
-    }
-
-    .cargo-circle-action:hover {
-        transform: scale(1.06);
-        color: var(--cargo-plum);
-    }
-
-    /* Tarjeta blanca de publicación reciente */
-    .cargo-post-card {
-        background-color: #ffffff;
-        border-radius: 22px;
-        padding: 14px;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-        transition: transform 0.15s ease;
-    }
-
-    .cargo-post-card:hover {
-        transform: translateY(-2px);
-    }
-
-    .cargo-post-thumb {
-        width: 118px;
-        height: 88px;
-        background-color: #b5b5b5;
-        border-radius: 16px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: #ffffff;
-        flex-shrink: 0;
-    }
-
-    .cargo-fav-btn {
-        background: transparent;
-        border: none;
-        color: var(--cargo-plum);
-        padding: 4px;
-        line-height: 1;
-        cursor: pointer;
-    }
-
-    .cargo-fav-btn.active svg {
-        fill: var(--cargo-plum);
-    }
-</style>
 
 @if (!autenticado)
 {
     <div class="container py-5">
-        <div class="cargo-card p-4 p-md-5 text-center shadow-sm mx-auto" style="max-width: 520px;">
+        <div class="cargo-card p-4 p-md-5 text-center shadow-sm mx-auto" style="max-width: 640px;">
             <div class="cargo-logo-circle mb-4 fw-bold fs-4">
                 CarGo
             </div>
-            <h1 class="h2 fw-bold mb-3" style="color: var(--cargo-plum);">
+            <h1 class="h2 fw-bold mb-3" style="color: #3d2138;">
                 Comparte coche, comparte camino
             </h1>
             <p class="text-body-secondary mb-4">
@@ -129,93 +38,173 @@
 }
 else
 {
-    <div class="container py-2">
-        <div class="cargo-feed-shell">
-            <div class="cargo-feed-inner">
-                <!-- Cabecera superior igual al mockup -->
-                <div class="cargo-feed-topbar">
-                    <a asp-controller="Viaje" asp-action="Index" class="text-white text-decoration-none fs-3 lh-1 ps-1" title="Ir al mapa de viajes">
-                        &#8592;
-                    </a>
+    <style>
+        /* Forzamos el fondo verde oliva en toda la pantalla por encima del Layout */
+        html, body, main, .cargo-full-green {
+            background-color: #9ab14c !important;
+        }
 
-                    <div class="cargo-feed-corner-tab">
-                        <button type="button"
-                                class="cargo-circle-action"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#buscadorHomeCollapse"
-                                title="Buscar viajes">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                <circle cx="11" cy="11" r="7"></circle>
-                                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-                            </svg>
-                        </button>
+        .cargo-full-green {
+            background-color: #9ab14c !important;
+            min-height: calc(100dvh - 4rem);
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            margin-left: -50vw;
+            margin-top: -1rem;
+            padding-top: 1rem;
+            padding-bottom: 6rem;
+        }
 
-                        <a asp-controller="Notificacion" asp-action="Index" class="cargo-circle-action" title="Notificaciones">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
+        .cargo-circle-action {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            color: #3d2138;
+            border: 2px solid #3d2138;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+            transition: transform 0.15s ease;
+        }
 
-                <!-- Buscador desplegable al pulsar la lupa -->
-                <div class="collapse mb-3" id="buscadorHomeCollapse">
-                    <div class="bg-white rounded-4 p-3 shadow-sm">
-                        <form asp-controller="Home" asp-action="Index" method="get" class="row g-2">
-                            <div class="col-6">
-                                <input asp-for="Origen" class="form-control form-control-sm" placeholder="Origen (Alicante)" />
-                            </div>
-                            <div class="col-6">
-                                <input asp-for="Destino" class="form-control form-control-sm" placeholder="Destino (Valencia)" />
-                            </div>
-                            <div class="col-6">
-                                <input asp-for="FechaDesde" type="datetime-local" class="form-control form-control-sm" />
-                            </div>
-                            <div class="col-6">
-                                <input asp-for="PlazasMinimas" type="number" min="1" class="form-control form-control-sm" placeholder="Plazas mín." />
-                            </div>
-                            <div class="col-12 d-flex justify-content-between align-items-center pt-1">
-                                <div class="d-flex gap-3 small">
-                                    <label class="form-check-label">
-                                        <input asp-for="PermiteMascotas" class="form-check-input me-1" />Mascotas
-                                    </label>
-                                    <label class="form-check-label">
-                                        <input asp-for="PermiteEquipaje" class="form-check-input me-1" />Equipaje
-                                    </label>
-                                </div>
-                                <div class="d-flex gap-1">
-                                    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-2">Limpiar</a>
-                                    <button type="submit" class="btn btn-sm rounded-pill text-white px-3" style="background-color: var(--cargo-plum);">Buscar</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+        .cargo-circle-action:hover {
+            transform: scale(1.06);
+            color: #3d2138;
+        }
 
-                <!-- Título "Publicaciones recientes" -->
-                <h1 class="h6 fw-semibold text-white mb-3 ps-1" style="letter-spacing: 0.3px;">
+        .cargo-post-card {
+            background-color: #ffffff;
+            border: 2px solid #3d2138;
+            border-radius: 22px;
+            padding: 16px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 6px 16px rgba(61, 33, 56, 0.14);
+            transition: transform 0.15s ease;
+        }
+
+        .cargo-post-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .cargo-post-thumb {
+            width: 118px;
+            height: 86px;
+            background-color: #b5b5b5;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .cargo-fav-btn {
+            background: transparent;
+            border: none;
+            color: #3d2138;
+            padding: 4px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .cargo-fav-btn.active svg {
+            fill: #3d2138;
+        }
+    </style>
+
+    <div class="cargo-full-green">
+        <div class="container pt-3">
+            <!-- Cabecera con título visible y botones de Lupa y Mapa -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h1 class="h3 fw-bold text-white mb-0" style="text-shadow: 0 1px 3px rgba(0,0,0,0.18);">
                     Publicaciones recientes
                 </h1>
 
-                <!-- Lista vertical de tarjetas blancas con miniatura gris y corazón -->
-                @if (Model?.Resultados != null && Model.Resultados.Any())
-                {
-                    <div class="d-flex flex-column gap-3">
-                        @foreach (var item in Model.Resultados)
-                        {
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button"
+                            class="cargo-circle-action"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#buscadorHomeCollapse"
+                            aria-expanded="@tieneFiltrosActivos.ToString().ToLower()"
+                            title="Buscar viajes">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                        </svg>
+                    </button>
+
+                    <a asp-controller="Viaje" asp-action="Index" class="cargo-circle-action" title="Ver en mapa">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Buscador: se mantiene abierto automáticamente si hay filtros aplicados -->
+            <div class="collapse @(tieneFiltrosActivos ? "show" : "") mb-4" id="buscadorHomeCollapse">
+                <div class="bg-white rounded-4 p-3 shadow-sm border border-2" style="border-color: #3d2138 !important;">
+                    <form asp-controller="Home" asp-action="Index" method="get" class="row g-2 align-items-end">
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label asp-for="Origen" class="form-label small fw-bold mb-1" style="color: #3d2138;">Origen</label>
+                            <input asp-for="Origen" class="form-control form-control-sm" placeholder="Ej. Alicante" />
+                        </div>
+                        <div class="col-12 col-sm-6 col-lg-3">
+                            <label asp-for="Destino" class="form-label small fw-bold mb-1" style="color: #3d2138;">Destino</label>
+                            <input asp-for="Destino" class="form-control form-control-sm" placeholder="Ej. Valencia" />
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <label asp-for="FechaDesde" class="form-label small fw-bold mb-1" style="color: #3d2138;">Desde</label>
+                            <input asp-for="FechaDesde" type="datetime-local" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-6 col-lg-1">
+                            <label asp-for="PlazasMinimas" class="form-label small fw-bold mb-1" style="color: #3d2138;">Plazas</label>
+                            <input asp-for="PlazasMinimas" type="number" min="1" class="form-control form-control-sm" placeholder="1" />
+                        </div>
+                        <div class="col-12 col-lg-3 d-flex flex-wrap justify-content-between justify-content-lg-end align-items-center gap-2 pt-1">
+                            <div class="d-flex gap-2 small">
+                                <label class="form-check-label text-dark">
+                                    <input asp-for="PermiteMascotas" class="form-check-input me-1" />Mascotas
+                                </label>
+                                <label class="form-check-label text-dark">
+                                    <input asp-for="PermiteEquipaje" class="form-check-input me-1" />Equipaje
+                                </label>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Limpiar</a>
+                                <button type="submit" class="btn btn-sm rounded-pill text-white px-3" style="background-color: #3d2138;">Buscar</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Rejilla fluida: 1 col móvil, 2 tablet, 3 ordenador -->
+            @if (Model?.Resultados != null && Model.Resultados.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    @foreach (var item in Model.Resultados)
+                    {
+                        <div class="col">
                             <article class="cargo-post-card">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <!-- Miniatura gris redondeada del mockup -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
                                     <a asp-controller="Viaje" asp-action="Details" asp-route-id="@item.Id" class="cargo-post-thumb text-decoration-none">
                                         <svg width="34" height="34" fill="currentColor" viewBox="0 0 16 16" class="mb-1">
                                             <path d="M4 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M6 8a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2zM4.862 4.276 3.906 6.19a.51.51 0 0 0 .497.731c.91-.073 2.35-.17 3.597-.17s2.688.097 3.597.17a.51.51 0 0 0 .497-.731l-.956-1.913A.5.5 0 0 0 10.691 4H5.309a.5.5 0 0 0-.447.276" />
                                             <path d="M2.52 3.515A2.5 2.5 0 0 1 4.82 2h6.362c1 0 1.904.596 2.298 1.515l.792 1.848c.075.175.21.319.38.404.5.25.855.715.965 1.262l.335 1.679q.05.242.049.49v.413c0 .814-.39 1.543-1 1.997V13.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-1.338c-1.292.048-2.745.088-4 .088s-2.708-.04-4-.088V13.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-1.892c-.61-.454-1-1.183-1-1.997v-.413a2.5 2.5 0 0 1 .049-.49l.335-1.68c.11-.546.465-1.012.964-1.261a.8.8 0 0 0 .381-.404l.792-1.848Z" />
                                         </svg>
-                                        <span class="fw-bold" style="font-size: 0.78rem;">@item.PrecioCantidad.ToString("0.00") @item.PrecioMoneda</span>
+                                        <span class="fw-bold" style="font-size: 0.8rem;">@item.PrecioCantidad.ToString("0.00") @item.PrecioMoneda</span>
                                     </a>
 
-                                    <!-- Corazón superior derecho del mockup -->
                                     <button type="button" class="cargo-fav-btn" onclick="this.classList.toggle('active')" title="Guardar en favoritos">
                                         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -223,36 +212,36 @@ else
                                     </button>
                                 </div>
 
-                                <!-- Líneas de datos del viaje debajo (representando las 3 líneas del mockup) -->
-                                <a asp-controller="Viaje" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark d-block">
-                                    <div class="fw-bold fs-6 mb-1" style="color: var(--cargo-plum);">
+                                <a asp-controller="Viaje" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark d-block mt-auto">
+                                    <div class="fw-bold fs-5 mb-1" style="color: #3d2138;">
                                         @item.OrigenCiudad &rarr; @item.DestinoCiudad
                                     </div>
-                                    <div class="small text-muted mb-1">
+                                    <div class="small text-muted mb-2">
                                         @item.FechaHoraSalida.ToString("dd/MM/yyyy · HH:mm") &middot; @item.NumPlazasDisponibles plazas libres
                                     </div>
-                                    <div class="d-flex justify-content-between align-items-center small">
-                                        <span class="text-secondary">
+                                    <div class="d-flex justify-content-between align-items-center small pt-2 border-top">
+                                        <span class="text-secondary text-truncate me-2">
                                             Conductor: <strong>@(string.IsNullOrWhiteSpace(item.ConductorLabel) ? "Sin asignar" : item.ConductorLabel)</strong>
                                         </span>
-                                        <span class="badge rounded-pill" style="background-color: var(--cargo-plum);">Ver plazas</span>
+                                        <span class="badge rounded-pill px-3 py-2 flex-shrink-0" style="background-color: #3d2138;">Ver plazas</span>
                                     </div>
                                 </a>
                             </article>
-                        }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="bg-white rounded-4 p-4 p-md-5 text-center border border-2" style="border-color: #3d2138 !important;">
+                    <h2 class="h5 fw-bold mb-2" style="color: #3d2138;">No se encontraron viajes con esos filtros</h2>
+                    <p class="small text-muted mb-3">Prueba a cambiar la ciudad o limpia los filtros para ver todas las publicaciones.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-cargo-outline px-4">Ver todos</a>
+                        <a asp-controller="Viaje" asp-action="Create" class="btn btn-cargo-plum px-4">Publicar viaje</a>
                     </div>
-                }
-                else
-                {
-                    <div class="bg-white rounded-4 p-4 text-center">
-                        <p class="fw-semibold mb-2" style="color: var(--cargo-plum);">Aún no hay publicaciones recientes</p>
-                        <p class="small text-muted mb-3">Publica el primer trayecto para que aparezca aquí.</p>
-                        <a asp-controller="Viaje" asp-action="Create" class="btn btn-sm btn-cargo-plum px-4">
-                            Publicar viaje
-                        </a>
-                    </div>
-                }
-            </div>
+                </div>
+            }
         </div>
     </div>
 }
