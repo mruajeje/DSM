@@ -82,3 +82,93 @@ body.cargo-has-dock { padding-bottom: 5.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .cargo-dock-item, .cargo-dock-plus { transition: none; }
 }
+
+
+:root {
+    --cargo-olive: #9ab14c;
+    --cargo-olive-dark: #82983b;
+    --cargo-plum: #3d2138;
+    --cargo-plum-dark: #2a1526;
+    --cargo-danger: #c01c1c;
+    --cargo-bg: #f6f7f5;
+
+    --bs-primary: var(--cargo-plum);
+    --bs-primary-rgb: 61, 33, 56;
+    --bs-secondary: var(--cargo-olive);
+    --bs-secondary-rgb: 154, 177, 76;
+    --bs-body-bg: var(--cargo-bg);
+}
+
+/* Cabeceras y contenedores con estilo CarGo */
+.cargo-card {
+    border: 2px solid var(--cargo-plum);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+.cargo-header-olive {
+    background-color: var(--cargo-olive);
+    color: #ffffff;
+}
+
+.cargo-header-plum {
+    background-color: var(--cargo-plum);
+    color: #ffffff;
+}
+
+/* Botones tipo píldora y táctiles (WCAG >= 44px) */
+.btn-cargo-plum {
+    background-color: var(--cargo-plum);
+    border-color: var(--cargo-plum);
+    color: #ffffff;
+    border-radius: 999px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.btn-cargo-plum:hover,
+.btn-cargo-plum:focus {
+    background-color: var(--cargo-plum-dark);
+    border-color: var(--cargo-plum-dark);
+    color: #ffffff;
+}
+
+.btn-cargo-olive {
+    background-color: var(--cargo-olive);
+    border-color: var(--cargo-olive);
+    color: #ffffff;
+    border-radius: 999px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.btn-cargo-olive:hover,
+.btn-cargo-olive:focus {
+    background-color: var(--cargo-olive-dark);
+    border-color: var(--cargo-olive-dark);
+    color: #ffffff;
+}
+
+.btn-cargo-outline {
+    border: 2px solid var(--cargo-plum);
+    color: var(--cargo-plum);
+    background-color: transparent;
+    border-radius: 999px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.btn-cargo-outline:hover {
+    background-color: var(--cargo-plum);
+    color: #ffffff;
+}

@@ -1,0 +1,73 @@
+@model CarGo.Web.ViewModels.ViajeViewModel
+
+@{
+    var esAdmin = User.IsInRole("Admin");
+    int.TryParse(User.Identity?.Name, out var usuarioActualId);
+}
+
+<article class="card cargo-card h-100 shadow-sm">
+    <!-- Cabecera verde oliva como en la página de resultados de Miro -->
+    <div class="card-header cargo-header-olive d-flex justify-content-between align-items-center py-2 px-3">
+        <span class="fw-semibold small">
+            @Model.FechaHoraSalida.ToString("dd/MM/yyyy · HH:mm")
+        </span>
+        <span class="badge rounded-pill cargo-header-plum">
+            @Model.NumPlazasDisponibles @(Model.NumPlazasDisponibles == 1 ? "plaza" : "plazas")
+        </span>
+    </div>
+
+    <div class="card-body d-flex flex-column gap-2 p-3">
+        <!-- Bloque Origen -->
+        <div class="p-2 rounded border bg-light">
+            <small class="text-muted d-block lh-1 mb-1">Origen</small>
+            <strong class="d-block text-dark">@Model.OrigenCiudad</strong>
+            <span class="small text-secondary">@Model.OrigenDireccion</span>
+        </div>
+
+        <!-- Bloque Destino -->
+        <div class="p-2 rounded border bg-light">
+            <small class="text-muted d-block lh-1 mb-1">Destino</small>
+            <strong class="d-block text-dark">@Model.DestinoCiudad</strong>
+            <span class="small text-secondary">@Model.DestinoDireccion</span>
+        </div>
+
+        <!-- Conductor y preferencias -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mt-1">
+            <small class="text-muted">Conductor: <strong class="text-dark">@Model.ConductorLabel</strong></small>
+            <span class="badge text-bg-light border text-dark">@Model.Estado</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-1">
+            @if (Model.PermiteMascotas)
+            {
+                <span class="badge rounded-pill text-bg-secondary">Mascotas</span>
+            }
+            @if (Model.PermiteEquipaje)
+            {
+                <span class="badge rounded-pill text-bg-secondary">Equipaje</span>
+            }
+        </div>
+
+        <!-- Pie de tarjeta con precio y botones táctiles -->
+        <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="fs-5 fw-bold" style="color: var(--cargo-plum);">
+                @Model.PrecioCantidad.ToString("0.00") @Model.PrecioMoneda
+            </span>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-cargo-plum px-3">
+                    Detalles
+                </a>
+                @if (esAdmin || Model.ConductorId == usuarioActualId)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-cargo-outline px-3">
+                        Editar
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center px-3" style="min-height: 44px;">
+                        Eliminar
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</article>
