@@ -3,6 +3,7 @@
     ViewData["Title"] = "Mis viajes";
     var futuros = ViewBag.FuturosViajes as List<ViajeViewModel> ?? new List<ViajeViewModel>();
     var realizados = ViewBag.ViajesRealizados as List<ViajeViewModel> ?? new List<ViajeViewModel>();
+    int.TryParse(User.Identity?.Name, out var usuarioActualId);
 }
 
 <style>
@@ -172,8 +173,13 @@
         color: #ffffff;
     }
 
-    .trip-card-done:nth-child(odd) .btn-star-review { background-color: #1c1c1c; }
-    .trip-card-done:nth-child(even) .btn-star-review { background-color: var(--cargo-plum, #3d2138); }
+    .trip-card-done:nth-child(odd) .btn-star-review {
+        background-color: #1c1c1c;
+    }
+
+    .trip-card-done:nth-child(even) .btn-star-review {
+        background-color: var(--cargo-plum, #3d2138);
+    }
 </style>
 
 <!-- Cabecera con flecha y título -->
@@ -188,7 +194,7 @@
 
     @if (!futuros.Any())
     {
-        <p class="text-center text-white-50 small mb-0">No tienes futuros viajes reservados.</p>
+        <p class="text-center text-white-50 small mb-0">No tienes futuros viajes reservados ni publicados.</p>
     }
     else
     {
@@ -197,16 +203,33 @@
             <div class="trip-card-future">
                 <div class="trip-card-top">
                     <div class="user-avatar">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                        </svg>
                     </div>
                     <div class="trip-info">
-                        <div class="fw-bold">@viaje.OrigenCiudad → @viaje.DestinoCiudad</div>
+                        <div class="fw-bold">@viaje.OrigenCiudad &rarr; @viaje.DestinoCiudad</div>
                         <div class="opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")</div>
+                        @if (viaje.ConductorId == usuarioActualId)
+                        {
+                            <span class="badge bg-light text-dark mt-1" style="font-size: 0.68rem;">Creado por ti</span>
+                        }
                     </div>
-                    <form asp-controller="Reserva" asp-action="Cancelar" method="post" class="m-0">
-                        <input type="hidden" name="viajeId" value="@viaje.Id" />
-                        <button type="submit" class="btn-cancelar-pill">Cancelar</button>
-                    </form>
+
+                    @if (viaje.ConductorId == usuarioActualId)
+                    {
+                        <a asp-controller="Viaje" asp-action="Delete" asp-route-id="@viaje.Id" class="btn-cancelar-pill text-decoration-none">
+                            Cancelar
+                        </a>
+                    }
+                    else
+                    {
+                        <form asp-controller="Reserva" asp-action="Cancelar" method="post" class="m-0">
+                            <input type="hidden" name="viajeId" value="@viaje.Id" />
+                            <button type="submit" class="btn-cancelar-pill">Cancelar</button>
+                        </form>
+                    }
                 </div>
 
                 <a asp-controller="Viaje" asp-action="Details" asp-route-id="@viaje.Id" class="btn-detalles-box">
@@ -232,14 +255,16 @@
             {
                 <div class="trip-card-done">
                     <div class="user-avatar">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                        </svg>
                     </div>
                     <div class="trip-info">
-                        <div class="fw-bold">@viaje.OrigenCiudad → @viaje.DestinoCiudad</div>
+                        <div class="fw-bold">@viaje.OrigenCiudad &rarr; @viaje.DestinoCiudad</div>
                         <div class="small opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy")</div>
                     </div>
 
-                    <!-- Estrellita hacia crear reseña -->
                     <a asp-controller="Resena"
                        asp-action="Create"
                        asp-route-viajeId="@viaje.Id"

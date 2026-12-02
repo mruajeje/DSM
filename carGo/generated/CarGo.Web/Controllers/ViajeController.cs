@@ -75,6 +75,42 @@ private readonly CarGo.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWo
 
         return View();
     }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarEstado(int id, EstadoViaje nuevoEstado)
+        {
+            await using var unitOfWork = _formUnitOfWorkFactory.Create();
+            var service = new ViajeService(unitOfWork);
+            var entity = await service.ReadOIDViajeDefaultAsync(id);
+            if (entity == null) return NotFound();
+
+            int.TryParse(User.Identity?.Name, out var usuarioActualId);
+            if (!User.IsInRole("Admin") && entity.Conductor?.Id != usuarioActualId)
+            {
+                return Forbid();
+            }
+
+            await unitOfWork.BeginTransactionAsync("MVC.Viaje.CambiarEstado");
+            try
+            {
+                entity.Estado = nuevoEstado;
+                await service.ModifierViajeDefaultAsync(entity);
+                await unitOfWork.CommitAsync();
+
+                TempData["SuccessMessage"] = nuevoEstado == EstadoViaje.Finalizado
+                    ? "Viaje finalizado correctamente."
+                    : "Viaje marcado como empezado.";
+            }
+            catch (Exception ex)
+            {
+                await unitOfWork.RollbackAsync();
+                TempData["ErrorMessage"] = "No se pudo cambiar el estado: " + ex.Message;
+            }
+
+            return nuevoEstado == EstadoViaje.Finalizado
+                ? RedirectToAction(nameof(MisViajes))
+                : RedirectToAction(nameof(Details), new { id });
+    }
 public ViajeController(
     ViajeService viajeService,
     MensajeService mensajeService,

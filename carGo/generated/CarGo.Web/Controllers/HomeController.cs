@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using CarGo.Application.Services;
+using CarGo.Domain.Enums;
 using CarGo.Web.Assemblers;
 using CarGo.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +26,9 @@ public sealed class HomeController : Controller
             return View(filtro);
         }
 
-        var viajes = await _viajeService.ReadAllAsync();
+        var viajes = (await _viajeService.ReadAllAsync())
+            .Where(v => v.Estado == EstadoViaje.Publicado)
+            .ToList();
 
         if (!string.IsNullOrWhiteSpace(filtro.Origen))
         {
