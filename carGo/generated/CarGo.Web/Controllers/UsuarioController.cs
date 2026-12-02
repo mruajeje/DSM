@@ -117,32 +117,59 @@ public partial class UsuarioController : Controller
     /*PROTECTED REGION ID(UsuarioController_Register_POST_attributes) START*/
     [AllowAnonymous]
     /*PROTECTED REGION END*/
-    public async Task<IActionResult> Register(CarGo.Web.ViewModels.UsuarioViewModel model)
+    public async Task<IActionResult> Register(CarGo.Web.ViewModels.UsuarioViewModel model, string? ConfirmPassword)
     {
     /*PROTECTED REGION ID(UsuarioController_Register_POST_body) ENABLED START*/
 
         // Una cuenta nueva nunca es admin ni está verificada, diga lo que diga el formulario
         model.EsAdmin = false;
         model.EstadoVerificacion = EstadoVerificacion.Pendiente;
+
         // El formulario no envía estos campos: se descartan sus errores de validación
+        ModelState.Remove(nameof(model.Id));
         ModelState.Remove(nameof(model.EsAdmin));
         ModelState.Remove(nameof(model.EstadoVerificacion));
+        ModelState.Remove(nameof(model.Telefono));
+        ModelState.Remove(nameof(model.Dni));
+        ModelState.Remove(nameof(model.Foto));
 
-        ModelState.Remove(nameof(model.Telefono)); // Campo fuera del contrato Create de Application.
-        ModelState.Remove(nameof(model.Dni)); // Campo fuera del contrato Create de Application.
-        if (string.IsNullOrEmpty(model.Password)) ModelState.AddModelError(nameof(model.Password), "Debes indicar una contraseña.");
-        if (!ModelState.IsValid) return View(model);
+        if (string.IsNullOrWhiteSpace(model.Password))
+        {
+            ModelState.AddModelError(nameof(model.Password), "Debes indicar una contraseña.");
+        }
+        else if (!string.IsNullOrEmpty(ConfirmPassword) && model.Password != ConfirmPassword)
+        {
+            ModelState.AddModelError(nameof(model.Password), "Las contraseñas no coinciden.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
         Usuario createdUser;
         try
         {
-            createdUser = await _usuarioService.NewAsync(model.NombreCompleto, model.Email, model.Password!, model.EsAdmin, model.EstadoVerificacion, string.Empty);
+            createdUser = await _usuarioService.NewAsync(
+                model.NombreCompleto.Trim(),
+                model.Email.Trim(),
+                model.Password!,
+                model.EsAdmin,
+                model.EstadoVerificacion,
+                string.Empty);
+        }
+        catch (CarGo.Application.Exceptions.ModelException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             _logger.LogError(error, "Could not create the record.");
-            ModelState.AddModelError(string.Empty, "No se ha podido guardar el registro. Inténtalo de nuevo.");
+            ModelState.AddModelError(string.Empty, "No se ha podido guardar el registro: " + error.Message);
             return View(model);
         }
+
         try
         {
             await HariaWebAuthentication.SignInAsync(HttpContext, "Usuario", createdUser.Id, createdUser);
@@ -154,7 +181,7 @@ public partial class UsuarioController : Controller
             ModelState.AddModelError(string.Empty, "Tu cuenta ya está creada. Inicia sesión desde la página de acceso.");
             return View(model);
         }
-        // Index de Usuario es solo para admin: tras registrarse se va al inicio
+
         return RedirectToAction("Index", "Home");
     /*PROTECTED REGION END*/
     }

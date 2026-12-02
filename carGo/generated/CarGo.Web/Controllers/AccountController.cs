@@ -47,12 +47,20 @@ public sealed class AccountController : Controller
         var usuarios = await unitOfWork.UsuarioRepository.ReadFilterByEmailAsync(email);
         var entity = usuarios.FirstOrDefault();
 
+        bool credencialesValidas = false;
+        if (entity is not null)
+        {
+            var token = await _userService.LoginEmailAsync(entity.Id, model.Password);
+            credencialesValidas = !string.IsNullOrEmpty(token) || _passwordHasher.VerifyPassword(entity.Password, model.Password);
+        }
+
         // Mismo mensaje si falla el email o la contraseña, para no dar pistas
-        if (entity is null || !_passwordHasher.VerifyPassword(entity.Password, model.Password))
+        if (entity is null || !credencialesValidas)
         {
             ModelState.AddModelError(string.Empty, "Credenciales incorrectas.");
             return View(model);
         }
+
         var user = UsuarioAssembler.ToViewModel(entity);
 
         await HariaWebAuthentication.SignInAsync(HttpContext, "Usuario", entity.Id, entity);

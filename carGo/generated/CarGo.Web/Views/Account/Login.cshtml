@@ -34,14 +34,14 @@
                     <input asp-for="ReturnUrl" type="hidden" />
 
                     <div class="mb-3">
-                        <label asp-for="Email" class="visually-hidden">Usuario o email</label>
-                        <input asp-for="Email" type="email" class="form-control input-cargo" placeholder="Usuario/email..." autocomplete="email" />
+                        <label asp-for="Email" class="visually-hidden">Email</label>
+                        <input asp-for="Email" type="email" class="form-control input-cargo" placeholder="Email..." autocomplete="email" required />
                         <span asp-validation-for="Email" class="text-white fw-semibold small"></span>
                     </div>
 
                     <div class="mb-4">
                         <label asp-for="Password" class="visually-hidden">Contraseña</label>
-                        <input asp-for="Password" class="form-control input-cargo" placeholder="Contraseña..." autocomplete="current-password" />
+                        <input asp-for="Password" type="password" class="form-control input-cargo" placeholder="Contraseña..." autocomplete="current-password" required />
                         <span asp-validation-for="Password" class="text-white fw-semibold small"></span>
                     </div>
 
