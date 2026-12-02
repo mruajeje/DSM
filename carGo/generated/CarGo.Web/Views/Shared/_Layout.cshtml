@@ -75,6 +75,7 @@
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end cargo-dock-menu">
                     <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity!.Name">Mi perfil</a></li>
+                    <li><a class="dropdown-item fw-semibold" asp-controller="Viaje" asp-action="MisViajes">Mis viajes</a></li>
                     <li><a class="dropdown-item" asp-controller="Vehiculo" asp-action="Index">Vehículos</a></li>
                     <li><hr class="dropdown-divider" /></li>
                     <li><h6 class="dropdown-header">Reservas</h6></li>

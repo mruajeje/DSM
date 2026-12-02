@@ -24,7 +24,57 @@ private readonly ViajeService _viajeService;
 private readonly MensajeService _mensajeService;
 private readonly ILogger<ViajeController> _logger;
 private readonly CarGo.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWorkFactory;
+[HttpGet]
+    public async Task<IActionResult> MisViajes()
+    {
+        if (!int.TryParse(User.Identity?.Name, out var usuarioActualId) || usuarioActualId <= 0)
+        {
+            return Challenge();
+        }
 
+        await using var unitOfWork = _formUnitOfWorkFactory.Create();
+
+        // 1. Obtener reservas donde el usuario actual es pasajero (no canceladas/rechazadas)
+        var todasReservas = await unitOfWork.ReservaRepository.ReadAllAsync();
+        var viajesReservadosComoPasajero = todasReservas
+            .Where(r => r.Pasajero?.Id == usuarioActualId
+                     && r.Viaje != null
+                     && r.Estado != EstadoReserva.Cancelada
+                     && r.Estado != EstadoReserva.Rechazada)
+            .Select(r => r.Viaje!)
+            .ToList();
+
+        // 2. Obtener viajes donde el usuario actual es el conductor
+        var todosViajes = await unitOfWork.ViajeRepository.ReadAllAsync();
+        var viajesComoConductor = todosViajes
+            .Where(v => v.Conductor?.Id == usuarioActualId)
+            .ToList();
+
+        // Unir ambos sin duplicados
+        var misViajes = viajesReservadosComoPasajero
+            .Concat(viajesComoConductor)
+            .GroupBy(v => v.Id)
+            .Select(g => g.First())
+            .ToList();
+
+        // 3. Separar en Futuros viajes (activos) y Viajes realizados (finalizados)
+        var futuros = misViajes
+            .Where(v => v.Estado != EstadoViaje.Finalizado && v.Estado != EstadoViaje.Cancelado)
+            .OrderBy(v => v.FechaHoraSalida)
+            .Select(ViajeAssembler.ToViewModel)
+            .ToList();
+
+        var realizados = misViajes
+            .Where(v => v.Estado == EstadoViaje.Finalizado)
+            .OrderByDescending(v => v.FechaHoraSalida)
+            .Select(ViajeAssembler.ToViewModel)
+            .ToList();
+
+        ViewBag.FuturosViajes = futuros;
+        ViewBag.ViajesRealizados = realizados;
+
+        return View();
+    }
 public ViajeController(
     ViajeService viajeService,
     MensajeService mensajeService,

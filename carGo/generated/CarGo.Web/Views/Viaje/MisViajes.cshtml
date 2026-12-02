@@ -1,0 +1,254 @@
+@using CarGo.Web.ViewModels
+@{
+    ViewData["Title"] = "Mis viajes";
+    var futuros = ViewBag.FuturosViajes as List<ViajeViewModel> ?? new List<ViajeViewModel>();
+    var realizados = ViewBag.ViajesRealizados as List<ViajeViewModel> ?? new List<ViajeViewModel>();
+}
+
+<style>
+    header.cargo-topbar, footer {
+        display: none !important;
+    }
+
+    body {
+        background-color: var(--cargo-olive, #9ab14c) !important;
+    }
+
+    main.container {
+        max-width: 480px !important;
+        padding-top: 16px !important;
+        padding-bottom: 105px !important;
+    }
+
+    .header-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .btn-back {
+        color: #111;
+        font-size: 1.7rem;
+        text-decoration: none;
+        font-weight: bold;
+        line-height: 1;
+    }
+
+    .title-pill {
+        background-color: #ffffff;
+        color: #222;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-align: center;
+        padding: 10px 20px;
+        border-radius: 14px;
+        flex-grow: 1;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .section-card {
+        position: relative;
+        background-color: #1c1c1c;
+        border-radius: 26px;
+        padding: 28px 18px 20px 18px;
+        margin-bottom: 24px;
+        color: #ffffff;
+        overflow: hidden;
+    }
+
+    .section-card::before {
+        content: "";
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 44px;
+        height: 36px;
+        background-color: var(--cargo-olive, #9ab14c);
+        border-radius: 50%;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: #f1f1f1;
+    }
+
+    .trip-card-future {
+        background-color: var(--cargo-plum, #3d2138);
+        border-radius: 22px;
+        padding: 16px;
+        position: relative;
+        margin-bottom: 12px;
+    }
+
+    .trip-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .user-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #444;
+        flex-shrink: 0;
+    }
+
+    .trip-info {
+        flex-grow: 1;
+        padding: 0 12px;
+        font-size: 0.85rem;
+    }
+
+    .btn-cancelar-pill {
+        background-color: #ffffff;
+        color: #1c1c1c;
+        border: none;
+        border-radius: 12px;
+        padding: 3px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .btn-detalles-box {
+        display: inline-block;
+        background-color: #ffffff;
+        color: #1c1c1c;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        margin-top: 10px;
+        margin-left: 52px;
+        text-decoration: none;
+        border-radius: 3px;
+    }
+
+    .realizados-stack {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .trip-card-done {
+        border-radius: 22px;
+        padding: 16px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 95px;
+    }
+
+    .trip-card-done:nth-child(odd) {
+        background-color: var(--cargo-plum, #3d2138);
+        color: #ffffff;
+    }
+
+    .trip-card-done:nth-child(even) {
+        background-color: var(--cargo-olive, #9ab14c);
+        color: #1c1c1c;
+        margin-top: -14px;
+    }
+
+    .btn-star-review {
+        position: absolute;
+        top: -6px;
+        right: -4px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-size: 1.5rem;
+        color: #ffffff;
+    }
+
+    .trip-card-done:nth-child(odd) .btn-star-review { background-color: #1c1c1c; }
+    .trip-card-done:nth-child(even) .btn-star-review { background-color: var(--cargo-plum, #3d2138); }
+</style>
+
+<!-- Cabecera con flecha y título -->
+<div class="header-bar">
+    <a href="javascript:history.back()" class="btn-back" title="Volver">&#8592;</a>
+    <div class="title-pill">Mis viajes</div>
+</div>
+
+<!-- Contenedor 1: Futuros viajes -->
+<div class="section-card">
+    <div class="section-title">Futuros viajes</div>
+
+    @if (!futuros.Any())
+    {
+        <p class="text-center text-white-50 small mb-0">No tienes futuros viajes reservados.</p>
+    }
+    else
+    {
+        @foreach (var viaje in futuros)
+        {
+            <div class="trip-card-future">
+                <div class="trip-card-top">
+                    <div class="user-avatar">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                    </div>
+                    <div class="trip-info">
+                        <div class="fw-bold">@viaje.OrigenCiudad → @viaje.DestinoCiudad</div>
+                        <div class="opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <form asp-controller="Reserva" asp-action="Cancelar" method="post" class="m-0">
+                        <input type="hidden" name="viajeId" value="@viaje.Id" />
+                        <button type="submit" class="btn-cancelar-pill">Cancelar</button>
+                    </form>
+                </div>
+
+                <a asp-controller="Viaje" asp-action="Details" asp-route-id="@viaje.Id" class="btn-detalles-box">
+                    Ver detalles de viaje
+                </a>
+            </div>
+        }
+    }
+</div>
+
+<!-- Contenedor 2: Viajes realizados -->
+<div class="section-card">
+    <div class="section-title">Viajes realizados</div>
+
+    @if (!realizados.Any())
+    {
+        <p class="text-center text-white-50 small mb-0">Aún no has realizado ningún viaje.</p>
+    }
+    else
+    {
+        <div class="realizados-stack">
+            @foreach (var viaje in realizados)
+            {
+                <div class="trip-card-done">
+                    <div class="user-avatar">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                    </div>
+                    <div class="trip-info">
+                        <div class="fw-bold">@viaje.OrigenCiudad → @viaje.DestinoCiudad</div>
+                        <div class="small opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy")</div>
+                    </div>
+
+                    <!-- Estrellita hacia crear reseña -->
+                    <a asp-controller="Resena"
+                       asp-action="Create"
+                       asp-route-viajeId="@viaje.Id"
+                       class="btn-star-review"
+                       title="Escribir reseña">
+                        &#9733;
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>
