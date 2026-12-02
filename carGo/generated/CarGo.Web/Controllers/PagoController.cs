@@ -57,7 +57,8 @@ public partial class PagoController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(PagoController_Create_GET_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_Create_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create()
     {
@@ -72,7 +73,8 @@ public partial class PagoController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(PagoController_Create_POST_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_Create_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(CarGo.Web.ViewModels.PagoViewModel model)
     {
@@ -119,7 +121,8 @@ public partial class PagoController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(PagoController_Edit_GET_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_Edit_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id)
     {
@@ -135,7 +138,8 @@ public partial class PagoController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(PagoController_Edit_POST_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_Edit_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id, CarGo.Web.ViewModels.PagoViewModel model)
     {
@@ -183,7 +187,8 @@ public partial class PagoController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(PagoController_Delete_GET_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_Delete_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Delete(int id)
     {
@@ -198,7 +203,8 @@ public partial class PagoController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(PagoController_DeleteConfirmed_POST_attributes) START*/
+    /*PROTECTED REGION ID(PagoController_DeleteConfirmed_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {

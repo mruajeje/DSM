@@ -166,6 +166,8 @@ public sealed class ViajeService_GestionarPlazasTests
 
         public Task<IReadOnlyList<Viaje>> ReadFilterByConductorVerificadoAsync() =>
             Task.FromResult<IReadOnlyList<Viaje>>(Array.Empty<Viaje>());
+
+        public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
     }
 
     // UNIT OF WORK FALSO

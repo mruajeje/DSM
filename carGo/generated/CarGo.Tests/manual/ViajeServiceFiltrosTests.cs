@@ -277,6 +277,8 @@ public sealed class ViajeServiceFiltrosTests
         public Task<Viaje?> ReadAsync(object id) => throw new NotImplementedException();
         public Task SaveAsync(Viaje entity) => throw new NotImplementedException();
         public Task DeleteAsync(Viaje entity) => throw new NotImplementedException();
+
+        public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
     }
  
     private sealed class FakeUnitOfWork : IUnitOfWork

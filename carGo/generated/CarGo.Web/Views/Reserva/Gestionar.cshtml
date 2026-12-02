@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Gestionar reservas";
     var soloMias = ViewData["Mias"] as bool? ?? false;
+    int.TryParse(User.Identity?.Name, out var usuarioSesionId);
 
     string Insignia(EstadoReserva estado) => estado switch
     {
@@ -30,7 +31,10 @@
                 <a asp-action="Gestionar" asp-route-mias="true" class="btn btn-outline-primary">Solo mis reservas</a>
             }
             <a asp-action="Buscar" class="btn btn-outline-secondary">Buscar</a>
-            <a asp-action="Create" class="btn btn-primary">Nueva reserva</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Nueva reserva</a>
+            }
         </div>
     </div>
     <div class="card-body p-0">
@@ -64,18 +68,29 @@
                             @if (r.Estado == EstadoReserva.Pendiente)
                             {
                                 <form asp-action="AceptarPasajero" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
                                 </form>
                                 <form asp-action="RechazarPasajero" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
+                                </form>
+                            }
+                            @if (r.Estado == EstadoReserva.Aceptada && (r.PasajeroId == usuarioSesionId || User.IsInRole("Admin")))
+                            {
+                                <form asp-controller="Pago" asp-action="PagarMiReserva" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reservaId" value="@r.Id" />
+                                    <button type="submit" class="btn btn-sm btn-primary">Pagar mi reserva</button>
                                 </form>
                             }
                             @if (r.Estado == EstadoReserva.Pendiente || r.Estado == EstadoReserva.Aceptada)
                             {
                                 <form asp-action="CancelarReserva" method="post" class="d-inline"
                                       onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>
                                 </form>

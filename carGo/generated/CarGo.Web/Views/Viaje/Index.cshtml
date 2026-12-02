@@ -116,8 +116,9 @@
             </div>
 
             <!-- Panel desplegable de filtros sobre el mapa -->
-            <div class="collapse mt-2" id="filtrosMapaCollapse">
+            <div class="collapse @(!ViewData.ModelState.IsValid ? "show" : "") mt-2" id="filtrosMapaCollapse">
                 <div class="bg-white rounded-4 shadow p-3 border border-dark">
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 small mb-2" role="alert"></div>
                     <form asp-action="Index" method="get" class="row g-2">
                         <div class="col-6">
                             <input asp-for="Origen" class="form-control form-control-sm" placeholder="Origen (Ej. Alicante)" />
@@ -126,9 +127,20 @@
                             <input asp-for="Destino" class="form-control form-control-sm" placeholder="Destino (Ej. Valencia)" />
                         </div>
                         <div class="col-6">
+                            <label asp-for="FechaDesde" class="form-label small mb-0 text-muted">Desde</label>
                             <input asp-for="FechaDesde" type="datetime-local" class="form-control form-control-sm" />
                         </div>
                         <div class="col-6">
+                            <label asp-for="FechaHasta" class="form-label small mb-0 text-muted">Hasta</label>
+                            <input asp-for="FechaHasta" type="datetime-local" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-4">
+                            <input asp-for="PrecioMinimo" type="number" step="0.01" min="0" class="form-control form-control-sm" placeholder="Precio mín." />
+                        </div>
+                        <div class="col-4">
+                            <input asp-for="PrecioMaximo" type="number" step="0.01" min="0" class="form-control form-control-sm" placeholder="Precio máx." />
+                        </div>
+                        <div class="col-4">
                             <input asp-for="PlazasMinimas" type="number" min="1" class="form-control form-control-sm" placeholder="Plazas mín." />
                         </div>
                         <div class="col-12 d-flex justify-content-end gap-2 pt-1">

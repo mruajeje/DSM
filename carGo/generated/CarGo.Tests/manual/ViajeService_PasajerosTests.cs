@@ -255,6 +255,8 @@ public sealed class ViajeService_PasajerosTests
 
         public Task<IReadOnlyList<Viaje>> ReadFilterByConductorVerificadoAsync() =>
             Task.FromResult<IReadOnlyList<Viaje>>(Array.Empty<Viaje>());
+
+        public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
     }
 
     // ADAPTADOR DEL REPOSITORIO DE USUARIOS

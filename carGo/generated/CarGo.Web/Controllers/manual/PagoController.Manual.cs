@@ -23,6 +23,69 @@ public partial class PagoController
 {
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PagarMiReserva(int reservaId)
+    {
+        if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || usuarioSesionId <= 0)
+        {
+            return Challenge();
+        }
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var reserva = await unitOfWork.ReservaRepository.ReadAsync(reservaId);
+            if (reserva is null)
+            {
+                TempData["Error"] = "La reserva indicada no existe.";
+                return RedirectToAction("Gestionar", "Reserva");
+            }
+
+            if (reserva.Pasajero?.Id != usuarioSesionId && !User.IsInRole("Admin"))
+            {
+                return Forbid();
+            }
+
+            if (reserva.Estado != EstadoReserva.Aceptada)
+            {
+                TempData["Error"] = "Solo se pueden pagar reservas aceptadas.";
+                return RedirectToAction("Gestionar", "Reserva");
+            }
+
+            if (reserva.Pago is null)
+            {
+                var viaje = reserva.Viaje ?? throw new ModelException("La reserva no tiene un viaje asociado.");
+                var importe = (viaje.Precio?.Cantidad ?? 0) * reserva.NumPlazasReservadas;
+                var moneda = viaje.Precio?.Moneda ?? EnumMoneda.EUR;
+
+                await unitOfWork.BeginTransactionAsync("MVC.Pago.CrearDesdeReserva");
+                var pago = new Pago
+                {
+                    Monto = new Dinero { Moneda = moneda, Cantidad = importe },
+                    FechaPago = DateTime.Now,
+                    Estado = EstadoPago.Pendiente,
+                    Reserva = reserva
+                };
+                reserva.Pago = pago;
+                await unitOfWork.PagoRepository.SaveAsync(pago);
+                await unitOfWork.ReservaRepository.SaveAsync(reserva);
+                await unitOfWork.CommitAsync();
+                TempData["Exito"] = "Pago generado en estado Pendiente. Pulsa «Pagar» para completarlo.";
+            }
+            else
+            {
+                TempData["Exito"] = "Tu pago ya está generado. Puedes completarlo desde aquí.";
+            }
+        }
+        catch (ModelException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Gestionar));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(PagoController_RealizarPago_POST_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> RealizarPago(int p_oid)

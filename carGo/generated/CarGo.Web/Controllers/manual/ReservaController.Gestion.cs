@@ -30,6 +30,12 @@ public partial class ReservaController
     {
         var modelo = new ReservaBuscarViewModel { Estado = estado, Desde = desde, Hasta = hasta };
 
+        if (desde.HasValue && hasta.HasValue && desde.Value.Date > hasta.Value.Date)
+        {
+            ModelState.AddModelError(string.Empty, "La fecha «desde» no puede ser posterior a «hasta».");
+            return View(modelo);
+        }
+
         // Sin estado elegido solo se muestra el formulario
         if (estado is null)
         {

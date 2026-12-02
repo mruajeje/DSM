@@ -56,13 +56,18 @@ public partial class MensajeController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(MensajeController_Create_GET_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_Create_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create()
     {
-    /*PROTECTED REGION ID(MensajeController_Create_GET_body) START*/
+    /*PROTECTED REGION ID(MensajeController_Create_GET_body) ENABLED START*/
 
         var model = new CarGo.Web.ViewModels.MensajeViewModel();
+        if (int.TryParse(User.Identity?.Name, out var usuarioSesionId))
+        {
+            model.RemitenteId = usuarioSesionId;
+        }
 
         await LoadFormOptionsAsync(model);
         return View(model);
@@ -71,17 +76,24 @@ public partial class MensajeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(MensajeController_Create_POST_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_Create_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(CarGo.Web.ViewModels.MensajeViewModel model)
     {
-    /*PROTECTED REGION ID(MensajeController_Create_POST_body) START*/
+    /*PROTECTED REGION ID(MensajeController_Create_POST_body) ENABLED START*/
 
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || usuarioSesionId <= 0)
+            {
+                return Forbid();
+            }
+            model.RemitenteId = usuarioSesionId;
+        }
 
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
         var service = new MensajeService(unitOfWork);
-
-
 
         await LoadFormOptionsAsync(model, unitOfWork);
         if (model.ViajeId is int selectedViaje &&
@@ -93,13 +105,11 @@ public partial class MensajeController : Controller
             ModelState.AddModelError("RemitenteId", "Selecciona un registro existente de Usuario.");
         if (model.RemitenteId is null) ModelState.AddModelError("RemitenteId", "Debes seleccionar una opción.");
 
-
         if (!ModelState.IsValid) return View(model);
 
         await unitOfWork.BeginTransactionAsync("MVC.Mensaje.Create");
         try
         {
-
             var entity = await service.NewAsync(model.Contenido, model.FechaHora, model.ViajeId.GetValueOrDefault(), model.RemitenteId.GetValueOrDefault());
             entity.Viaje = model.ViajeId is int referenceViaje
                 ? await unitOfWork.ViajeRepository.ReadAsync(referenceViaje) ?? throw new InvalidOperationException("El registro seleccionado de Viaje ya no existe.") : null!;
@@ -124,7 +134,8 @@ public partial class MensajeController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(MensajeController_Edit_GET_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_Edit_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id)
     {
@@ -140,18 +151,17 @@ public partial class MensajeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(MensajeController_Edit_POST_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_Edit_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Edit(int id, CarGo.Web.ViewModels.MensajeViewModel model)
     {
     /*PROTECTED REGION ID(MensajeController_Edit_POST_body) START*/
 
-
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
         var service = new MensajeService(unitOfWork);
         var entity = await service.ReadOIDMensajeDefaultAsync(id);
         if (entity is null) return NotFound();
-
 
         await LoadFormOptionsAsync(model, unitOfWork);
         if (model.ViajeId is int selectedViaje &&
@@ -163,13 +173,11 @@ public partial class MensajeController : Controller
             ModelState.AddModelError("RemitenteId", "Selecciona un registro existente de Usuario.");
         if (model.RemitenteId is null) ModelState.AddModelError("RemitenteId", "Debes seleccionar una opción.");
 
-
         if (!ModelState.IsValid) return View(model);
 
         await unitOfWork.BeginTransactionAsync("MVC.Mensaje.Edit");
         try
         {
-
             await service.ModifyAsync(id, model.Contenido, model.FechaHora);
             entity.Viaje = model.ViajeId is int referenceViaje
                 ? await unitOfWork.ViajeRepository.ReadAsync(referenceViaje) ?? throw new InvalidOperationException("El registro seleccionado de Viaje ya no existe.") : null!;
@@ -194,7 +202,8 @@ public partial class MensajeController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(MensajeController_Delete_GET_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_Delete_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Delete(int id)
     {
@@ -209,7 +218,8 @@ public partial class MensajeController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    /*PROTECTED REGION ID(MensajeController_DeleteConfirmed_POST_attributes) START*/
+    /*PROTECTED REGION ID(MensajeController_DeleteConfirmed_POST_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
@@ -232,7 +242,6 @@ public partial class MensajeController : Controller
     /*PROTECTED REGION ID(MensajeController_method_LoadFormOptionsAsync_CarGoWebViewModelsMensajeViewModel_CarGoApplicationAbstractionsIUnitOfWork) START*/
     private async Task LoadFormOptionsAsync(CarGo.Web.ViewModels.MensajeViewModel model, CarGo.Application.Abstractions.IUnitOfWork unitOfWork)
     {
-
         var options0 = (await unitOfWork.ViajeRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Observaciones, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         var options1 = (await unitOfWork.UsuarioRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.NombreCompleto, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.ViajeOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
@@ -245,8 +254,6 @@ public partial class MensajeController : Controller
             Value = item.Value,
             Text = item.Text
         }).ToList();
-
     }
     /*PROTECTED REGION END*/
-
 }

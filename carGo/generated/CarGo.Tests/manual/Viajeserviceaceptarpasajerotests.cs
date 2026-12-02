@@ -25,6 +25,11 @@ public sealed class ViajeServiceAceptarPasajeroTests
         Assert.Contains(ctx.Viaje.Pasajero, u => u.Id == PasajeroId);
         Assert.Contains(ctx.Pasajero.Viajespasajero, v => v.Id == ctx.Viaje.Id);
 
+        var pago = Assert.Single(ctx.UnitOfWork.Pagos.Items);
+        Assert.Equal(EstadoPago.Pendiente, pago.Estado);
+        Assert.Equal(30.0, pago.Monto.Cantidad);
+        Assert.Same(pago, ctx.Reserva.Pago);
+
         var notificacion = Assert.Single(ctx.UnitOfWork.Notificaciones.Items);
         Assert.Equal(PasajeroId, notificacion.UsuarioNotificado.Id);
         Assert.False(string.IsNullOrWhiteSpace(notificacion.Titulo));
@@ -147,6 +152,7 @@ public sealed class ViajeServiceAceptarPasajeroTests
         Assert.Equal(plazasEsperadas, ctx.Viaje.NumPlazasDisponibles);
         Assert.Empty(ctx.Viaje.Pasajero);
         Assert.Empty(ctx.UnitOfWork.Notificaciones.Items);
+        Assert.Empty(ctx.UnitOfWork.Pagos.Items);
         Assert.Equal(0, ctx.UnitOfWork.CommitCount);
         Assert.Equal(1, ctx.UnitOfWork.RollbackCount);
     }
@@ -165,6 +171,7 @@ public sealed class ViajeServiceAceptarPasajeroTests
             Id = 1,
             Origen = new Ubicacion { Ciudad = "Valencia" },
             Destino = new Ubicacion { Ciudad = "Madrid" },
+            Precio = new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 15.0 },
             NumPlazasDisponibles = plazasViaje,
             Estado = estadoViaje,
             Conductor = conductor,
@@ -184,7 +191,8 @@ public sealed class ViajeServiceAceptarPasajeroTests
             new FakeRepo<Reserva>(r => r.Id, reserva),
             new FakeRepo<Viaje>(v => v.Id, viaje),
             new FakeRepo<Usuario>(u => u.Id, conductor, pasajero),
-            new FakeRepo<Notificacion>(n => n.Id));
+            new FakeRepo<Notificacion>(n => n.Id),
+            new FakeRepo<Pago>(p => p.Id));
 
         return new Contexto(new ReservaService(uow), uow, viaje, reserva, pasajero);
     }
@@ -244,6 +252,7 @@ public sealed class ViajeServiceAceptarPasajeroTests
         private readonly FakeUsuarioRepo _usuarios;
 
         public FakeNotificacionRepo Notificaciones { get; }
+        public FakePagoRepo Pagos { get; }
 
         public int CommitCount { get; private set; }
         public int RollbackCount { get; private set; }
@@ -252,21 +261,23 @@ public sealed class ViajeServiceAceptarPasajeroTests
             FakeRepo<Reserva> reservas,
             FakeRepo<Viaje> viajes,
             FakeRepo<Usuario> usuarios,
-            FakeRepo<Notificacion> notificaciones)
+            FakeRepo<Notificacion> notificaciones,
+            FakeRepo<Pago> pagos)
         {
             _reservas = new FakeReservaRepo(reservas);
             _viajes = new FakeViajeRepo(viajes);
             _usuarios = new FakeUsuarioRepo(usuarios);
             Notificaciones = new FakeNotificacionRepo(notificaciones);
+            Pagos = new FakePagoRepo(pagos);
         }
 
         public IReservaRepository ReservaRepository => _reservas;
         public IViajeRepository ViajeRepository => _viajes;
         public IUsuarioRepository UsuarioRepository => _usuarios;
         public INotificacionRepository NotificacionRepository => Notificaciones;
+        public IPagoRepository PagoRepository => Pagos;
 
         public IVehiculoRepository VehiculoRepository => null!;
-        public IPagoRepository PagoRepository => null!;
         public IMensajeRepository MensajeRepository => null!;
         public IResenaRepository ResenaRepository => null!;
         public IHariaPasswordHasher PasswordHasher => null!;
@@ -301,6 +312,13 @@ public sealed class ViajeServiceAceptarPasajeroTests
         {
             return Task.FromResult<IReadOnlyList<Reserva>>(Array.Empty<Reserva>());
         }
+        public Task<IReadOnlyList<Reserva>> ReadByViajeYPasajeroAsync(int viajeId, int pasajeroId)
+        {
+            var matches = _inner.Items
+                .Where(r => r.Viaje?.Id == viajeId && r.Pasajero?.Id == pasajeroId)
+                .ToList();
+            return Task.FromResult<IReadOnlyList<Reserva>>(matches);
+        }
     }
 
     private sealed class FakeViajeRepo : IViajeRepository
@@ -311,6 +329,7 @@ public sealed class ViajeServiceAceptarPasajeroTests
         public Task<Viaje?> ReadAsync(object id) => _inner.ReadAsync(id);
         public Task SaveAsync(Viaje entity) => _inner.SaveAsync(entity);
         public Task DeleteAsync(Viaje entity) => _inner.DeleteAsync(entity);
+        public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
 
         public Task<IReadOnlyList<Viaje>> ReadFilterByOrigenDestinoAsync(string p_origen, string p_destino) =>
             throw new NotImplementedException();
@@ -329,6 +348,8 @@ public sealed class ViajeServiceAceptarPasajeroTests
         {
             return Task.FromResult<IReadOnlyList<Viaje>>(Array.Empty<Viaje>());
         }
+
+        
     }
 
     private sealed class FakeUsuarioRepo : IUsuarioRepository
@@ -363,5 +384,16 @@ public sealed class ViajeServiceAceptarPasajeroTests
         public Task<Notificacion?> ReadAsync(object id) => _inner.ReadAsync(id);
         public Task SaveAsync(Notificacion entity) => _inner.SaveAsync(entity);
         public Task DeleteAsync(Notificacion entity) => _inner.DeleteAsync(entity);
+    }
+
+    private sealed class FakePagoRepo : IPagoRepository
+    {
+        private readonly FakeRepo<Pago> _inner;
+        public FakePagoRepo(FakeRepo<Pago> inner) => _inner = inner;
+        public IReadOnlyList<Pago> Items => _inner.Items;
+        public Task<IReadOnlyList<Pago>> ReadAllAsync() => _inner.ReadAllAsync();
+        public Task<Pago?> ReadAsync(object id) => _inner.ReadAsync(id);
+        public Task SaveAsync(Pago entity) => _inner.SaveAsync(entity);
+        public Task DeleteAsync(Pago entity) => _inner.DeleteAsync(entity);
     }
 }

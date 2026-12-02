@@ -2,6 +2,7 @@
 using CarGo.Application.Exceptions;
 using CarGo.Domain.Entities;
 using CarGo.Domain.Enums;
+using CarGo.Domain.ValueObjects;
 
 /*PROTECTED REGION ID(usingCarGo.Application.Services_Reserva_aceptarPasajero) ENABLED START*/
 // references to other libraries
@@ -65,6 +66,26 @@ public sealed partial class ReservaService
             if (!pasajero.Viajespasajero.Any(v => v.Id == viaje.Id))
             {
                 pasajero.Viajespasajero.Add(viaje);
+            }
+
+            // Crear el pago pendiente con el importe calculado en el servidor si aún no existe
+            // Crear el pago pendiente con el importe calculado en el servidor si aún no existe
+            if (reserva.Pago is null)
+            {
+                double precioUnitario = viaje.Precio?.Cantidad ?? 0d;
+                EnumMoneda moneda = viaje.Precio?.Moneda ?? EnumMoneda.EUR;
+                double importeTotal = precioUnitario * reserva.NumPlazasReservadas;
+
+                var pago = new Pago
+                {
+                    Monto = new Dinero { Moneda = moneda, Cantidad = importeTotal },
+                    FechaPago = DateTime.Now,
+                    Estado = EstadoPago.Pendiente,
+                    Reserva = reserva
+                };
+
+                reserva.Pago = pago;
+                await _unitOfWork.PagoRepository.SaveAsync(pago);
             }
 
             Notificacion notificacion = new Notificacion

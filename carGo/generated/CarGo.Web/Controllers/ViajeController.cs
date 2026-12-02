@@ -37,14 +37,30 @@ public ViajeController(
     _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<ViajeController>.Instance;
 }
 /*PROTECTED REGION END*/
-
     [HttpGet]
     /*PROTECTED REGION ID(ViajeController_Index_GET_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index([FromQuery] ViajeBuscarViewModel? filtro)
     {
-    /*PROTECTED REGION ID(ViajeController_Index_GET_body) START*/
+    /*PROTECTED REGION ID(ViajeController_Index_GET_body) ENABLED START*/
         filtro ??= new ViajeBuscarViewModel();
+
+        if (filtro.PrecioMinimo.HasValue && filtro.PrecioMaximo.HasValue && filtro.PrecioMinimo.Value > filtro.PrecioMaximo.Value)
+        {
+            ModelState.AddModelError(nameof(filtro.PrecioMinimo), "El precio mínimo no puede superar al precio máximo.");
+        }
+
+        if (filtro.FechaDesde.HasValue && filtro.FechaHasta.HasValue && filtro.FechaDesde.Value > filtro.FechaHasta.Value)
+        {
+            ModelState.AddModelError(nameof(filtro.FechaDesde), "La fecha inicial no puede ser posterior a la fecha final.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            filtro.Resultados = new List<ViajeViewModel>();
+            return View(filtro);
+        }
+
         filtro.Resultados = await EjecutarBusquedaAsync(filtro);
         return View(filtro);
     /*PROTECTED REGION END*/
@@ -78,12 +94,12 @@ public ViajeController(
     
     }
 
-    [HttpGet]
+[HttpGet]
     /*PROTECTED REGION ID(ViajeController_Create_GET_attributes) START*/
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create()
     {
-    /*PROTECTED REGION ID(ViajeController_Create_GET_body) START*/
+    /*PROTECTED REGION ID(ViajeController_Create_GET_body) ENABLED START*/
         var ahora = DateTime.Now.AddHours(1);
         var model = new CarGo.Web.ViewModels.ViajeViewModel
         {
@@ -91,6 +107,11 @@ public ViajeController(
             NumPlazasDisponibles = 3,
             PrecioMoneda = EnumMoneda.EUR
         };
+
+        if (!User.IsInRole("Admin") && int.TryParse(User.Identity?.Name, out var usuarioSesionId))
+        {
+            model.ConductorId = usuarioSesionId;
+        }
 
         await LoadFormOptionsAsync(model);
         return View(model);
@@ -103,10 +124,20 @@ public ViajeController(
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create(CarGo.Web.ViewModels.ViajeViewModel model)
     {
-    /*PROTECTED REGION ID(ViajeController_Create_POST_body) START*/
+    /*PROTECTED REGION ID(ViajeController_Create_POST_body) ENABLED START*/
         ModelState.Remove(nameof(model.LatitudActual)); // Campo fuera del contrato Create de Application.
         ModelState.Remove(nameof(model.LongitudActual)); // Campo fuera del contrato Create de Application.
         ModelState.Remove(nameof(model.FechaUltimaPosicion)); // Campo fuera del contrato Create de Application.
+
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || usuarioSesionId <= 0)
+            {
+                return Forbid();
+            }
+            model.ConductorId = usuarioSesionId;
+        }
+
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
         var service = new ViajeService(unitOfWork);
 

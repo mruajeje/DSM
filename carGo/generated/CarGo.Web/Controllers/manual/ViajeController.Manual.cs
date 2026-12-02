@@ -87,6 +87,17 @@ public partial class ViajeController
     public async Task<IActionResult> GestionarPlazas(int p_oid, int p_nuevasPlazas)
     {
     /*PROTECTED REGION ID(ViajeController_GestionarPlazas_POST_body) ENABLED START*/
+        var viaje = await _viajeService.ReadOIDAsync(p_oid);
+        if (viaje is null) return NotFound();
+
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || viaje.Conductor?.Id != usuarioSesionId)
+            {
+                return Forbid();
+            }
+        }
+
         try
         {
             await _viajeService.GestionarPlazasAsync(p_oid, p_nuevasPlazas);
@@ -114,6 +125,17 @@ public partial class ViajeController
     {
     /*PROTECTED REGION ID(ViajeController_GestionarAltaPasajero_POST_body) ENABLED START*/
         if (!ModelState.IsValid) return BadRequest(ModelState);
+        var viaje = await _viajeService.ReadOIDAsync(p_oid);
+        if (viaje is null) return NotFound();
+
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || viaje.Conductor?.Id != usuarioSesionId)
+            {
+                return Forbid();
+            }
+        }
+
         await _viajeService.GestionarAltaPasajeroAsync(p_oid, p_usuario_oid);
         return NoContent();
     /*PROTECTED REGION END*/
@@ -179,6 +201,17 @@ public partial class ViajeController
     {
     /*PROTECTED REGION ID(ViajeController_GestionarBajaPasajero_POST_body) ENABLED START*/
         if (!ModelState.IsValid) return BadRequest(ModelState);
+        var viaje = await _viajeService.ReadOIDAsync(p_oid);
+        if (viaje is null) return NotFound();
+
+        if (!User.IsInRole("Admin"))
+        {
+            if (!int.TryParse(User.Identity?.Name, out var usuarioSesionId) || viaje.Conductor?.Id != usuarioSesionId)
+            {
+                return Forbid();
+            }
+        }
+
         await _viajeService.GestionarBajaPasajeroAsync(p_oid, p_usuario_oid);
         return NoContent();
     /*PROTECTED REGION END*/

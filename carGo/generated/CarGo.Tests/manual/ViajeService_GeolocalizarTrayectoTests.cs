@@ -388,6 +388,8 @@ public sealed class ViajeServiceGeolocalizarTrayectoTests
                 return Task.FromResult<IReadOnlyList<Viaje>>(
                     Array.Empty<Viaje>());
             }
+
+            public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
     }
 
     private sealed class FakeUsuarioRepo : IUsuarioRepository
