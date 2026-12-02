@@ -1,14 +1,45 @@
 @{
-    ViewData["Title"] = "Privacidad";
+    ViewData["Title"] = "Tu privacidad";
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <span class="badge text-bg-secondary mb-3">Legal</span>
-                <h1 class="h2">Privacidad</h1>
-                <p class="text-body-secondary mb-0">Sustituye esta página por la política de privacidad de tu aplicación.</p>
+<div class="row justify-content-center cargo-profile-page">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card cargo-card shadow-sm">
+            <div class="card-header cargo-header-plum p-4 text-center">
+                <h1 class="h4 fw-bold mb-1">Tu privacidad</h1>
+                <p class="small mb-0 opacity-75">Política de protección de datos de CarGo</p>
+            </div>
+
+            <div class="card-body p-4 text-dark">
+                <h2 class="h6 fw-bold text-uppercase mb-2">1. Datos que recopilamos</h2>
+                <p class="small mb-3">
+                    En <strong>CarGo</strong> únicamente tratamos los datos necesarios para gestionar tu cuenta y tus viajes compartidos: nombre completo, correo electrónico, teléfono de contacto, verificación de identidad (DNI) y los datos de los vehículos que registres voluntariamente.
+                </p>
+
+                <h2 class="h6 fw-bold text-uppercase mb-2">2. Uso de la información</h2>
+                <p class="small mb-3">
+                    Tu información se utiliza exclusivamente para conectar conductores y pasajeros, gestionar reservas y pagos dentro de la plataforma, y garantizar la seguridad mediante reseñas y perfiles verificados. Nunca vendemos ni cedemos tus datos a terceros.
+                </p>
+
+                <h2 class="h6 fw-bold text-uppercase mb-2">3. Tus derechos</h2>
+                <p class="small mb-0">
+                    Puedes actualizar tu información personal, cambiar tu foto de perfil o modificar tu contraseña en cualquier momento desde la sección <strong>Ajustes &rarr; Editar perfil</strong>.
+                </p>
+            </div>
+
+            <div class="card-footer bg-white border-0 p-4 pt-0">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity.Name" class="btn cargo-pill-olive w-100">
+                        Volver a mi perfil
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn cargo-pill-olive w-100">
+                        Volver al inicio
+                    </a>
+                }
             </div>
         </div>
     </div>

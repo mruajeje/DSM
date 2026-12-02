@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Sobre nosotros";
+}
+
+<div class="row justify-content-center cargo-profile-page">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card cargo-card shadow-sm">
+            <div class="card-header cargo-header-plum p-4 text-center">
+                <h1 class="h4 fw-bold mb-1">Sobre nosotros</h1>
+                <p class="small mb-0 opacity-75">Movilidad compartida, sencilla y sostenible</p>
+            </div>
+
+            <div class="card-body p-4 text-dark">
+                <div class="cargo-logo-circle cargo-logo-circle-sm mb-3 shadow-sm">
+                    <span class="fw-bold">CarGo</span>
+                </div>
+
+                <p class="small mb-3">
+                    <strong>CarGo</strong> nace como una plataforma de coche compartido pensada para conectar a personas que realizan trayectos similares, reduciendo gastos de combustible y emisiones en cada desplazamiento.
+                </p>
+
+                <div class="row g-3 text-center my-2">
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-light border">
+                            <div class="fw-bold fs-5">Ahorro</div>
+                            <div class="small text-body-secondary">Gastos repartidos</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-light border">
+                            <div class="fw-bold fs-5">Confianza</div>
+                            <div class="small text-body-secondary">Usuarios verificados</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 bg-light border">
+                            <div class="fw-bold fs-5">Sostenible</div>
+                            <div class="small text-body-secondary">Menos tráfico</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="small text-body-secondary mt-3 mb-0">
+                    Proyecto desarrollado en ASP.NET Core MVC y Bootstrap 5 para la asignatura de Diseño de Sistemas Multimedia (Universidad de Alicante).
+                </p>
+            </div>
+
+            <div class="card-footer bg-white border-0 p-4 pt-0">
+                <a asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity?.Name" class="btn cargo-pill-olive w-100">
+                    Volver a mi perfil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

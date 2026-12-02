@@ -1,62 +1,69 @@
 @model CarGo.Web.ViewModels.UsuarioViewModel
 
 @{
-    ViewData["Title"] = "Editar";
+    ViewData["Title"] = "Editar perfil";
     var esAdmin = User.IsInRole("Admin");
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Editar</span>
-                <h1 class="h3 mb-1">Usuario</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
+<div class="row justify-content-center cargo-profile-page">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div class="card cargo-card shadow-sm">
+            <div class="card-header cargo-header-plum p-4 text-center">
+                <h1 class="h4 fw-bold mb-1">Editar perfil</h1>
+                <p class="small mb-0 opacity-75">Actualiza tus datos personales en CarGo</p>
             </div>
+
             <form asp-action="Edit" method="post">
                 @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
+                <div class="card-body p-4 text-dark">
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 small" role="alert"></div>
                     <input type="hidden" asp-for="Id" />
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" type="password" value="" autocomplete="new-password" class="form-control" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-            <div class="form-text">Déjalo vacío para conservar la contraseña actual.</div>
-        </div>
-        <div class="mb-3">
-            <label asp-for="NombreCompleto" class="form-label"></label>
-            <input asp-for="NombreCompleto" class="form-control" />
-            <span asp-validation-for="NombreCompleto" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" class="form-control" />
-            <span asp-validation-for="Email" class="text-danger"></span>
-        </div>
-        @if (esAdmin)
-        {
-            <div class="form-check mb-3">
-                <input asp-for="EsAdmin" class="form-check-input" />
-                <label asp-for="EsAdmin" class="form-check-label"></label>
-                <span asp-validation-for="EsAdmin" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="EstadoVerificacion" class="form-label"></label>
-                <select asp-for="EstadoVerificacion" asp-items="Html.GetEnumSelectList<CarGo.Domain.Enums.EstadoVerificacion>()" class="form-select"></select>
-                <span asp-validation-for="EstadoVerificacion" class="text-danger"></span>
-            </div>
-        }
-                </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+
+                    <div class="mb-3">
+                        <label asp-for="NombreCompleto" class="form-label fw-semibold"></label>
+                        <input asp-for="NombreCompleto" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold">Nueva contraseña</label>
+                        <input asp-for="Password" type="password" value="" autocomplete="new-password" class="form-control" placeholder="••••••••" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                        <div class="form-text">Déjalo vacío si no quieres cambiar tu contraseña actual.</div>
+                    </div>
+
                     @if (esAdmin)
                     {
-                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                        <hr class="my-3" />
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="EsAdmin" class="form-check-input cargo-switch" />
+                            <label asp-for="EsAdmin" class="form-check-label fw-semibold ms-2"></label>
+                            <span asp-validation-for="EsAdmin" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="EstadoVerificacion" class="form-label fw-semibold"></label>
+                            <select asp-for="EstadoVerificacion" asp-items="Html.GetEnumSelectList<CarGo.Domain.Enums.EstadoVerificacion>()" class="form-select"></select>
+                            <span asp-validation-for="EstadoVerificacion" class="text-danger small"></span>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer bg-white border-0 p-4 pt-0 d-flex flex-column flex-sm-row gap-2">
+                    <button type="submit" class="btn cargo-pill-olive flex-fill">Guardar cambios</button>
+                    @if (esAdmin)
+                    {
+                        <a asp-action="Index" class="btn btn-cargo-outline flex-fill">Cancelar</a>
                     }
                     else
                     {
-                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-cargo-outline flex-fill">Cancelar</a>
                     }
                 </div>
             </form>
