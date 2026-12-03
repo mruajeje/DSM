@@ -1,46 +1,52 @@
 @model CarGo.Web.ViewModels.VehiculoViewModel
 
 @{
-    ViewData["Title"] = "Crear vehículo";
+    ViewData["Title"] = "Registrar vehículo";
     var esAdmin = User.IsInRole("Admin");
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Crear</span>
-                <h1 class="h3 mb-1">Vehículo</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
-            </div>
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
+<div class="cargo-title-box mb-4">
+    Registrar nuevo vehículo
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 mb-4" role="alert"></div>
+
+    <div class="row g-4 align-items-stretch">
+        <div class="col-12 col-lg-7">
+            <div class="card cargo-card h-100 shadow-sm">
+                <div class="cargo-header-plum px-4 py-3">
+                    <h2 class="h5 mb-0 fw-semibold">Datos del vehículo</h2>
+                </div>
                 <div class="card-body p-4">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
                     <div class="mb-3">
-                        <label asp-for="MarcaModelo" class="form-label"></label>
+                        <label asp-for="MarcaModelo" class="form-label fw-semibold">Marca y modelo</label>
                         <input asp-for="MarcaModelo" class="form-control" placeholder="Ej. Seat Ibiza 1.0 TSI" />
-                        <span asp-validation-for="MarcaModelo" class="text-danger"></span>
+                        <span asp-validation-for="MarcaModelo" class="text-danger small"></span>
                     </div>
+
                     <div class="mb-3">
-                        <label asp-for="Matricula" class="form-label"></label>
+                        <label asp-for="Matricula" class="form-label fw-semibold">Matrícula</label>
                         <input asp-for="Matricula" class="form-control text-uppercase" placeholder="Ej. 1234ABC" />
-                        <span asp-validation-for="Matricula" class="text-danger"></span>
+                        <span asp-validation-for="Matricula" class="text-danger small"></span>
                     </div>
+
                     <div class="mb-3">
-                        <label asp-for="InformacionAdicional" class="form-label"></label>
-                        <input asp-for="InformacionAdicional" class="form-control" placeholder="Color, maletero grande, aire acondicionado..." />
-                        <span asp-validation-for="InformacionAdicional" class="text-danger"></span>
+                        <label asp-for="InformacionAdicional" class="form-label fw-semibold">Información adicional</label>
+                        <textarea asp-for="InformacionAdicional" class="form-control" rows="3" placeholder="Color, maletero amplio, aire acondicionado, etiqueta ambiental..."></textarea>
+                        <span asp-validation-for="InformacionAdicional" class="text-danger small"></span>
                     </div>
 
                     @if (esAdmin)
                     {
-                        <div class="mb-3">
-                            <label asp-for="PropietarioId" class="form-label"></label>
+                        <div class="mb-0">
+                            <label asp-for="PropietarioId" class="form-label fw-semibold">Propietario</label>
                             <select asp-for="PropietarioId" asp-items="Model.PropietarioOptions" class="form-select">
                                 <option value="">Selecciona un propietario...</option>
                             </select>
-                            <span asp-validation-for="PropietarioId" class="text-danger"></span>
+                            <span asp-validation-for="PropietarioId" class="text-danger small"></span>
                         </div>
                     }
                     else
@@ -48,15 +54,57 @@
                         <input type="hidden" asp-for="PropietarioId" value="@User.Identity?.Name" />
                     }
                 </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card cargo-card h-100 shadow-sm">
+                <div class="cargo-header-olive px-4 py-3">
+                    <h2 class="h5 mb-0 fw-semibold">Fotografía del coche</h2>
                 </div>
-            </form>
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div class="bg-body-secondary rounded-4 d-flex align-items-center justify-content-center mb-3 overflow-hidden border" style="height: 220px;">
+                        <img id="previewFoto" src="#" alt="Vista previa" class="w-100 h-100 d-none" style="object-fit: cover;" />
+                        <div id="placeholderFoto" class="text-center text-body-secondary p-3">
+                            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="3" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <path d="m21 15-5-5L5 21" />
+                            </svg>
+                            <p class="small mb-0 mt-2">Sube una imagen clara del exterior del vehículo (JPG, PNG o WEBP)</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Foto" class="form-label fw-semibold">Seleccionar imagen (JPG, PNG, WEBP)</label>
+                        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" onchange="mostrarPreviewVehiculo(this)" />
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+
+    <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 mt-4">
+        <a asp-action="Index" class="btn-cargo-outline px-4">Cancelar</a>
+        <button type="submit" class="btn-cargo-plum px-5">Guardar vehículo</button>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function mostrarPreviewVehiculo(input) {
+            const preview = document.getElementById('previewFoto');
+            const placeholder = document.getElementById('placeholderFoto');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                    placeholder.classList.add('d-none');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 }

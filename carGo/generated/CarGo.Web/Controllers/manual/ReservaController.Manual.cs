@@ -141,7 +141,7 @@ public partial class ReservaController
             TempData["Error"] = "No se ha podido enviar la solicitud de reserva.";
         }
 
-        return RedirectToAction("Details", "Viaje", new { id = viajeId });
+        return RedirectToAction("Gestionar", new { mias = true }); // para que tras solicitar la reserva, el pasajero vea el estado de su solicitud
 
         /*PROTECTED REGION END*/
     }

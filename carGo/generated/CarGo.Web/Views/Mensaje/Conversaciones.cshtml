@@ -1,0 +1,37 @@
+@model IEnumerable<ConversacionItemViewModel>
+@{
+    ViewData["Title"] = "Mis mensajes";
+    var conversaciones = Model.ToList();
+
+    string Hora(DateTime? fecha) =>
+        fecha is null ? "" : fecha.Value.Date == DateTime.Today ? fecha.Value.ToString("HH:mm") : fecha.Value.ToString("dd/MM");
+}
+
+<div class="cargo-screen cargo-screen--plum">
+    <h1 class="cargo-title-box" style="max-width: 240px; margin-inline: auto; margin-bottom: 1.5rem;">Mis mensajes</h1>
+
+    @if (conversaciones.Count == 0)
+    {
+        <div class="cargo-conv-empty">
+            <p class="fw-semibold mb-1">Todavía no tienes conversaciones</p>
+            <p class="small mb-0">El chat de un viaje se abre cuando el conductor acepta tu solicitud de reserva.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cargo-conv-list">
+            @foreach (var item in conversaciones)
+            {
+                <a asp-action="Chat" asp-route-viajeId="@item.ViajeId"
+                   class="cargo-conv-card @(item.SinLeer ? "cargo-conv-card--unread" : "")">
+                    <partial name="_CargoAvatar" model="@(new CargoAvatarModel(item.AvatarUrl, 52))" />
+                    <div class="cargo-conv-body">
+                        <p class="cargo-conv-title">@item.Titulo</p>
+                        <p class="cargo-conv-preview">@item.VistaPrevia</p>
+                    </div>
+                    <span class="cargo-conv-time">@Hora(item.UltimoEnvio)</span>
+                </a>
+            }
+        </div>
+    }
+</div>

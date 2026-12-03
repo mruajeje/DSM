@@ -80,16 +80,12 @@
                             }
                             @if (r.Estado == EstadoReserva.Aceptada && (r.PasajeroId == usuarioSesionId || User.IsInRole("Admin")))
                             {
-                                <form asp-controller="Pago" asp-action="PagarMiReserva" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="reservaId" value="@r.Id" />
-                                    <button type="submit" class="btn btn-sm btn-primary">Pagar mi reserva</button>
-                                </form>
+                                <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@r.Id" class="btn btn-sm btn-primary">Pagar mi reserva</a>
                             }
                             @if (r.Estado == EstadoReserva.Pendiente || r.Estado == EstadoReserva.Aceptada)
                             {
                                 <form asp-action="CancelarReserva" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
+                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');')">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>

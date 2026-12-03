@@ -1,60 +1,112 @@
-@* HARIA-WEB GENERATED sha256:47eecd71fcd41f52498cd777fafcbe4ce0c8aa705a68a9f1110b164ec216bd9c *@
 @model IEnumerable<CarGo.Web.ViewModels.VehiculoViewModel>
 
 @{
-    ViewData["Title"] = "Vehiculo";
+    ViewData["Title"] = "Mis vehículos";
+    var esAdmin = User.IsInRole("Admin");
+
+    string? ResolverFotoVehiculo(CarGo.Web.ViewModels.VehiculoViewModel item)
+    {
+        var carpeta = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "vehiculos");
+        if (System.IO.Directory.Exists(carpeta))
+        {
+            var archivo = System.IO.Directory.GetFiles(carpeta, $"vehiculo_{item.Id}.*").FirstOrDefault();
+            if (archivo != null)
+                return $"/uploads/vehiculos/{System.IO.Path.GetFileName(archivo)}";
+        }
+        return null;
+    }
 }
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
-        <div>
-            <h1 class="h3 mb-1">Vehiculo</h1>
-            <p class="text-body-secondary mb-0">Consulta y gestiona los registros disponibles.</p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">Crear</a>
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div class="cargo-title-box mb-0 flex-grow-1 text-md-start px-4">
+        <span class="d-block">@(esAdmin ? "Gestión de vehículos" : "Mis vehículos")</span>
+        <small class="fw-normal text-body-secondary fs-6">
+            @(esAdmin ? "Listado completo de vehículos registrados en CarGo." : "Administra los coches con los que publicas tus viajes.")
+        </small>
     </div>
-    <div class="card-body p-0">
-    @if (Model.Any())
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Id)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.MarcaModelo)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Matricula)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.InformacionAdicional)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.PropietarioLabel)</th>
-                        <th scope="col" class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
-                            <td>@Html.DisplayFor(modelItem => item.MarcaModelo)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Matricula)</td>
-                            <td>@Html.DisplayFor(modelItem => item.InformacionAdicional)</td>
-                            <td>@Html.DisplayFor(modelItem => item.PropietarioLabel)</td>
-                            <td class="text-end text-nowrap">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                            </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
-    else
-    {
-        <div class="text-center p-5">
-            <h2 class="h5">Todavía no hay registros</h2>
-            <p class="text-body-secondary">Crea el primer registro para comenzar.</p>
-            <a asp-action="Create" class="btn btn-primary">Crear</a>
-        </div>
-    }
-    </div>
+    <a asp-action="Create" class="btn-cargo-plum px-4 flex-shrink-0">
+        + Añadir vehículo
+    </a>
 </div>
+
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            var fotoUrl = ResolverFotoVehiculo(item);
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card cargo-card h-100 shadow-sm">
+                    <div class="cargo-header-olive px-4 py-3 d-flex align-items-center justify-content-between">
+                        <span class="fw-bold text-truncate pe-2">@item.MarcaModelo</span>
+                        <span class="cargo-badge-tag flex-shrink-0">@item.Matricula</span>
+                    </div>
+
+                    @if (fotoUrl != null)
+                    {
+                        <div class="bg-light border-bottom" style="height: 200px; overflow: hidden;">
+                            <img src="@fotoUrl" alt="Foto de @item.MarcaModelo" class="w-100 h-100" style="object-fit: cover;" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="bg-body-secondary d-flex flex-column align-items-center justify-content-center text-body-secondary border-bottom" style="height: 200px;">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h10l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" />
+                                <circle cx="7" cy="17" r="2" />
+                                <circle cx="17" cy="17" r="2" />
+                            </svg>
+                            <span class="small mt-2">Sin fotografía</span>
+                        </div>
+                    }
+
+                    <div class="card-body p-4 d-flex flex-column">
+                        <p class="text-body-secondary mb-3 flex-grow-1">
+                            @(string.IsNullOrWhiteSpace(item.InformacionAdicional)
+                                ? "Sin observaciones adicionales registradas."
+                                : item.InformacionAdicional)
+                        </p>
+
+                        @if (esAdmin)
+                        {
+                            <div class="small text-body-secondary mb-3">
+                                <strong>Propietario:</strong> @item.PropietarioLabel
+                            </div>
+                        }
+
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn-cargo-plum px-3 flex-grow-1">
+                                Detalles
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-cargo-outline px-3">
+                                Editar
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="cargo-pill-danger px-3">
+                                Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card cargo-card p-5 text-center shadow-sm">
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-cargo-olive" style="width: 76px; height: 76px;">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h10l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" />
+                <circle cx="7" cy="17" r="2" />
+                <circle cx="17" cy="17" r="2" />
+            </svg>
+        </div>
+        <h2 class="h4 fw-bold mb-2">Todavía no tienes ningún vehículo</h2>
+        <p class="text-body-secondary mb-4 mx-auto" style="max-width: 34rem;">
+            Registra tu coche con su matrícula y una foto para que los pasajeros puedan identificarlo fácilmente en tus viajes.
+        </p>
+        <div>
+            <a asp-action="Create" class="btn-cargo-plum px-5">Registrar mi primer vehículo</a>
+        </div>
+    </div>
+}

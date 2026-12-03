@@ -561,35 +561,10 @@ else
                         Hay @Model.NumPlazasDisponibles plazas disponibles en este viaje.
                     </p>
 
-                    <form asp-controller="Reserva"
-                          asp-action="SolicitarReserva"
-                          method="post">
-
-                        @Html.AntiForgeryToken()
-
-                        <input type="hidden" name="viajeId" value="@Model.Id" />
-
-                        <div class="mb-3">
-                            <label for="numPlazas" class="form-label fw-semibold">
-                                Número de plazas que deseas reservar
-                            </label>
-
-                            <input type="number"
-                                   id="numPlazas"
-                                   name="numPlazas"
-                                   class="form-control"
-                                   min="1"
-                                   max="@Model.NumPlazasDisponibles"
-                                   value="1"
-                                   required />
-                        </div>
-
-                        <button type="submit"
-                                class="btn text-white rounded-pill px-4"
-                                style="background-color: #3d2138;">
-                            Enviar solicitud
-                        </button>
-                    </form>
+                    <a asp-controller="Reserva" asp-action="Reservar" asp-route-viajeId="@Model.Id"
+                    class="btn text-white rounded-pill px-4" style="background-color: #3d2138;">
+                        Reservar
+                    </a>
                 </div>
             </div>
         </div>
@@ -732,7 +707,7 @@ else
                          id="modalObservaciones">
                         Me gusta escuchar música durante los viajes.
                     </div>
-                    <a asp-controller="Mensaje" asp-action="Index"
+                    <a asp-controller="Mensaje" asp-action="Chat" asp-route-viajeId="@Model.Id"
                        class="btn bg-white border border-dark rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
                        style="width: 54px; height: 54px;"
                        title="Abrir chat">

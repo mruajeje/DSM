@@ -1,0 +1,63 @@
+@model ChatViewModel
+@{
+    ViewData["Title"] = "Chat del viaje";
+    string? autorAnterior = null;
+}
+
+<div class="cargo-screen cargo-screen--olive cargo-screen--immersive cargo-chat">
+    <div class="cargo-chat-head">
+        <a asp-action="Conversaciones" class="cargo-back-btn" aria-label="Volver a Mis mensajes">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.AvatarUrl, 48))" />
+        <div class="cargo-title-box">
+            @Model.Titulo
+            <small>@Model.Subtitulo</small>
+        </div>
+    </div>
+
+    <div class="cargo-chat-feed" id="chatFeed" aria-live="polite">
+        @if (Model.Mensajes.Count == 0)
+        {
+            <p class="cargo-chat-empty">Todavía no hay mensajes.<br />Escribe el primero para coordinar el viaje.</p>
+        }
+
+        @foreach (var m in Model.Mensajes)
+        {
+            // El nombre del autor solo aparece cuando cambia de persona
+            var mostrarAutor = !m.EsMio && autorAnterior != m.RemitenteNombre;
+            autorAnterior = m.EsMio ? "__yo__" : m.RemitenteNombre;
+
+            <div class="cargo-bubble-wrap @(m.EsMio ? "cargo-bubble-wrap--out" : "cargo-bubble-wrap--in")">
+                @if (mostrarAutor)
+                {
+                    <span class="cargo-bubble-author">
+                        @m.RemitenteNombre
+                        @if (m.RemitenteEsConductor)
+                        {
+                            <em>(conductor)</em>
+                        }
+                    </span>
+                }
+                <div class="cargo-bubble @(m.EsMio ? "cargo-bubble--out" : "cargo-bubble--in")">@m.Contenido</div>
+                <span class="cargo-bubble-time">@m.FechaHora.ToString("HH:mm")</span>
+            </div>
+        }
+    </div>
+
+    <form asp-action="EnviarAlChat" method="post" class="cargo-chat-input" autocomplete="off">
+        <input type="hidden" name="viajeId" value="@Model.ViajeId" />
+        <input type="text" name="contenido" class="form-control" placeholder="Mensaje" aria-label="Mensaje"
+               maxlength="1000" pattern=".*\S.*" required />
+        <button type="submit" class="cargo-send-btn" aria-label="Enviar mensaje">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3l16 9-16 9V3z"/></svg>
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Abre el chat en el último mensaje
+        window.scrollTo(0, document.body.scrollHeight);
+    </script>
+}

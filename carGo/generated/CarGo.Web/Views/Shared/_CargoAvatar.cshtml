@@ -1,0 +1,12 @@
+@model CargoAvatarModel
+@* Avatar circular. Si no hay foto, muestra el icono de usuario del mockup. *@
+<span class="cargo-avatar-circle" style="width:@(Model.Size)px;height:@(Model.Size)px">
+    @if (!string.IsNullOrEmpty(Model.Url))
+    {
+        <img src="@Model.Url" alt="" loading="lazy" />
+    }
+    else
+    {
+        <svg width="@(Model.Size * 6 / 10)" height="@(Model.Size * 6 / 10)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    }
+</span>

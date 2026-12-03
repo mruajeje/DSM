@@ -1,0 +1,151 @@
+@model ReservarViewModel
+@using System.Globalization
+@using CarGo.Domain.Enums
+@{
+    ViewData["Title"] = "Reservar viaje";
+
+    var es = new CultureInfo("es-ES");
+    var fecha = Model.FechaHoraSalida.ToString("dddd, d 'de' MMMM", es);
+    fecha = char.ToUpper(fecha[0], es) + fecha[1..];
+
+    var simbolo = Model.Moneda == EnumMoneda.USD ? "$" : "€";
+    var total = (Model.PrecioPlaza * Model.Plazas).ToString("N2", es);
+}
+
+<div class="cargo-screen cargo-screen--olive cargo-screen--immersive cargo-flow">
+
+    <div class="cargo-flow-top">
+        <a asp-controller="Viaje" asp-action="Details" asp-route-id="@Model.ViajeId" class="cargo-back-btn" aria-label="Volver al viaje">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+    </div>
+
+    @* Resumen del trayecto *@
+    <section class="cargo-white-card" aria-labelledby="tituloTrayecto">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h1 id="tituloTrayecto" class="cargo-trip-date">Ida, @fecha</h1>
+            <span class="cargo-wordmark">Car<span>Go</span></span>
+        </div>
+
+        <div class="cargo-route">
+            <span class="cargo-route-time">@Model.FechaHoraSalida.ToString("HH:mm")</span>
+            <span class="cargo-route-dot" aria-hidden="true"></span>
+            <div class="cargo-route-place">
+                <strong>@Model.OrigenCiudad</strong>
+                <small>@Model.OrigenDireccion</small>
+            </div>
+
+            <span class="cargo-route-time"></span>
+            <span class="cargo-route-dot cargo-route-dot--end" aria-hidden="true"></span>
+            <div class="cargo-route-place">
+                <strong>@Model.DestinoCiudad</strong>
+                <small>@Model.DestinoDireccion</small>
+            </div>
+        </div>
+
+        <div class="cargo-flags">
+            <span class="cargo-flag @(Model.PermiteMascotas ? "cargo-flag--yes" : "cargo-flag--no")">
+                Mascotas
+                @if (Model.PermiteMascotas)
+                {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Permitidas"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                }
+                else
+                {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="No permitidas"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                }
+            </span>
+            <span class="cargo-flag @(Model.PermiteEquipaje ? "cargo-flag--yes" : "cargo-flag--no")">
+                Maletas
+                @if (Model.PermiteEquipaje)
+                {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Permitidas"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                }
+                else
+                {
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="No permitidas"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                }
+            </span>
+        </div>
+    </section>
+
+    <p class="cargo-notice">
+        Antes de confirmarse el viaje, el conductor tiene que aceptar tu solicitud.
+        Solo pagarás cuando la acepte; si la rechaza, no se te cobrará nada.
+    </p>
+
+    @* Conductor *@
+    <a asp-controller="Viaje" asp-action="Details" asp-route-id="@Model.ViajeId"
+       class="cargo-white-card cargo-driver-card" aria-label="Ver el viaje de @Model.ConductorNombre">
+        <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 48))" />
+        <div class="flex-grow-1">
+            <p class="cargo-driver-name">
+                @Model.ConductorNombre
+                <span class="ms-1"><partial name="_CargoEstrellas" model="Model.ConductorValoracion" /></span>
+            </p>
+            <p class="cargo-driver-text">
+                @(string.IsNullOrWhiteSpace(Model.Observaciones) ? "El conductor no ha añadido observaciones." : Model.Observaciones)
+            </p>
+        </div>
+        <svg class="cargo-driver-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+
+    <div class="cargo-flow-spacer"></div>
+
+    <form asp-controller="Reserva" asp-action="SolicitarReserva" method="post" id="formReservar">
+        <input type="hidden" name="viajeId" value="@Model.ViajeId" />
+        <input type="hidden" name="numPlazas" id="numPlazas" value="@Model.Plazas" />
+
+        @* Plazas e importe *@
+        <div class="cargo-white-card cargo-summary mb-3">
+            <div class="cargo-stepper" role="group" aria-label="Número de pasajeros">
+                <button type="button" id="menosPlazas" aria-label="Quitar un pasajero">&minus;</button>
+                <span id="textoPlazas" aria-live="polite">@Model.Plazas @(Model.Plazas == 1 ? "pasajero" : "pasajeros")</span>
+                <button type="button" id="masPlazas" aria-label="Añadir un pasajero">+</button>
+            </div>
+            <span class="cargo-summary-price" id="textoTotal">@total @simbolo</span>
+        </div>
+
+        <div class="cargo-flow-actions">
+            <a asp-controller="Viaje" asp-action="Details" asp-route-id="@Model.ViajeId" class="cargo-btn-white">Volver</a>
+            <button type="submit" class="cargo-pill-plum" id="btnSolicitar">Solicitar reserva</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const precio = @Model.PrecioPlaza.ToString(CultureInfo.InvariantCulture);
+            const max = @Model.PlazasDisponibles;
+            const simbolo = '@Html.Raw(simbolo)';
+            let plazas = @Model.Plazas;
+
+            const input = document.getElementById('numPlazas');
+            const texto = document.getElementById('textoPlazas');
+            const total = document.getElementById('textoTotal');
+            const menos = document.getElementById('menosPlazas');
+            const mas = document.getElementById('masPlazas');
+
+            function pintar() {
+                input.value = plazas;
+                texto.textContent = plazas + (plazas === 1 ? ' pasajero' : ' pasajeros');
+                total.textContent = (precio * plazas).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + simbolo;
+                menos.disabled = plazas <= 1;
+                mas.disabled = plazas >= max;
+            }
+
+            menos.addEventListener('click', function () { if (plazas > 1) { plazas--; pintar(); } });
+            mas.addEventListener('click', function () { if (plazas < max) { plazas++; pintar(); } });
+
+            // Evita enviar la solicitud dos veces
+            document.getElementById('formReservar').addEventListener('submit', function () {
+                const b = document.getElementById('btnSolicitar');
+                b.disabled = true;
+                b.textContent = 'Enviando…';
+            });
+
+            pintar();
+        })();
+    </script>
+}

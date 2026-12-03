@@ -1,0 +1,182 @@
+@model PagarViewModel
+@using System.Globalization
+@using CarGo.Domain.Enums
+@{
+    ViewData["Title"] = "Pago de la reserva";
+
+    var es = new CultureInfo("es-ES");
+    var fecha = Model.FechaHoraSalida.ToString("dddd, d 'de' MMMM, HH:mm", es);
+    fecha = char.ToUpper(fecha[0], es) + fecha[1..];
+
+    var simbolo = Model.Moneda == EnumMoneda.USD ? "$" : "€";
+    var importe = Model.Importe.ToString("N2", es) + " " + simbolo;
+    var plazasTexto = Model.Plazas == 1 ? "1 pasajero" : $"{Model.Plazas} pasajeros";
+}
+
+<div class="cargo-screen cargo-screen--olive cargo-screen--immersive cargo-flow">
+
+    <div class="cargo-flow-top">
+        <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-back-btn" aria-label="Volver a mis reservas">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span class="cargo-wordmark" style="background:#fff;padding:.35rem .7rem;border-radius:999px;">Car<span>Go</span></span>
+    </div>
+
+    @switch (Model.Modo)
+    {
+        case ModoPantallaPago.EnEspera:
+            <section class="cargo-white-card cargo-state" aria-live="polite">
+                <span class="cargo-state-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <h1>Esperando al conductor</h1>
+                <p>@Model.ConductorNombre tiene que aceptar tu solicitud. Cuando lo haga, podrás pagar desde esta pantalla. Hasta entonces no se te cobra nada.</p>
+            </section>
+            <div class="cargo-flow-spacer"></div>
+            <div class="cargo-flow-actions cargo-flow-actions--single">
+                <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Ver mis reservas</a>
+            </div>
+            break;
+
+        case ModoPantallaPago.NoDisponible:
+            <section class="cargo-white-card cargo-state" aria-live="polite">
+                <span class="cargo-state-icon cargo-state-icon--no">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </span>
+                <h1>Reserva no disponible</h1>
+                <p>El conductor no ha aceptado esta solicitud o la reserva se ha cancelado. No se ha realizado ningún cobro.</p>
+            </section>
+            <div class="cargo-flow-spacer"></div>
+            <div class="cargo-flow-actions cargo-flow-actions--single">
+                <a asp-controller="Viaje" asp-action="Index" class="cargo-btn-white">Buscar otros viajes</a>
+            </div>
+            break;
+
+        case ModoPantallaPago.Confirmada:
+            <section class="cargo-white-card cargo-state" aria-live="polite">
+                <span class="cargo-state-icon cargo-state-icon--ok">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </span>
+                <h1>Reserva confirmada</h1>
+                <p>Has pagado @importe por @plazasTexto. Tu plaza en el viaje a @Model.DestinoCiudad está asegurada.</p>
+                @if (!string.IsNullOrWhiteSpace(Model.IdTransaccion))
+                {
+                    <p class="cargo-ref">Referencia del pago: @Model.IdTransaccion</p>
+                }
+            </section>
+            <div class="cargo-flow-spacer"></div>
+            <div class="cargo-flow-actions">
+                <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Mis reservas</a>
+                <a asp-controller="Mensaje" asp-action="Chat" asp-route-viajeId="@Model.ViajeId" class="cargo-pill-plum">Abrir chat del viaje</a>
+            </div>
+            break;
+
+        case ModoPantallaPago.Reembolsada:
+            <section class="cargo-white-card cargo-state" aria-live="polite">
+                <span class="cargo-state-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+                </span>
+                <h1>Pago reembolsado</h1>
+                <p>Se te han devuelto @importe de esta reserva.</p>
+            </section>
+            <div class="cargo-flow-spacer"></div>
+            <div class="cargo-flow-actions cargo-flow-actions--single">
+                <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Mis reservas</a>
+            </div>
+            break;
+
+        default:
+            <section class="cargo-white-card" aria-labelledby="tituloPago">
+                <h1 id="tituloPago" class="cargo-trip-date">Tu reserva está aceptada</h1>
+                <p class="small text-secondary mb-3">Paga para confirmar tu plaza.</p>
+
+                <div class="d-flex align-items-center gap-3">
+                    <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 44))" />
+                    <div class="small">
+                        <div class="fw-bold">@Model.OrigenCiudad → @Model.DestinoCiudad</div>
+                        <div>@fecha</div>
+                        <div class="text-secondary">
+                            Conductor: @Model.ConductorNombre
+                            <span class="ms-1"><partial name="_CargoEstrellas" model="Model.ConductorValoracion" /></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cargo-white-card cargo-pay-total" aria-label="Importe a pagar">
+                <small>@plazasTexto</small>
+                <div class="cargo-pay-amount">@importe</div>
+            </section>
+
+            <form asp-action="ConfirmarPago" method="post" id="formPago" class="d-flex flex-column gap-3 flex-grow-1">
+                <input type="hidden" name="reservaId" value="@Model.ReservaId" />
+
+                @* Los datos de tarjeta son solo visuales: no tienen "name", así que no se envían al servidor *@
+                <section class="cargo-white-card cargo-pay-card" aria-labelledby="tituloTarjeta">
+                    <span id="tituloTarjeta" class="cargo-pay-label">Pago con tarjeta</span>
+
+                    <div class="mb-2">
+                        <label for="tarjetaTitular" class="visually-hidden">Titular de la tarjeta</label>
+                        <input id="tarjetaTitular" type="text" class="form-control" placeholder="Titular de la tarjeta" autocomplete="cc-name" required />
+                    </div>
+                    <div class="mb-2">
+                        <label for="tarjetaNumero" class="visually-hidden">Número de tarjeta</label>
+                        <input id="tarjetaNumero" type="text" class="form-control" inputmode="numeric" placeholder="Número de tarjeta"
+                               autocomplete="cc-number" maxlength="19" pattern="[0-9 ]{13,19}" required />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="tarjetaCaduca" class="visually-hidden">Caducidad</label>
+                            <input id="tarjetaCaduca" type="text" class="form-control" inputmode="numeric" placeholder="MM/AA"
+                                   autocomplete="cc-exp" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" required />
+                        </div>
+                        <div class="col-6">
+                            <label for="tarjetaCvc" class="visually-hidden">Código de seguridad</label>
+                            <input id="tarjetaCvc" type="text" class="form-control" inputmode="numeric" placeholder="CVC"
+                                   autocomplete="cc-csc" maxlength="4" pattern="[0-9]{3,4}" required />
+                        </div>
+                    </div>
+                    <p class="cargo-pay-test">Pasarela de pruebas: sirven datos inventados y no se realiza ningún cargo real.</p>
+                </section>
+
+                <div class="cargo-flow-spacer"></div>
+
+                <div class="cargo-flow-actions">
+                    <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Ahora no</a>
+                    <button type="submit" class="cargo-pill-plum" id="btnPagar">Pagar @importe</button>
+                </div>
+            </form>
+            break;
+    }
+</div>
+
+@section Scripts {
+    @if (Model.Modo == ModoPantallaPago.PendientePago)
+    {
+        <script>
+            (function () {
+                const numero = document.getElementById('tarjetaNumero');
+                const caduca = document.getElementById('tarjetaCaduca');
+
+                // Agrupa el número de 4 en 4
+                numero.addEventListener('input', function () {
+                    const limpio = numero.value.replace(/\D/g, '').slice(0, 16);
+                    numero.value = limpio.replace(/(.{4})/g, '$1 ').trim();
+                });
+
+                // Inserta la barra en MM/AA
+                caduca.addEventListener('input', function () {
+                    const limpio = caduca.value.replace(/\D/g, '').slice(0, 4);
+                    caduca.value = limpio.length > 2 ? limpio.slice(0, 2) + '/' + limpio.slice(2) : limpio;
+                });
+
+                // Evita pagar dos veces
+                document.getElementById('formPago').addEventListener('submit', function () {
+                    const boton = document.getElementById('btnPagar');
+                    boton.disabled = true;
+                    boton.textContent = 'Procesando pago…';
+                });
+            })();
+        </script>
+    }
+}

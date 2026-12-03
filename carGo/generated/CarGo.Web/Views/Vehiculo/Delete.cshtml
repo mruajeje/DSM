@@ -1,40 +1,41 @@
-@* HARIA-WEB GENERATED sha256:06ca34ac94929d456b733875465e71f036f7a8344d8eaed15fb38c32a6ef4439 *@
 @model CarGo.Web.ViewModels.VehiculoViewModel
 
 @{
-    ViewData["Title"] = "Eliminar";
+    ViewData["Title"] = "Eliminar vehículo";
 }
 
 <div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-danger mb-3">Eliminar</span>
-                <h1 class="h3 mb-1">Vehiculo</h1>
-                <p class="text-body-secondary mb-0">Review the record before deleting it. This action cannot be undone.</p>
+    <div class="col-12 col-lg-8">
+        <div class="card cargo-card shadow-sm">
+            <div class="bg-danger text-white px-4 py-3 d-flex align-items-center justify-content-between">
+                <h1 class="h5 mb-0 fw-bold">Eliminar vehículo</h1>
+                <span class="cargo-badge-tag">@Model.Matricula</span>
             </div>
             <div class="card-body p-4">
-                <dl class="row mb-0 gy-2">
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.MarcaModelo)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.MarcaModelo)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Matricula)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Matricula)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.InformacionAdicional)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.InformacionAdicional)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.PropietarioLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.PropietarioLabel)</dd>
-                </dl>
+                <p class="fw-semibold mb-3">
+                    ¿Estás seguro de que quieres eliminar este vehículo? Esta acción no se puede deshacer.
+                </p>
+                <dl class="row mb-0 gy-2 bg-body-tertiary p-3 rounded-4">
+                    <dt class="col-sm-4 text-body-secondary">Marca y modelo</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.MarcaModelo</dd>
 
+                    <dt class="col-sm-4 text-body-secondary">Matrícula</dt>
+                    <dd class="col-sm-8">@Model.Matricula</dd>
+
+                    <dt class="col-sm-4 text-body-secondary">Información adicional</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.InformacionAdicional) ? "—" : Model.InformacionAdicional)</dd>
+
+                    <dt class="col-sm-4 text-body-secondary">Propietario</dt>
+                    <dd class="col-sm-8">@Model.PropietarioLabel</dd>
+                </dl>
             </div>
             <div class="card-footer bg-body p-4">
-                <form asp-action="Delete" method="post" class="d-flex flex-column flex-sm-row gap-2">
-                @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="Id" />
-                <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-            </form>
+                <form asp-action="Delete" method="post" class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <a asp-action="Index" class="btn-cargo-outline px-4">Cancelar</a>
+                    <button type="submit" class="cargo-pill-danger px-4">Eliminar definitivamente</button>
+                </form>
             </div>
         </div>
     </div>
