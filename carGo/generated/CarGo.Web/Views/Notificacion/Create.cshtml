@@ -1,51 +1,95 @@
-@* HARIA-WEB GENERATED sha256:b5546081293867afeb5c772dc656e7bfda5f1fac8abf8f15a8aa306efed84c9b *@
 @model CarGo.Web.ViewModels.NotificacionViewModel
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Publicar anuncio";
+    var fechaValor = Model.FechaHora == default
+        ? DateTime.Now.ToString("yyyy-MM-ddTHH:mm")
+        : Model.FechaHora.ToString("yyyy-MM-ddTHH:mm");
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Crear</span>
-                <h1 class="h3 mb-1">Notificacion</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
+<style>
+    body:has(.cargo-notif-create-page) {
+        background-color: var(--cargo-plum) !important;
+        color: #ffffff;
+    }
+    body:has(.cargo-notif-create-page) footer {
+        background-color: var(--cargo-plum) !important;
+        border-top-color: rgba(255, 255, 255, 0.16) !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    body:has(.cargo-notif-create-page) footer a {
+        color: #ffffff !important;
+    }
+
+    .cargo-notif-create-card {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 1.75rem;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+</style>
+
+<div class="row justify-content-center cargo-notif-create-page">
+    <div class="col-12 col-md-9 col-lg-7">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <a asp-action="Index" class="btn btn-sm btn-cargo-outline border-white text-white px-3">
+                &larr; Volver a notificaciones
+            </a>
+            <span class="small text-white-50">Nuevo aviso</span>
+        </div>
+
+        <div class="cargo-notif-create-card">
+            <div class="mb-3">
+                <span class="badge rounded-pill mb-1" style="background-color: var(--cargo-plum);">Administración</span>
+                <h1 class="h4 fw-bold mb-0">Publicar anuncio o notificación</h1>
+                <p class="small text-white-50 mb-0">Envía un aviso importante o comunicado a un usuario de CarGo.</p>
             </div>
+
             <form asp-action="Create" method="post">
                 @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-        <div class="mb-3">
-            <label asp-for="Titulo" class="form-label"></label>
-            <input asp-for="Titulo" class="form-control" />
-            <span asp-validation-for="Titulo" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Texto" class="form-label"></label>
-            <input asp-for="Texto" class="form-control" />
-            <span asp-validation-for="Texto" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="FechaHora" class="form-label"></label>
-            <input asp-for="FechaHora" class="form-control" />
-            <span asp-validation-for="FechaHora" class="text-danger"></span>
-        </div>
-        <div class="form-check mb-3">
-            <input asp-for="Leida" class="form-check-input" />
-            <label asp-for="Leida" class="form-check-label"></label>
-            <span asp-validation-for="Leida" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="UsuarioNotificadoId" class="form-label"></label>
-            <select asp-for="UsuarioNotificadoId" asp-items="Model.UsuarioNotificadoOptions" class="form-select"><option value="">Selecciona...</option></select>
-            <span asp-validation-for="UsuarioNotificadoId" class="text-danger"></span>
-        </div>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Titulo" class="form-label small fw-semibold">Título del anuncio</label>
+                    <input asp-for="Titulo" class="form-control input-cargo" placeholder="Ej. Novedades en rutas Campus UA..." />
+                    <span asp-validation-for="Titulo" class="text-dark fw-semibold small"></span>
                 </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+
+                <div class="mb-3">
+                    <label asp-for="Texto" class="form-label small fw-semibold">Mensaje</label>
+                    <textarea asp-for="Texto" rows="4" class="form-control input-cargo py-2" placeholder="Redacta el contenido completo del anuncio o notificación..."></textarea>
+                    <span asp-validation-for="Texto" class="text-dark fw-semibold small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="FechaHora" class="form-label small fw-semibold">Fecha y hora</label>
+                        <input asp-for="FechaHora" type="datetime-local" value="@fechaValor" class="form-control input-cargo" />
+                        <span asp-validation-for="FechaHora" class="text-dark fw-semibold small"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="UsuarioNotificadoId" class="form-label small fw-semibold">Usuario destinatario</label>
+                        <select asp-for="UsuarioNotificadoId" asp-items="Model.UsuarioNotificadoOptions" class="form-select input-cargo">
+                            <option value="">Selecciona un usuario...</option>
+                        </select>
+                        <span asp-validation-for="UsuarioNotificadoId" class="text-dark fw-semibold small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="Leida" class="form-check-input cargo-switch" />
+                        <label asp-for="Leida" class="form-check-label fw-semibold ms-2">Marcar como leída inicialmente</label>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top border-white border-opacity-25">
+                    <a asp-action="Index" class="btn btn-cargo-outline border-white text-white flex-fill">Cancelar</a>
+                    <button type="submit" class="btn btn-cargo-plum flex-fill">Publicar anuncio</button>
                 </div>
             </form>
         </div>
@@ -54,6 +98,4 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-
 }

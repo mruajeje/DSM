@@ -26,7 +26,7 @@ public partial class UsuarioController
     [HttpPost]
     [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(UsuarioController_VerificarDni_POST_attributes) ENABLED START*/
-    [Authorize(Roles = "Pasajero")]
+    [Authorize]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> VerificarDni(int p_oid, string p_dni)
     {
@@ -48,10 +48,10 @@ public partial class UsuarioController
     /*PROTECTED REGION END*/
     }
 
-    // Buscador de usuarios por email y/o DNI (solo admin). Reutiliza la vista Index.
+    // Buscador y filtro de administración de usuarios (solo admin). Reutiliza la vista Index.
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Buscar(string? email, string? dni)
+    public async Task<IActionResult> Buscar(string? email, string? dni, string? filtro)
     {
         var emailBuscado = email?.Trim();
         var dniBuscado = dni?.Trim().ToUpperInvariant();
@@ -74,9 +74,61 @@ public partial class UsuarioController
             resultado = await _usuarioService.ReadAllAsync();
         }
 
+        if (string.Equals(filtro, "bloqueados", StringComparison.OrdinalIgnoreCase))
+        {
+            resultado = resultado.Where(u => u.EstadoVerificacion == EstadoVerificacion.Rechazado);
+        }
+        else if (string.Equals(filtro, "dnis", StringComparison.OrdinalIgnoreCase))
+        {
+            resultado = resultado.Where(u => u.EstadoVerificacion == EstadoVerificacion.Pendiente);
+        }
+
         ViewData["Email"] = emailBuscado;
         ViewData["Dni"] = dniBuscado;
+        ViewData["FiltroActivo"] = filtro ?? "todos";
         return View("Index", resultado.Select(UsuarioAssembler.ToViewModel).ToList());
+    }
+
+    // Acción rápida de Admin: aprobar DNI, bloquear (Rechazado) o reactivar usuario
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CambiarEstadoVerificacion(int id, EstadoVerificacion nuevoEstado, string? filtro)
+    {
+        var stored = await _usuarioService.ReadOIDAsync(id);
+        if (stored is null) return NotFound();
+
+        if (stored.EsAdmin && nuevoEstado == EstadoVerificacion.Rechazado)
+        {
+            TempData["Error"] = "No puedes bloquear a una cuenta administradora.";
+            return RedirectToAction(nameof(Buscar), new { filtro });
+        }
+
+        try
+        {
+            await _usuarioService.ModifyAsync(
+                id,
+                stored.NombreCompleto,
+                stored.Email,
+                stored.Password,
+                stored.EsAdmin,
+                nuevoEstado,
+                stored.Foto ?? string.Empty);
+
+            TempData["Exito"] = nuevoEstado switch
+            {
+                EstadoVerificacion.Verificado => $"Usuario {stored.NombreCompleto} verificado correctamente.",
+                EstadoVerificacion.Rechazado => $"Usuario {stored.NombreCompleto} bloqueado / rechazado.",
+                _ => $"Estado de {stored.NombreCompleto} actualizado a Pendiente."
+            };
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Error al cambiar el estado de verificación del usuario {Id}", id);
+            TempData["Error"] = "No se ha podido actualizar el estado del usuario.";
+        }
+
+        return RedirectToAction(nameof(Buscar), new { filtro });
     }
 
     // Subida de foto de perfil del usuario autenticado (o de cualquier usuario si es Admin)

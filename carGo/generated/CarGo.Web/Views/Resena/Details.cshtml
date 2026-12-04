@@ -1,44 +1,125 @@
-@* HARIA-WEB GENERATED sha256:adb4b301468337ba5d0d9c4672bcde38e2109718405ad7190c679c3e724273b3 *@
 @model CarGo.Web.ViewModels.ResenaViewModel
+@using CarGo.Domain.Enums
 
 @{
-    ViewData["Title"] = "Detalles";
+    ViewData["Title"] = "Detalle de reseña";
+    int.TryParse(User.Identity?.Name, out var usuarioActualId);
+    var esAdmin = User.IsInRole("Admin");
+    var puedeEditar = esAdmin || Model.AutorId == usuarioActualId;
+
+    var viajeTexto = !string.IsNullOrWhiteSpace(Model.ViajeLabel) ? Model.ViajeLabel : $"Viaje #{Model.ViajeId}";
+    var autorTexto = !string.IsNullOrWhiteSpace(Model.AutorLabel) ? Model.AutorLabel : $"Usuario #{Model.AutorId}";
+
+    var badgeClase = Model.Estado switch
+    {
+        EstadoResena.Aceptada => "background-color: #6ab04c; color: #ffffff;",
+        EstadoResena.Pendiente => "background-color: #f4c430; color: #2b2100;",
+        _ => "background-color: var(--cargo-danger); color: #ffffff;"
+    };
+
+    var badgeTexto = Model.Estado switch
+    {
+        EstadoResena.Aceptada => "Publicada",
+        EstadoResena.Pendiente => "Pendiente de revisión",
+        _ => "Rechazada / Bloqueada"
+    };
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Detalles</span>
-                <h1 class="h3 mb-1">Resena</h1>
-                <p class="text-body-secondary mb-0">Review the complete record information.</p>
-            </div>
-            <div class="card-body p-4">
-                <dl class="row mb-0 gy-2">
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Puntuacion)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Puntuacion)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Comentario)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Comentario)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.FechaCreacion)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.FechaCreacion)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Estado)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Estado)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.MotivoModeracion)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.MotivoModeracion)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.ViajeLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.ViajeLabel)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.AutorLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.AutorLabel)</dd>
-                </dl>
+<style>
+    body:has(.cargo-resena-detail-page) {
+        background-color: var(--cargo-olive) !important;
+    }
+    body:has(.cargo-resena-detail-page) footer {
+        background-color: var(--cargo-olive) !important;
+        border-top-color: rgba(61, 33, 56, 0.25) !important;
+        color: #ffffff !important;
+    }
+    body:has(.cargo-resena-detail-page) footer a {
+        color: #ffffff !important;
+    }
 
+    .cargo-resena-detail-card {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 28px;
+        padding: 1.75rem;
+        box-shadow: 0 14px 32px rgba(61, 33, 56, 0.28);
+    }
+
+    .cargo-resena-comment-box {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 1.15rem 1.35rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        white-space: pre-line;
+    }
+</style>
+
+<div class="row justify-content-center cargo-resena-detail-page">
+    <div class="col-12 col-md-9 col-lg-7">
+        <!-- Barra superior -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <a asp-action="Index" class="btn btn-sm btn-cargo-plum px-3">
+                &larr; Volver a reseñas
+            </a>
+            <span class="small text-white fw-semibold">Reseña #@Model.Id</span>
+        </div>
+
+        <!-- Tarjeta principal morado berenjena -->
+        <div class="cargo-resena-detail-card">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                    <span class="badge rounded-pill px-3 py-1 mb-2" style="@badgeClase">@badgeTexto</span>
+                    <h1 class="h4 fw-bold mb-1">@viajeTexto</h1>
+                    <div class="small text-white-50">
+                        Escrita por <span class="text-white fw-semibold">@autorTexto</span> · @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <div class="fs-4 lh-1" aria-label="Puntuación @Model.Puntuacion de 5">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <span class="@(i <= Model.Puntuacion ? "cargo-star-filled" : "text-white-50 opacity-50")">★</span>
+                        }
+                    </div>
+                    <span class="small text-white-50">@Model.Puntuacion / 5 estrellas</span>
+                </div>
             </div>
-            <div class="card-footer bg-body p-4">
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+
+            <!-- Comentario en caja verde oliva -->
+            <div class="cargo-resena-comment-box mb-3">
+                @(string.IsNullOrWhiteSpace(Model.Comentario) ? "El usuario no añadió comentario escrito." : Model.Comentario)
             </div>
+
+            <!-- Motivo de moderación si existe -->
+            @if (!string.IsNullOrWhiteSpace(Model.MotivoModeracion))
+            {
+                <div class="alert rounded-4 border-0 mb-3" style="background-color: rgba(192, 28, 28, 0.25); color: #ffffff;">
+                    <div class="small fw-bold text-uppercase mb-1">Motivo de moderación</div>
+                    <div class="small">@Model.MotivoModeracion</div>
+                </div>
+            }
+
+            <!-- Acciones inferiores -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top border-white border-opacity-25">
+                <a asp-action="Index" class="btn btn-cargo-outline border-white text-white px-4">
+                    Volver al listado
+                </a>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (puedeEditar)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="cargo-pill-olive px-4">
+                            Editar
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-cargo-danger px-4">
+                            Eliminar
+                        </a>
+                    }
+                </div>
             </div>
         </div>
     </div>

@@ -1,52 +1,105 @@
-@* HARIA-WEB GENERATED sha256:c69d3c0ab4ce31fa4205624f82ff25258b4cb0e0130cae9ce89881950f70e082 *@
 @model CarGo.Web.ViewModels.ResenaViewModel
 
 @{
-    ViewData["Title"] = "Editar";
+    ViewData["Title"] = "Editar reseña";
+    var puntuacionActual = Math.Clamp(Model.Puntuacion > 0 ? Model.Puntuacion : 4, 1, 5);
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Editar</span>
-                <h1 class="h3 mb-1">Resena</h1>
-                <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
+<style>
+    body:has(.cargo-resena-edit-page) {
+        background-color: var(--cargo-olive) !important;
+    }
+    body:has(.cargo-resena-edit-page) footer {
+        background-color: var(--cargo-olive) !important;
+        border-top-color: rgba(61, 33, 56, 0.25) !important;
+        color: #ffffff !important;
+    }
+    body:has(.cargo-resena-edit-page) footer a {
+        color: #ffffff !important;
+    }
+
+    .cargo-resena-edit-card {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 28px;
+        padding: 1.75rem;
+        box-shadow: 0 14px 32px rgba(61, 33, 56, 0.28);
+    }
+
+    .cargo-edit-star-btn {
+        background: transparent;
+        border: none;
+        font-size: 2rem;
+        line-height: 1;
+        padding: 0 0.15rem;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.35);
+        transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .cargo-edit-star-btn:hover {
+        transform: scale(1.16);
+    }
+    .cargo-edit-star-btn.is-active {
+        color: #ffd43b;
+    }
+</style>
+
+<div class="row justify-content-center cargo-resena-edit-page">
+    <div class="col-12 col-md-9 col-lg-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <a asp-action="Index" class="btn btn-sm btn-cargo-plum px-3">
+                &larr; Volver a reseñas
+            </a>
+            <span class="small text-white fw-semibold">Editando reseña #@Model.Id</span>
+        </div>
+
+        <div class="cargo-resena-edit-card">
+            <div class="mb-3">
+                <span class="badge rounded-pill mb-1" style="background-color: var(--cargo-olive);">Valoración</span>
+                <h1 class="h4 fw-bold mb-0">Editar reseña</h1>
+                <p class="small text-white-50 mb-0">Actualiza la puntuación o el viaje asociado a tu valoración.</p>
             </div>
-            <form asp-action="Edit" method="post">
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-                    <input type="hidden" asp-for="Id" />
-        <div class="mb-3">
-            <label asp-for="Puntuacion" class="form-label"></label>
-            <input asp-for="Puntuacion" class="form-control" />
-            <span asp-validation-for="Puntuacion" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="FechaCreacion" class="form-label"></label>
-            <input asp-for="FechaCreacion" class="form-control" />
-            <span asp-validation-for="FechaCreacion" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Estado" class="form-label"></label>
-            <select asp-for="Estado" asp-items="Html.GetEnumSelectList<CarGo.Domain.Enums.EstadoResena>()" class="form-select"></select>
-            <span asp-validation-for="Estado" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="ViajeId" class="form-label"></label>
-            <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select"><option value="">Selecciona...</option></select>
-            <span asp-validation-for="ViajeId" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="AutorId" class="form-label"></label>
-            <select asp-for="AutorId" asp-items="Model.AutorOptions" class="form-select"><option value="">Selecciona...</option></select>
-            <span asp-validation-for="AutorId" class="text-danger"></span>
-        </div>
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="Puntuacion" type="hidden" id="inputEditPuntuacion" value="@puntuacionActual" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 py-2 small" role="alert"></div>
+
+                <!-- Selector interactivo de estrellas -->
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50 d-block">Puntuación</label>
+                    <div class="d-inline-flex align-items-center px-3 py-2 rounded-pill" style="background-color: rgba(255, 255, 255, 0.1);" id="editEstrellasGrupo">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            var cls = i <= puntuacionActual ? "cargo-edit-star-btn is-active" : "cargo-edit-star-btn";
+                            <button type="button" class="@cls" data-value="@i" aria-label="@i estrellas">★</button>
+                        }
+                    </div>
+                    <span asp-validation-for="Puntuacion" class="text-warning small fw-semibold d-block mt-1"></span>
                 </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+
+                <!-- Viaje -->
+                <div class="mb-3">
+                    <label asp-for="ViajeId" class="form-label small fw-semibold text-white-50">Viaje valorado</label>
+                    <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select input-cargo">
+                        <option value="">Selecciona un viaje...</option>
+                    </select>
+                    <span asp-validation-for="ViajeId" class="text-warning small fw-semibold"></span>
+                </div>
+
+                <!-- Comentario (solo lectura según contrato Edit) -->
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-white-50">Comentario publicado (solo lectura)</label>
+                    <div class="rounded-4 p-3 small" style="background-color: var(--cargo-olive); color: #ffffff; white-space: pre-line;">
+                        @(string.IsNullOrWhiteSpace(Model.Comentario) ? "Sin comentario escrito." : Model.Comentario)
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top border-white border-opacity-25">
+                    <a asp-action="Index" class="btn btn-cargo-outline border-white text-white flex-fill">Cancelar</a>
+                    <button type="submit" class="cargo-pill-olive flex-fill">Guardar cambios</button>
                 </div>
             </form>
         </div>
@@ -55,6 +108,21 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const input = document.getElementById('inputEditPuntuacion');
+            const buttons = document.querySelectorAll('#editEstrellasGrupo .cargo-edit-star-btn');
 
-
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.getAttribute('data-value'), 10);
+                    input.value = val;
+                    buttons.forEach(b => {
+                        const v = parseInt(b.getAttribute('data-value'), 10);
+                        b.classList.toggle('is-active', v <= val);
+                    });
+                });
+            });
+        })();
+    </script>
 }

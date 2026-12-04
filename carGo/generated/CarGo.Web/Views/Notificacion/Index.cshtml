@@ -1,74 +1,345 @@
 @model IEnumerable<CarGo.Web.ViewModels.NotificacionViewModel>
 
 @{
-    ViewData["Title"] = "Notificacion";
+    ViewData["Title"] = "Centro de notificaciones";
+    var lista = Model?.OrderByDescending(n => n.FechaHora).ToList() ?? new List<CarGo.Web.ViewModels.NotificacionViewModel>();
+    var sinLeerCount = lista.Count(n => !n.Leida);
+    int.TryParse(User.Identity?.Name, out var usuarioActualId);
     var esAdmin = User.IsInRole("Admin");
+
+    string TiempoRelativo(DateTime fecha)
+    {
+        var diff = DateTime.Now - fecha;
+        if (diff.TotalMinutes < 1) return "ahora mismo";
+        if (diff.TotalMinutes < 60) return $"hace {(int)diff.TotalMinutes} min";
+        if (diff.TotalHours < 24) return $"hace {(int)diff.TotalHours} horas";
+        if (diff.TotalDays < 2) return "hace 1 día";
+        return $"hace {(int)diff.TotalDays} días";
+    }
 }
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
+<style>
+    body:has(.cargo-notif-page) {
+        background-color: var(--cargo-plum) !important;
+        color: #ffffff;
+    }
+    body:has(.cargo-notif-page) footer {
+        background-color: var(--cargo-plum) !important;
+        border-top-color: rgba(255, 255, 255, 0.16) !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    body:has(.cargo-notif-page) footer a {
+        color: #ffffff !important;
+    }
+
+    /* Pestañas superiores estilo UACloud adaptadas a CarGo */
+    .cargo-uacloud-tab {
+        width: 100%;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border-radius: 14px;
+        padding: 0.75rem 1rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        transition: all 0.15s ease;
+        cursor: pointer;
+    }
+    .cargo-uacloud-tab:hover {
+        background-color: rgba(255, 255, 255, 0.16);
+    }
+    .cargo-uacloud-tab.active {
+        background-color: var(--cargo-olive);
+        border-color: var(--cargo-olive);
+        color: #ffffff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .cargo-uacloud-badge {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 999px;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 0.45rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .cargo-uacloud-tab:not(.active) .cargo-uacloud-badge {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+    }
+
+    .cargo-markall-btn {
+        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border-radius: 10px;
+        padding: 0.35rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        transition: background 0.15s ease;
+    }
+    .cargo-markall-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    /* Tarjeta notificación estilo iPhone en verde oliva */
+    .cargo-ios-notif {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+        border-radius: 24px;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .cargo-ios-notif:hover {
+        transform: translateY(-2px);
+    }
+    .cargo-ios-notif.is-read {
+        background-color: rgba(154, 177, 76, 0.78);
+    }
+
+    .cargo-ios-appicon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .cargo-ios-body {
+        white-space: pre-line;
+        font-size: 0.93rem;
+        line-height: 1.48;
+        color: rgba(255, 255, 255, 0.96);
+    }
+
+    .cargo-eye-btn {
+        background: rgba(61, 33, 56, 0.22);
+        border: none;
+        color: #ffffff;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease;
+    }
+    .cargo-eye-btn:hover {
+        background: var(--cargo-plum);
+        color: #ffffff;
+    }
+</style>
+
+<div class="cargo-notif-page">
+    <!-- Cabecera superior -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
-            <h1 class="h3 mb-1">Notificaciones</h1>
-            <p class="text-body-secondary mb-0">Avisos de la plataforma.</p>
+            <h1 class="h3 fw-bold text-white mb-0">Centro de notificaciones</h1>
+            <p class="small text-white-50 mb-0">Avisos de tus viajes y tablón de novedades CarGo · Campus UA</p>
         </div>
+
         @if (esAdmin)
         {
-            <a asp-action="Create" class="btn btn-primary">Crear</a>
+            <a asp-action="Create" class="btn btn-sm fw-semibold rounded-pill px-3" style="background-color: var(--cargo-olive); color: #ffffff;">
+                + Publicar anuncio
+            </a>
         }
     </div>
-    <div class="card-body p-0">
-    @if (Model.Any())
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Id)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Titulo)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Texto)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.FechaHora)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Leida)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.UsuarioNotificadoLabel)</th>
-                        <th scope="col" class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Titulo)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Texto)</td>
-                            <td>@Html.DisplayFor(modelItem => item.FechaHora)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Leida)</td>
-                            <td>@Html.DisplayFor(modelItem => item.UsuarioNotificadoLabel)</td>
-                            <td class="text-end text-nowrap">
+
+    <!-- 3 Pestañas superiores estilo UACloud -->
+    <div class="row g-2 mb-4" role="tablist">
+        <div class="col-12 col-md-4">
+            <button type="button" class="cargo-uacloud-tab active" data-filter="todas">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+                <span>Mis avisos</span>
+                <span class="cargo-uacloud-badge">@lista.Count</span>
+            </button>
+        </div>
+        <div class="col-12 col-md-4">
+            <button type="button" class="cargo-uacloud-tab" data-filter="sinleer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+                <span>Sin leer</span>
+                <span class="cargo-uacloud-badge">@sinLeerCount</span>
+            </button>
+        </div>
+        <div class="col-12 col-md-4">
+            <button type="button" class="cargo-uacloud-tab" data-filter="anuncios">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span>Anuncios CarGo</span>
+                <span class="cargo-uacloud-badge">2</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Barra secundaria "Anuncios" + "Marcar todos" como en UACloud -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2 text-white fw-semibold">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            <span>Anuncios y notificaciones</span>
+        </div>
+
+        @if (sinLeerCount > 0)
+        {
+            <form asp-action="MarcarTodasComoLeidas" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="cargo-markall-btn">Marcar todos</button>
+            </form>
+        }
+    </div>
+
+    <!-- Lista de notificaciones estilo iPhone (burbujas verdes sobre fondo morado) -->
+    <div class="d-flex flex-column gap-3" id="listaNotificaciones">
+        @foreach (var item in lista)
+        {
+            <article class="cargo-ios-notif @(item.Leida ? "is-read" : "") notif-card" data-category="@(item.Leida ? "leida" : "sinleer")">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="cargo-ios-appicon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                        </span>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="fw-bold fs-6">@item.Titulo</span>
                                 @if (!item.Leida)
                                 {
-                                    <form asp-controller="Notificacion" asp-action="MarcarComoLeida" method="post" class="d-inline">
-                                        <input type="hidden" name="p_oid" value="@item.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-success">Marcar como leída</button>
-                                    </form>
+                                    <span class="badge rounded-pill" style="background-color: var(--cargo-plum); font-size: 0.68rem;">NUEVA</span>
                                 }
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                @if (esAdmin)
-                                {
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                                }
-                            </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
-    else
-    {
-        <div class="text-center p-5"> 
-            <h2 class="h5">No tienes notificaciones</h2>
-            <p class="text-body-secondary">Aquí aparecerán tus avisos.</p>
-        </div>
-    }
+                            </div>
+                            <span class="small opacity-75">CarGo · @item.FechaHora.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1">
+                        @if (!item.Leida && item.UsuarioNotificadoId == usuarioActualId)
+                        {
+                            <form asp-action="MarcarComoLeida" method="post" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="p_oid" value="@item.Id" />
+                                <input type="hidden" name="p_usuario_oid" value="@usuarioActualId" />
+                                <button type="submit" class="cargo-eye-btn" title="Marcar como leída" aria-label="Marcar como leída">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </form>
+                        }
+                        <a asp-action="Details" asp-route-id="@item.Id" class="cargo-eye-btn text-decoration-none" title="Ver detalle" aria-label="Ver detalle">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="cargo-ios-body mb-3">@item.Texto</div>
+
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-25 small">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill bg-white text-dark">AVISO</span>
+                        <span class="fw-semibold">Servicio de Información CarGo</span>
+                    </div>
+                    <span class="opacity-75">@TiempoRelativo(item.FechaHora)</span>
+                </div>
+            </article>
+        }
+
+        <!-- Anuncios institucionales estilo UACloud (siempre visibles en 'Todas' y 'Anuncios CarGo') -->
+        <article class="cargo-ios-notif notif-card" data-category="anuncios">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="cargo-ios-appicon" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-6">¡Llega la Jornada de Movilidad Sostenible al Campus de San Vicente!</div>
+                        <span class="small opacity-75">CarGo Campus · Anuncio general</span>
+                    </div>
+                </div>
+                <span class="badge rounded-pill" style="background-color: var(--cargo-plum);">COMUNIDAD</span>
+            </div>
+
+            <div class="cargo-ios-body mb-3">Día: Próximo miércoles lectivo
+Hora: 10:00 a 14:00 h
+Lugar: Aulario II · Universidad de Alicante
+¿Cómo puedes participar?
+- Comparte trayecto desde Alicante, Elche, Torrevieja o Murcia y ahorra hasta un 60 % en combustible.
+- Verifica tu perfil con DNI para conseguir la insignia de Conductor/Pasajero Verificado.
+- Punto de encuentro CarGo junto a la parada del TRAM para organizar viajes diarios a clase.</div>
+
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-25 small">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill bg-white text-dark">NOVEDAD</span>
+                    <span class="fw-semibold">Servicio de Información · CarGo</span>
+                </div>
+                <span class="opacity-75">hace 13 horas</span>
+            </div>
+        </article>
+
+        <article class="cargo-ios-notif notif-card" data-category="anuncios">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="cargo-ios-appicon" aria-hidden="true">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-6">Consejos de seguridad y puntualidad para tus trayectos compartidos</div>
+                        <span class="small opacity-75">CarGo Seguridad · Normativa</span>
+                    </div>
+                </div>
+                <span class="badge rounded-pill" style="background-color: var(--cargo-plum);">INFO</span>
+            </div>
+
+            <div class="cargo-ios-body mb-3">Recuerda confirmar tu plaza con antelación y revisar el punto exacto de recogida en el chat del viaje.
+- Acude al punto de encuentro al menos 5 minutos antes de la hora de salida.
+- Al finalizar el trayecto, deja una reseña honesta para ayudar a otros estudiantes y viajeros.</div>
+
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top border-white border-opacity-25 small">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill bg-white text-dark">AVISO</span>
+                    <span class="fw-semibold">Equipo CarGo</span>
+                </div>
+                <span class="opacity-75">hace 4 días</span>
+            </div>
+        </article>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tabs = document.querySelectorAll('.cargo-uacloud-tab');
+            const cards = document.querySelectorAll('.notif-card');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const filter = tab.getAttribute('data-filter');
+                    cards.forEach(card => {
+                        const cat = card.getAttribute('data-category');
+                        if (filter === 'todas') {
+                            card.style.display = '';
+                        } else if (filter === 'sinleer') {
+                            card.style.display = cat === 'sinleer' ? '' : 'none';
+                        } else if (filter === 'anuncios') {
+                            card.style.display = cat === 'anuncios' ? '' : 'none';
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+}

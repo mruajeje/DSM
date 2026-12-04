@@ -1,0 +1,235 @@
+@model IEnumerable<CarGo.Web.ViewModels.ResenaViewModel>
+@using CarGo.Domain.Enums
+
+@{
+    ViewData["Title"] = "Reseñas bloqueadas y moderación";
+    var filtroActivo = (ViewData["FiltroActivo"]?.ToString() ?? "bloqueadas").ToLowerInvariant();
+    var lista = Model?.ToList() ?? new List<CarGo.Web.ViewModels.ResenaViewModel>();
+
+    var bloqueadasCount = lista.Count(r => r.Estado != EstadoResena.Aceptada && r.Estado != EstadoResena.Pendiente);
+    var pendientesCount = lista.Count(r => r.Estado == EstadoResena.Pendiente);
+    var totalCount = lista.Count;
+
+    var mostradas = filtroActivo switch
+    {
+        "pendientes" => lista.Where(r => r.Estado == EstadoResena.Pendiente).ToList(),
+        "todas" => lista,
+        _ => lista.Where(r => r.Estado != EstadoResena.Aceptada && r.Estado != EstadoResena.Pendiente).ToList()
+    };
+
+    int.TryParse(User.Identity?.Name, out var adminActualId);
+}
+
+<style>
+    body:has(.cargo-admin-reviews-page) {
+        background-color: #a8a8a8 !important;
+        color: #ffffff;
+    }
+    body:has(.cargo-admin-reviews-page) footer {
+        background-color: #a8a8a8 !important;
+        border-top-color: rgba(61, 33, 56, 0.25) !important;
+        color: #ffffff !important;
+    }
+    body:has(.cargo-admin-reviews-page) footer a {
+        color: #ffffff !important;
+    }
+
+    .cargo-admin-board {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 28px;
+        padding: 1.5rem;
+        box-shadow: 0 12px 28px rgba(61, 33, 56, 0.25);
+    }
+
+    .cargo-admin-tab-pill {
+        border-radius: 999px;
+        padding: 0.45rem 1.1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+        transition: all 0.15s ease;
+    }
+    .cargo-admin-tab-pill:hover {
+        background-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
+    .cargo-admin-tab-pill.active {
+        background-color: var(--cargo-olive);
+        border-color: var(--cargo-olive);
+        color: #ffffff;
+    }
+
+    .cargo-review-admin-card {
+        background-color: #ffffff;
+        color: #212529;
+        border-radius: 22px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .cargo-badge-bloqueada { background-color: var(--cargo-danger); color: #ffffff; }
+    .cargo-badge-pendiente { background-color: #f4c430; color: #2b2100; }
+    .cargo-badge-publicada { background-color: #6ab04c; color: #ffffff; }
+</style>
+
+<div class="cargo-admin-reviews-page">
+    <!-- Cabecera superior con botón volver al Panel Admin -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity?.Name" class="btn btn-cargo-plum btn-sm px-3">
+                &larr; Panel Admin
+            </a>
+            <div>
+                <h1 class="h3 fw-bold text-white mb-0">
+                    @(filtroActivo == "pendientes" ? "Reseñas pendientes de revisión" :
+                      filtroActivo == "todas" ? "Moderación de reseñas" : "Reseñas bloqueadas")
+                </h1>
+                <p class="small text-white-50 mb-0">Supervisión de comentarios, bloqueos y aprobación de contenido</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablero morado berenjena -->
+    <div class="cargo-admin-board">
+        <!-- Pestañas de filtro rápido -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Gestionar" asp-route-filtro="bloqueadas" class="cargo-admin-tab-pill @(filtroActivo == "bloqueadas" ? "active" : "")">
+                    Bloqueadas <span class="badge rounded-pill bg-white text-dark">@bloqueadasCount</span>
+                </a>
+                <a asp-action="Gestionar" asp-route-filtro="pendientes" class="cargo-admin-tab-pill @(filtroActivo == "pendientes" ? "active" : "")">
+                    Pendientes <span class="badge rounded-pill bg-white text-dark">@pendientesCount</span>
+                </a>
+                <a asp-action="Gestionar" asp-route-filtro="todas" class="cargo-admin-tab-pill @(filtroActivo == "todas" ? "active" : "")">
+                    Todas <span class="badge rounded-pill bg-white text-dark">@totalCount</span>
+                </a>
+            </div>
+
+            <div style="min-width: 240px; flex-grow: 1; max-width: 340px;">
+                <input type="search" id="buscadorAdminResenas" class="form-control input-cargo" placeholder="Filtrar por autor, viaje o motivo..." aria-label="Filtrar reseñas" />
+            </div>
+        </div>
+
+        @if (!mostradas.Any())
+        {
+            <div class="cargo-review-admin-card text-center py-4">
+                <p class="fw-bold mb-1" style="color: var(--cargo-plum);">
+                    @(filtroActivo == "bloqueadas" ? "No hay reseñas bloqueadas actualmente" : "No hay reseñas en esta categoría")
+                </p>
+                <p class="small text-muted mb-0">
+                    Puedes revisar las pendientes o consultar el listado completo desde las pestañas superiores.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var item in mostradas)
+                {
+                    var viajeTexto = !string.IsNullOrWhiteSpace(item.ViajeLabel) ? item.ViajeLabel : $"Viaje #{item.ViajeId}";
+                    var autorTexto = !string.IsNullOrWhiteSpace(item.AutorLabel) ? item.AutorLabel : $"Usuario #{item.AutorId}";
+                    var esBloqueada = item.Estado != EstadoResena.Aceptada && item.Estado != EstadoResena.Pendiente;
+                    var esPendiente = item.Estado == EstadoResena.Pendiente;
+
+                    var badgeClase = esBloqueada ? "cargo-badge-bloqueada" : (esPendiente ? "cargo-badge-pendiente" : "cargo-badge-publicada");
+                    var badgeTexto = esBloqueada ? "Bloqueada" : (esPendiente ? "Pendiente" : "Publicada");
+
+                    <div class="cargo-review-admin-card admin-resena-item" data-search="@($"{viajeTexto} {autorTexto} {item.Comentario} {item.MotivoModeracion}".ToLowerInvariant())">
+                        <div class="row align-items-center g-2">
+                            <div class="col-12 col-lg-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge rounded-pill @badgeClase">@badgeTexto</span>
+                                    <span class="fw-bold text-truncate" style="color: var(--cargo-plum);">@viajeTexto</span>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    Autor: <span class="fw-semibold">@autorTexto</span> · @item.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-lg-4">
+                                <div class="small">
+                                    <span class="cargo-star-filled">@(new string('★', Math.Clamp(item.Puntuacion, 1, 5)))</span>
+                                    <span class="text-muted">(@item.Puntuacion/5)</span>
+                                </div>
+                                <div class="small text-dark text-truncate">
+                                    @(string.IsNullOrWhiteSpace(item.Comentario) ? "Sin comentario" : item.Comentario)
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(item.MotivoModeracion))
+                                {
+                                    <div class="small text-danger text-truncate">
+                                        <strong>Motivo:</strong> @item.MotivoModeracion
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col-12 col-lg-4 d-flex flex-wrap justify-content-lg-end gap-1">
+                                @if (item.Estado != EstadoResena.Aceptada)
+                                {
+                                    <form asp-action="ModerarContenido" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="p_oid" value="@item.Id" />
+                                        <input type="hidden" name="p_admin_oid" value="@adminActualId" />
+                                        <input type="hidden" name="p_decision" value="@EstadoResena.Aceptada" />
+                                        <input type="hidden" name="p_motivo" value="Aprobada por administración" />
+                                        <input type="hidden" name="returnTo" value="Gestionar" />
+                                        <button type="submit" class="btn btn-sm rounded-pill text-white fw-semibold" style="background-color: var(--cargo-olive);">
+                                            @(esBloqueada ? "Desbloquear" : "Aprobar")
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (!esBloqueada)
+                                {
+                                    <form asp-action="ModerarContenido" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="p_oid" value="@item.Id" />
+                                        <input type="hidden" name="p_admin_oid" value="@adminActualId" />
+                                        <input type="hidden" name="p_decision" value="@EstadoResena.Rechazada" />
+                                        <input type="hidden" name="p_motivo" value="Bloqueada por contenido inapropiado" />
+                                        <input type="hidden" name="returnTo" value="Gestionar" />
+                                        <button type="submit" class="btn btn-sm rounded-pill text-white fw-semibold" style="background-color: var(--cargo-danger);">
+                                            Bloquear
+                                        </button>
+                                    </form>
+                                }
+
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-cargo-plum px-3">Detalles</a>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalEliminarResena"
+                                    data-resena-id="@item.Id"
+                                    data-resena-autor="@autorTexto">
+                                Eliminar
+                            </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('buscadorAdminResenas');
+            if (!input) return;
+            input.addEventListener('input', function () {
+                const term = this.value.trim().toLowerCase();
+                document.querySelectorAll('.admin-resena-item').forEach(card => {
+                    const text = card.getAttribute('data-search') || '';
+                    card.style.display = !term || text.includes(term) ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+}

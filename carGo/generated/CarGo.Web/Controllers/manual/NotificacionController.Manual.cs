@@ -24,7 +24,7 @@ public partial class NotificacionController
     [HttpPost]
     [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(NotificacionController_MarcarComoLeida_POST_attributes) ENABLED START*/
-    [Authorize(Roles = "Pasajero")]
+    [Authorize]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> MarcarComoLeida(int p_oid, int p_usuario_oid)
     {
@@ -43,6 +43,35 @@ public partial class NotificacionController
         }
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> MarcarTodasComoLeidas()
+    {
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Forbid();
+
+        var todas = await _notificacionService.ReadAllAsync();
+        var pendientes = todas.Where(n => !n.Leida && n.UsuarioNotificado?.Id == usuarioId).ToList();
+
+        foreach (var notif in pendientes)
+        {
+            try
+            {
+                await _notificacionService.MarcarComoLeidaAsync(notif.Id, usuarioId);
+            }
+            catch (ModelException)
+            {
+                // Ignora notificaciones que ya estuvieran leídas o no pertenezcan al usuario
+            }
+        }
+
+        if (pendientes.Count > 0)
+        {
+            TempData["Exito"] = "Todas las notificaciones se han marcado como leídas.";
+        }
+        return RedirectToAction(nameof(Index));
     }
 
     // Id del usuario logueado (sale de la cookie)

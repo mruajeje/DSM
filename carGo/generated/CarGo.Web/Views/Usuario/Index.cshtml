@@ -1,79 +1,359 @@
 @model IEnumerable<CarGo.Web.ViewModels.UsuarioViewModel>
+@using CarGo.Domain.Enums
 
 @{
-    ViewData["Title"] = "Usuario";
+    ViewData["Title"] = "Administración de Usuarios";
+    var filtroActivo = (ViewData["FiltroActivo"]?.ToString() ?? "todos").ToLowerInvariant();
+    var lista = Model?.ToList() ?? new List<CarGo.Web.ViewModels.UsuarioViewModel>();
+    var totalUsuarios = lista.Count;
+    var pendientesCount = lista.Count(u => u.EstadoVerificacion == EstadoVerificacion.Pendiente);
+    var bloqueadosCount = lista.Count(u => u.EstadoVerificacion == EstadoVerificacion.Rechazado);
 }
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
-        <div>
-            <h1 class="h3 mb-1">Usuario</h1>
-            <p class="text-body-secondary mb-0">Consulta y gestiona los registros disponibles.</p>
+<style>
+    body:has(.cargo-admin-users-page) {
+        background-color: #a8a8a8 !important;
+        color: #ffffff;
+    }
+    body:has(.cargo-admin-users-page) footer {
+        background-color: #a8a8a8 !important;
+        border-top-color: rgba(61, 33, 56, 0.25) !important;
+        color: #ffffff !important;
+    }
+    body:has(.cargo-admin-users-page) footer a {
+        color: #ffffff !important;
+    }
+
+    .cargo-admin-board {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 28px;
+        padding: 1.5rem;
+        box-shadow: 0 12px 28px rgba(61, 33, 56, 0.25);
+    }
+
+    .cargo-admin-tab-pill {
+        border-radius: 999px;
+        padding: 0.45rem 1.1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+        transition: all 0.15s ease;
+    }
+    .cargo-admin-tab-pill:hover {
+        background-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
+    .cargo-admin-tab-pill.active {
+        background-color: var(--cargo-olive);
+        border-color: var(--cargo-olive);
+        color: #ffffff;
+    }
+
+    .cargo-user-pill-card {
+        background-color: #ffffff;
+        color: #212529;
+        border-radius: 22px;
+        padding: 0.9rem 1.2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .cargo-user-avatar-sm {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: #ece8eb;
+        color: var(--cargo-plum);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .cargo-badge-verificado { background-color: #6ab04c; color: #ffffff; }
+    .cargo-badge-pendiente  { background-color: #f4c430; color: #2b2100; }
+    .cargo-badge-bloqueado  { background-color: var(--cargo-danger); color: #ffffff; }
+</style>
+
+<div class="cargo-admin-users-page">
+    <!-- Cabecera superior con botón volver al perfil Admin -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Details" asp-route-id="@User.Identity?.Name" class="btn btn-cargo-plum btn-sm px-3">
+                &larr; Panel Admin
+            </a>
+            <div>
+                <h1 class="h3 fw-bold text-white mb-0">
+                    @(filtroActivo == "bloqueados" ? "Usuarios bloqueados" :
+                      filtroActivo == "dnis" ? "Verificación de DNIs" : "Gestión de Usuarios")
+                </h1>
+                <p class="small text-white-50 mb-0">Control de cuentas, verificación de identidad y bloqueos</p>
+            </div>
         </div>
-        <a asp-action="Create" class="btn btn-primary">Crear</a>
+
+        <button type="button"
+        class="cargo-pill-olive px-4 shadow-sm"
+        data-bs-toggle="modal"
+        data-bs-target="#modalCrearUsuario">
+            + Nuevo usuario
+        </button>
     </div>
-    <div class="card-body border-bottom p-4">
-        <form asp-action="Buscar" method="get" class="row g-2 align-items-end">
-            <div class="col-sm-5">
-                <label for="email" class="form-label">Email</label>
-                <input id="email" name="email" value="@ViewData["Email"]" class="form-control" />
+
+    <!-- Contenedor principal morado berenjena -->
+    <div class="cargo-admin-board">
+        <!-- Pestañas de filtro rápido -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Buscar" asp-route-filtro="todos" class="cargo-admin-tab-pill @(filtroActivo == "todos" ? "active" : "")">
+                    Todos <span class="badge rounded-pill bg-white text-dark">@totalUsuarios</span>
+                </a>
+                <a asp-action="Buscar" asp-route-filtro="dnis" class="cargo-admin-tab-pill @(filtroActivo == "dnis" ? "active" : "")">
+                    Verificación DNIs <span class="badge rounded-pill bg-white text-dark">@pendientesCount</span>
+                </a>
+                <a asp-action="Buscar" asp-route-filtro="bloqueados" class="cargo-admin-tab-pill @(filtroActivo == "bloqueados" ? "active" : "")">
+                    Bloqueados <span class="badge rounded-pill bg-white text-dark">@bloqueadosCount</span>
+                </a>
             </div>
-            <div class="col-sm-4">
-                <label for="dni" class="form-label">DNI</label>
-                <input id="dni" name="dni" value="@ViewData["Dni"]" class="form-control" />
+        </div>
+
+        <!-- Buscador por Email y DNI -->
+        <form asp-action="Buscar" method="get" class="row g-2 align-items-end mb-4">
+            <input type="hidden" name="filtro" value="@filtroActivo" />
+            <div class="col-12 col-md-5">
+                <label for="email" class="form-label small text-white-50 mb-1">Buscar por email</label>
+                <input id="email" name="email" value="@ViewData["Email"]" class="form-control input-cargo" placeholder="usuario@cargo.com..." />
             </div>
-            <div class="col-sm-3 d-flex gap-2">
-                <button type="submit" class="btn btn-outline-primary">Buscar</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            <div class="col-12 col-md-4">
+                <label for="dni" class="form-label small text-white-50 mb-1">Buscar por DNI</label>
+                <input id="dni" name="dni" value="@ViewData["Dni"]" class="form-control input-cargo" placeholder="12345678Z..." />
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="cargo-pill-olive flex-fill">Buscar</button>
+                <a asp-action="Buscar" asp-route-filtro="@filtroActivo" class="btn btn-outline-light rounded-pill px-3 d-inline-flex align-items-center">Limpiar</a>
             </div>
         </form>
-    </div>
-    <div class="card-body p-0">
-    @if (Model.Any())
-    {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Id)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.NombreCompleto)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Email)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Telefono)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.Dni)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.EsAdmin)</th>
-                        <th scope="col">@Html.DisplayNameFor(model => model.EstadoVerificacion)</th>
-                        <th scope="col" class="text-end">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in Model)
+
+        <!-- Listado de usuarios en tarjetas píldora -->
+        @if (!lista.Any())
+        {
+            <div class="cargo-user-pill-card text-center py-4">
+                <p class="fw-bold mb-1" style="color: var(--cargo-plum);">No hay usuarios en esta sección</p>
+                <p class="small text-muted mb-0">Prueba a cambiar el filtro superior o limpiar la búsqueda.</p>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @foreach (var item in lista)
                 {
-                    <tr>
-                            <td>@Html.DisplayFor(modelItem => item.Id)</td>
-                            <td>@Html.DisplayFor(modelItem => item.NombreCompleto)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Email)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
-                            <td>@Html.DisplayFor(modelItem => item.Dni)</td>
-                            <td>@Html.DisplayFor(modelItem => item.EsAdmin)</td>
-                            <td>@Html.DisplayFor(modelItem => item.EstadoVerificacion)</td>
-                            <td class="text-end text-nowrap">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                            </td>
-                    </tr>
+                    var inicial = !string.IsNullOrWhiteSpace(item.NombreCompleto)
+                        ? item.NombreCompleto.Trim()[0].ToString().ToUpperInvariant()
+                        : "U";
+
+                    var badgeClass = item.EstadoVerificacion switch
+                    {
+                        EstadoVerificacion.Verificado => "cargo-badge-verificado",
+                        EstadoVerificacion.Rechazado => "cargo-badge-bloqueado",
+                        _ => "cargo-badge-pendiente"
+                    };
+
+                    var badgeTexto = item.EstadoVerificacion switch
+                    {
+                        EstadoVerificacion.Verificado => "Verificado",
+                        EstadoVerificacion.Rechazado => "Bloqueado",
+                        _ => "DNI Pendiente"
+                    };
+
+                    <div class="cargo-user-pill-card">
+                        <div class="row align-items-center g-2">
+                            <div class="col-12 col-lg-4 d-flex align-items-center gap-3">
+                                <div class="cargo-user-avatar-sm">@inicial</div>
+                                <div class="text-truncate">
+                                    <div class="fw-bold text-truncate" style="color: var(--cargo-plum);">
+                                        @item.NombreCompleto
+                                        @if (item.EsAdmin)
+                                        {
+                                            <span class="badge rounded-pill ms-1" style="background-color: #6f2cf3; font-size: 0.68rem;">ADMIN</span>
+                                        }
+                                    </div>
+                                    <div class="small text-muted text-truncate">@item.Email</div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-lg-3">
+                                <div class="small">
+                                    <span class="text-muted">DNI:</span>
+                                    <span class="fw-semibold">@(string.IsNullOrWhiteSpace(item.Dni) ? "Sin registrar" : item.Dni)</span>
+                                </div>
+                                <span class="badge rounded-pill @badgeClass">@badgeTexto</span>
+                            </div>
+
+                            <div class="col-6 col-lg-5 d-flex flex-wrap justify-content-lg-end gap-1">
+                                @if (item.EstadoVerificacion != EstadoVerificacion.Verificado)
+                                {
+                                    <form asp-action="CambiarEstadoVerificacion" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="nuevoEstado" value="@EstadoVerificacion.Verificado" />
+                                        <input type="hidden" name="filtro" value="@filtroActivo" />
+                                        <button type="submit" class="btn btn-sm rounded-pill text-white fw-semibold" style="background-color: var(--cargo-olive);">
+                                            Verificar DNI
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (!item.EsAdmin && item.EstadoVerificacion != EstadoVerificacion.Rechazado)
+                                {
+                                    <form asp-action="CambiarEstadoVerificacion" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="nuevoEstado" value="@EstadoVerificacion.Rechazado" />
+                                        <input type="hidden" name="filtro" value="@filtroActivo" />
+                                        <button type="submit" class="btn btn-sm rounded-pill text-white fw-semibold" style="background-color: var(--cargo-danger);">
+                                            Bloquear
+                                        </button>
+                                    </form>
+                                }
+                                else if (item.EstadoVerificacion == EstadoVerificacion.Rechazado)
+                                {
+                                    <form asp-action="CambiarEstadoVerificacion" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="nuevoEstado" value="@EstadoVerificacion.Pendiente" />
+                                        <input type="hidden" name="filtro" value="@filtroActivo" />
+                                        <button type="submit" class="btn btn-sm rounded-pill btn-outline-success fw-semibold">
+                                            Desbloquear
+                                        </button>
+                                    </form>
+                                }
+
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-cargo-plum px-3">Perfil</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-cargo-outline px-3">Editar</a>
+                                @if (!item.EsAdmin)
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEliminarUsuario"
+                                            data-user-id="@item.Id"
+                                            data-user-nombre="@item.NombreCompleto"
+                                            data-user-email="@item.Email">
+                                        Eliminar
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
                 }
-                </tbody>
-            </table>
-        </div>
-    }
-    else
-    {
-        <div class="text-center p-5">
-            <h2 class="h5">No hay registros</h2>
-            <p class="text-body-secondary">No se ha encontrado ningún usuario con esos datos.</p>
-            <a asp-action="Create" class="btn btn-primary">Crear</a>
-        </div>
-    }
+            </div>
+        }
     </div>
+
+    <!-- MODAL CONFIRMACIÓN ELIMINAR USUARIO -->
+<div class="modal fade" id="modalEliminarUsuario" tabindex="-1" aria-labelledby="modalEliminarUsuarioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 border-0 p-3 shadow">
+            <div class="modal-header border-0 p-0 pb-2 justify-content-end">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-center px-2 pt-0">
+                <div id="modalEliminarUsuarioLabel" class="cargo-logout-box mb-2">
+                    ¿Eliminar definitivamente a <span id="delUsuarioNombre" class="fw-bold"></span>?
+                </div>
+                <p id="delUsuarioEmail" class="small text-muted mb-3"></p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-cargo-purple flex-fill" data-bs-dismiss="modal">Cancelar</button>
+                    <form id="formEliminarUsuario" method="post" class="flex-fill m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-cargo-danger w-100">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        @section Scripts {
+            <script>
+                (function () {
+                    const modalEl = document.getElementById('modalEliminarUsuario');
+                    if (!modalEl) return;
+
+                    modalEl.addEventListener('show.bs.modal', function (event) {
+                        const btn = event.relatedTarget;
+                        const id = btn.getAttribute('data-user-id');
+                        const nombre = btn.getAttribute('data-user-nombre');
+                        const email = btn.getAttribute('data-user-email');
+
+                        document.getElementById('delUsuarioNombre').textContent = nombre;
+                        document.getElementById('delUsuarioEmail').textContent = email + ' · Esta acción no se puede deshacer';
+                        document.getElementById('formEliminarUsuario').action = '/Usuario/Delete/' + id;
+                    });
+                })();
+            </script>
+        }
+
+        <!-- MODAL NUEVO USUARIO (ADMIN) -->
+        <div class="modal fade" id="modalCrearUsuario" tabindex="-1" aria-labelledby="modalCrearUsuarioLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow overflow-hidden" style="background-color: var(--cargo-plum); color: #ffffff;">
+                    <div class="modal-header border-0 px-4 pt-4 pb-2">
+                        <div>
+                            <span class="badge rounded-pill mb-1" style="background-color: var(--cargo-olive);">Administración</span>
+                            <h2 class="h5 fw-bold mb-0" id="modalCrearUsuarioLabel">Nuevo usuario</h2>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <form asp-action="Create" method="post" class="modal-body px-4 pt-2 pb-4">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="ModalNombreCompleto" class="form-label small fw-semibold text-white-50">Nombre completo</label>
+                            <input id="ModalNombreCompleto" name="NombreCompleto" class="form-control input-cargo" placeholder="Ej. Laura Pérez..." required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ModalEmail" class="form-label small fw-semibold text-white-50">Email</label>
+                            <input id="ModalEmail" name="Email" type="email" class="form-control input-cargo" placeholder="usuario@cargo.com" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ModalPassword" class="form-label small fw-semibold text-white-50">Contraseña</label>
+                            <input id="ModalPassword" name="Password" type="password" class="form-control input-cargo" placeholder="Mínimo 6 caracteres..." required />
+                        </div>
+
+                        <div class="row g-2 align-items-center mb-4">
+                            <div class="col-12 col-sm-7">
+                                <label for="ModalEstadoVerificacion" class="form-label small fw-semibold text-white-50">Estado de verificación</label>
+                                <select id="ModalEstadoVerificacion" name="EstadoVerificacion" class="form-select input-cargo">
+                                    <option value="@EstadoVerificacion.Pendiente">Pendiente</option>
+                                    <option value="@EstadoVerificacion.Verificado">Verificado</option>
+                                    <option value="@EstadoVerificacion.Rechazado">Bloqueado / Rechazado</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-sm-5 pt-sm-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input cargo-switch" type="checkbox" id="ModalEsAdmin" name="EsAdmin" value="true" />
+                                    <label class="form-check-label fw-semibold ms-2" for="ModalEsAdmin">Es Admin</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-cargo-outline border-white text-white flex-fill" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="cargo-pill-olive flex-fill">Crear usuario</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 </div>

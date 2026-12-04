@@ -1,46 +1,388 @@
 @model CarGo.Web.ViewModels.ResenaViewModel
 
 @{
-    ViewData["Title"] = "Crear";
+    ViewData["Title"] = "Escribir Reseña";
+    var puntuacionInicial = Model.Puntuacion > 0 ? Math.Clamp(Model.Puntuacion, 1, 5) : 4;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Crear</span>
-                <h1 class="h3 mb-1">Reseña</h1>
-                <p class="text-body-secondary mb-0">Tu reseña quedará pendiente hasta que un administrador la modere.</p>
-            </div>
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-                <div class="card-body p-4">
-                    <div asp-validation-summary="All" class="alert alert-danger py-2" role="alert"></div>
-        <div class="mb-3">
-            <label asp-for="Puntuacion" class="form-label"></label>
-            <input asp-for="Puntuacion" class="form-control" />
-            <span asp-validation-for="Puntuacion" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="Comentario" class="form-label"></label>
-            <input asp-for="Comentario" class="form-control" />
-            <span asp-validation-for="Comentario" class="text-danger"></span>
-        </div>
-        <div class="mb-3">
-            <label asp-for="ViajeId" class="form-label"></label>
-            <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select"><option value="">Selecciona...</option></select>
-            <span asp-validation-for="ViajeId" class="text-danger"></span>
-        </div>
-                </div>
-                <div class="card-footer bg-body p-4 d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-                </div>
-            </form>
-        </div>
+<style>
+    .cargo-review-create-wrap {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .cargo-review-topbar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .cargo-back-arrow {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f1f1f;
+        text-decoration: none;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+        flex-shrink: 0;
+    }
+    .cargo-back-arrow:hover {
+        background-color: rgba(61, 33, 56, 0.1);
+        color: var(--cargo-plum);
+        transform: translateX(-2px);
+    }
+
+    .cargo-review-title-pill {
+        background-color: #ffffff;
+        border: 1.5px solid #dcdcdc;
+        border-radius: 16px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: #222222;
+        text-align: center;
+        flex-grow: 1;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .cargo-review-plum-card {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        border-radius: 30px;
+        padding: 1.75rem;
+        box-shadow: 0 14px 32px rgba(61, 33, 56, 0.24);
+    }
+
+    @@media (min-width: 992px) {
+        .cargo-review-plum-card {
+            padding: 2.25rem 2.5rem;
+        }
+    }
+
+    .cargo-driver-avatar {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        color: #2b2b2b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .cargo-role-pill {
+        background-color: #ffffff;
+        color: #222222;
+        border-radius: 999px;
+        padding: 0.2rem 1.15rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .cargo-trip-select {
+        background-color: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        padding: 0.55rem 1.1rem;
+        font-size: 0.92rem;
+        font-weight: 500;
+    }
+    .cargo-trip-select:focus {
+        background-color: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        border-color: var(--cargo-olive);
+        box-shadow: 0 0 0 0.2rem rgba(154, 177, 76, 0.35);
+    }
+    .cargo-trip-select option {
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+    }
+
+    .cargo-criteria-pill {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+        border-radius: 999px;
+        padding: 0.72rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .cargo-criteria-label {
+        font-weight: 600;
+        font-size: 0.92rem;
+        line-height: 1.2;
+    }
+
+    .cargo-stars-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.15rem;
+        flex-shrink: 0;
+    }
+
+    .cargo-star-btn {
+        background: transparent;
+        border: none;
+        padding: 0 0.1rem;
+        line-height: 1;
+        cursor: pointer;
+        color: #e4e4e4;
+        transition: transform 0.12s ease, color 0.12s ease;
+    }
+    .cargo-star-btn:hover {
+        transform: scale(1.18);
+    }
+    .cargo-star-btn.is-active {
+        color: #ffd43b;
+    }
+
+    .cargo-stars-main .cargo-star-btn {
+        font-size: 1.75rem;
+    }
+    .cargo-stars-sub .cargo-star-btn {
+        font-size: 1.2rem;
+    }
+
+    .cargo-textarea-box {
+        position: relative;
+        background-color: var(--cargo-olive);
+        border-radius: 22px;
+        padding: 1rem 1.15rem 2.75rem 1.15rem;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 175px;
+    }
+
+    @@media (min-width: 992px) {
+        .cargo-textarea-box {
+            min-height: 280px;
+        }
+    }
+
+    .cargo-textarea-box textarea {
+        background: transparent;
+        border: none;
+        outline: none;
+        resize: none;
+        color: #ffffff;
+        font-size: 0.98rem;
+        line-height: 1.5;
+        width: 100%;
+        flex-grow: 1;
+    }
+    .cargo-textarea-box textarea::placeholder {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .cargo-send-triangle-btn {
+        position: absolute;
+        right: 1rem;
+        bottom: 0.85rem;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        padding: 0.35rem;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .cargo-send-triangle-btn:hover {
+        transform: scale(1.14);
+        background-color: rgba(61, 33, 56, 0.28);
+    }
+</style>
+
+<div class="cargo-review-create-wrap">
+    <div class="cargo-review-topbar">
+        <a asp-action="Index" class="cargo-back-arrow" aria-label="Volver a reseñas" title="Volver">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+            </svg>
+        </a>
+        <div class="cargo-review-title-pill">Escribir Reseña</div>
     </div>
+
+    <form asp-action="Create" method="post" id="formCrearResena">
+        @Html.AntiForgeryToken()
+        <input asp-for="Puntuacion" type="hidden" id="inputPuntuacionTotal" value="@puntuacionInicial" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 mb-3" role="alert"></div>
+
+        <div class="cargo-review-plum-card">
+            <div class="row g-4 align-items-stretch">
+                <div class="col-12 col-lg-6 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="cargo-driver-avatar" aria-hidden="true">
+                                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M4.5 20.5c1.5-4 4.5-6 7.5-6s6 2 7.5 6" />
+                                </svg>
+                            </div>
+
+                            <div>
+                                <span class="cargo-role-pill mb-1">Conductor</span>
+                                <div class="cargo-stars-group cargo-stars-main d-flex" id="estrellasGlobales" role="radiogroup" aria-label="Puntuación general">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        var clsMain = i <= puntuacionInicial ? "cargo-star-btn is-active" : "cargo-star-btn";
+                                        <button type="button" class="@clsMain" data-value="@i" aria-label="@i estrellas">★</button>
+                                    }
+                                </div>
+                                <span asp-validation-for="Puntuacion" class="text-warning small fw-semibold d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ViajeId" class="visually-hidden">Viaje a valorar</label>
+                            <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select cargo-trip-select" required>
+                                <option value="">Selecciona el viaje realizado...</option>
+                            </select>
+                            <span asp-validation-for="ViajeId" class="text-warning small fw-semibold d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-lg-none mb-3">
+                        <div class="cargo-textarea-box">
+                            <textarea id="comentarioMobile" rows="4" placeholder="Escriba su reseña...">@Model.Comentario</textarea>
+                            <button type="submit" class="cargo-send-triangle-btn" title="Enviar reseña" aria-label="Enviar reseña">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M4 3.5v17l17-8.5L4 3.5z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 mt-1">
+                        <div class="cargo-criteria-pill" data-criteria="coche">
+                            <span class="cargo-criteria-label">Estado del coche</span>
+                            <div class="cargo-stars-group cargo-stars-sub">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    var clsCoche = i <= puntuacionInicial ? "cargo-star-btn is-active" : "cargo-star-btn";
+                                    <button type="button" class="@clsCoche" data-value="@i" aria-label="Estado del coche @i de 5">★</button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="cargo-criteria-pill" data-criteria="actitud">
+                            <span class="cargo-criteria-label">Actitud del conductor</span>
+                            <div class="cargo-stars-group cargo-stars-sub">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    var clsAct = i <= puntuacionInicial ? "cargo-star-btn is-active" : "cargo-star-btn";
+                                    <button type="button" class="@clsAct" data-value="@i" aria-label="Actitud del conductor @i de 5">★</button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="cargo-criteria-pill" data-criteria="conduccion">
+                            <span class="cargo-criteria-label">Conducción responsable</span>
+                            <div class="cargo-stars-group cargo-stars-sub">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    var clsCond = i <= puntuacionInicial ? "cargo-star-btn is-active" : "cargo-star-btn";
+                                    <button type="button" class="@clsCond" data-value="@i" aria-label="Conducción responsable @i de 5">★</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-between">
+                    <div class="cargo-textarea-box mb-3">
+                        <textarea asp-for="Comentario" id="comentarioDesktop" placeholder="Escriba su reseña sobre el trayecto, la puntualidad y la experiencia con el conductor..."></textarea>
+                        <button type="submit" class="cargo-send-triangle-btn" title="Enviar reseña" aria-label="Enviar reseña">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M4 3.5v17l17-8.5L4 3.5z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="small text-white-50">La reseña pasará a revisión antes de publicarse.</span>
+                        <button type="submit" class="cargo-pill-olive px-4 shadow-sm">
+                            Publicar reseña
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <span asp-validation-for="Comentario" class="text-warning small fw-semibold d-block mt-2"></span>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const inputTotal = document.getElementById('inputPuntuacionTotal');
+            const globalStars = document.querySelectorAll('#estrellasGlobales .cargo-star-btn');
+            const criteriaRows = document.querySelectorAll('.cargo-criteria-pill');
+            const txtMobile = document.getElementById('comentarioMobile');
+            const txtDesktop = document.getElementById('comentarioDesktop');
+
+            const valoresCriterios = {
+                coche: parseInt(inputTotal.value || '4', 10),
+                actitud: parseInt(inputTotal.value || '4', 10),
+                conduccion: parseInt(inputTotal.value || '4', 10)
+            };
+
+            function pintarEstrellas(botones, valor) {
+                botones.forEach(btn => {
+                    const v = parseInt(btn.getAttribute('data-value'), 10);
+                    btn.classList.toggle('is-active', v <= valor);
+                });
+            }
+
+            function actualizarTotal(nuevoValor) {
+                const clamped = Math.max(1, Math.min(5, nuevoValor));
+                inputTotal.value = clamped;
+                pintarEstrellas(globalStars, clamped);
+            }
+
+            criteriaRows.forEach(row => {
+                const key = row.getAttribute('data-criteria');
+                const buttons = row.querySelectorAll('.cargo-star-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = parseInt(btn.getAttribute('data-value'), 10);
+                        valoresCriterios[key] = val;
+                        pintarEstrellas(buttons, val);
+                        const media = Math.round((valoresCriterios.coche + valoresCriterios.actitud + valoresCriterios.conduccion) / 3);
+                        actualizarTotal(media);
+                    });
+                });
+            });
+
+            globalStars.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.getAttribute('data-value'), 10);
+                    actualizarTotal(val);
+                });
+            });
+
+            if (txtMobile && txtDesktop) {
+                txtMobile.addEventListener('input', () => { txtDesktop.value = txtMobile.value; });
+                txtDesktop.addEventListener('input', () => { txtMobile.value = txtDesktop.value; });
+            }
+        })();
+    </script>
 }

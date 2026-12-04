@@ -1,41 +1,128 @@
-@* HARIA-WEB GENERATED sha256:2d7f393aaf06ccecb7b473d9b395d0f15bd80280f2b9c3288557e7cf1532a716 *@
 @model CarGo.Web.ViewModels.NotificacionViewModel
 
 @{
-    ViewData["Title"] = "Detalles";
+    ViewData["Title"] = "Detalle de notificación";
+    int.TryParse(User.Identity?.Name, out var usuarioActualId);
+    var esAdmin = User.IsInRole("Admin");
+    var destinatario = !string.IsNullOrWhiteSpace(Model.UsuarioNotificadoLabel)
+        ? Model.UsuarioNotificadoLabel
+        : $"Usuario #{Model.UsuarioNotificadoId}";
 }
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-body p-4">
-                <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Detalles</span>
-                <h1 class="h3 mb-1">Notificacion</h1>
-                <p class="text-body-secondary mb-0">Review the complete record information.</p>
-            </div>
-            <div class="card-body p-4">
-                <dl class="row mb-0 gy-2">
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Id)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Id)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Titulo)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Titulo)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Texto)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Texto)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.FechaHora)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.FechaHora)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.Leida)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.Leida)</dd>
-            <dt class="col-sm-4 col-lg-3 text-body-secondary">@Html.DisplayNameFor(model => model.UsuarioNotificadoLabel)</dt>
-            <dd class="col-sm-8 col-lg-9">@Html.DisplayFor(model => model.UsuarioNotificadoLabel)</dd>
-                </dl>
+<style>
+    body:has(.cargo-notif-detail-page) {
+        background-color: var(--cargo-plum) !important;
+        color: #ffffff;
+    }
+    body:has(.cargo-notif-detail-page) footer {
+        background-color: var(--cargo-plum) !important;
+        border-top-color: rgba(255, 255, 255, 0.16) !important;
+        color: rgba(255, 255, 255, 0.8) !important;
+    }
+    body:has(.cargo-notif-detail-page) footer a {
+        color: #ffffff !important;
+    }
 
-            </div>
-            <div class="card-footer bg-body p-4">
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
-                <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
-            </div>
-            </div>
+    .cargo-notif-detail-card {
+        background-color: var(--cargo-olive);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 1.75rem;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .cargo-notif-detail-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background-color: var(--cargo-plum);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .cargo-notif-detail-body {
+        white-space: pre-line;
+        font-size: 1rem;
+        line-height: 1.55;
+        background-color: rgba(61, 33, 56, 0.16);
+        border-radius: 16px;
+        padding: 1rem 1.2rem;
+    }
+</style>
+
+<div class="row justify-content-center cargo-notif-detail-page">
+    <div class="col-12 col-md-9 col-lg-7">
+        <!-- Barra superior con botón volver -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <a asp-action="Index" class="btn btn-sm btn-cargo-outline border-white text-white px-3">
+                &larr; Volver a notificaciones
+            </a>
+            <span class="small text-white-50">Aviso #@Model.Id</span>
         </div>
+
+        <!-- Tarjeta principal estilo notificación iPhone verde oliva -->
+        <article class="cargo-notif-detail-card">
+            <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="cargo-notif-detail-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z" />
+                            <path d="M10 21h4" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">@Model.Titulo</h1>
+                        <div class="small opacity-75">
+                            Para <span class="fw-semibold">@destinatario</span> · @Model.FechaHora.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Leida)
+                {
+                    <span class="badge rounded-pill bg-white text-dark px-3 py-2">Leída</span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill px-3 py-2" style="background-color: var(--cargo-plum);">Sin leer</span>
+                }
+            </div>
+
+            <!-- Contenido completo del mensaje -->
+            <div class="cargo-notif-detail-body mb-4">@Model.Texto</div>
+
+            <!-- Acciones inferiores -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top border-white border-opacity-25">
+                <a asp-action="Index" class="btn btn-cargo-outline border-white text-white px-4">
+                    Volver al listado
+                </a>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (!Model.Leida && Model.UsuarioNotificadoId == usuarioActualId)
+                    {
+                        <form asp-action="MarcarComoLeida" method="post" class="m-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="p_oid" value="@Model.Id" />
+                            <input type="hidden" name="p_usuario_oid" value="@usuarioActualId" />
+                            <button type="submit" class="btn btn-cargo-plum px-4">
+                                Marcar como leída
+                            </button>
+                        </form>
+                    }
+
+                    @if (esAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light fw-semibold rounded-pill px-4" style="color: var(--cargo-plum);">
+                            Editar
+                        </a>
+                    }
+                </div>
+            </div>
+        </article>
     </div>
 </div>
