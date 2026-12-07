@@ -6,6 +6,18 @@
     int.TryParse(User.Identity?.Name, out var usuarioSesionId);
     // Reservas de viajes que conduce el usuario: solo en ellas puede aceptar o rechazar
     var reservasQueConduzco = ViewData["ReservasQueConduzco"] as HashSet<int> ?? new HashSet<int>();
+    // Pago de cada reserva (si lo tiene): se consulta en el servidor, así reservas y pagos siempre coinciden
+    var estadoPago = ViewData["EstadoPagoPorReserva"] as Dictionary<int, EstadoPago> ?? new Dictionary<int, EstadoPago>();
+    var pagoIdDe = ViewData["PagoIdPorReserva"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+
+    string TextoPago(int reservaId) => estadoPago.TryGetValue(reservaId, out var e) ? e switch
+    {
+        EstadoPago.Pendiente => "Sin pagar",
+        EstadoPago.Completado => "Pagada",
+        EstadoPago.ReembolsoSolicitado => "Reembolso solicitado",
+        EstadoPago.Reembolsado => "Reembolsada",
+        _ => e.ToString()
+    } : "—";
 
     // Se reparte la lista en tres grupos según el papel del usuario en cada reserva
     var comoPasajero = Model.Where(r => r.PasajeroId == usuarioSesionId).ToList();
@@ -22,8 +34,13 @@
     };
 
     // Papel: "pasajero" (Pagar y Cancelar), "conductor" (Aceptar/Rechazar y Cancelar) o "admin" (solo Ver)
-    void Tabla(List<CarGo.Web.ViewModels.ReservaViewModel> reservas, string papel, string vacio)
+    // Es "async Task" porque dentro hay formularios con asp-action (TagHelpers); se llama con await
+    async Task Tabla(List<CarGo.Web.ViewModels.ReservaViewModel> reservas, string papel, string vacio)
     {
+        var textoCancelar = papel == "pasajero"
+            ? "¿Seguro que quieres cancelar esta reserva? Si ya la pagaste, se pedirá el reembolso al conductor."
+            : "¿Seguro que quieres cancelar esta reserva? Si ya estaba pagada, se devolverá el dinero al pasajero.";
+
         if (!reservas.Any())
         {
             <p class="text-body-secondary px-4 py-3 mb-0">@vacio</p>
@@ -43,6 +60,7 @@
                         <th scope="col">Plazas</th>
                         <th scope="col">Solicitada</th>
                         <th scope="col">Estado</th>
+                        <th scope="col">Pago</th>
                         <th scope="col" class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -59,6 +77,7 @@
                         <td>@r.NumPlazasReservadas</td>
                         <td>@r.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
                         <td><span class="badge @Insignia(r.Estado)">@r.Estado</span></td>
+                        <td>@TextoPago(r.Id)</td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Ver</a>
 
@@ -74,9 +93,39 @@
                                 </form>
                             }
 
-                            @if (papel == "pasajero" && r.Estado == EstadoReserva.Aceptada)
+                            @* "Pagar" solo si aún no se ha pagado (sin pago o pago pendiente) *@
+                            @if (papel == "pasajero" && r.Estado == EstadoReserva.Aceptada
+                                 && (!estadoPago.ContainsKey(r.Id) || estadoPago[r.Id] == EstadoPago.Pendiente))
                             {
                                 <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@r.Id" class="btn btn-sm btn-primary">Pagar</a>
+                            }
+
+                            @* Pasajero con el pago hecho: puede pedir que le devuelvan el dinero *@
+                            @if (papel == "pasajero" && estadoPago.TryGetValue(r.Id, out var ep) && ep == EstadoPago.Completado)
+                            {
+                                <form asp-controller="Pago" asp-action="SolicitarReembolso" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                                    <input type="hidden" name="p_oid" value="@pagoIdDe[r.Id]" />
+                                    <input type="hidden" name="volver" value="reservas" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Solicitar reembolso</button>
+                                </form>
+                            }
+
+                            @* Conductor: decide sobre una solicitud de reembolso (tiene la última palabra) *@
+                            @if (papel == "conductor" && estadoPago.TryGetValue(r.Id, out var epc) && epc == EstadoPago.ReembolsoSolicitado)
+                            {
+                                <form asp-controller="Pago" asp-action="ReembolsarPago" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero.');">
+                                    <input type="hidden" name="p_oid" value="@pagoIdDe[r.Id]" />
+                                    <input type="hidden" name="volver" value="reservas" />
+                                    <button type="submit" class="btn btn-sm btn-success">Aprobar reembolso</button>
+                                </form>
+                                <form asp-controller="Pago" asp-action="RechazarReembolso" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Rechazar el reembolso? El pasajero no recuperará el dinero.');">
+                                    <input type="hidden" name="p_oid" value="@pagoIdDe[r.Id]" />
+                                    <input type="hidden" name="volver" value="reservas" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar reembolso</button>
+                                </form>
                             }
 
                             @* El pasajero cancela su reserva pendiente o aceptada; el conductor solo las aceptadas
@@ -85,7 +134,7 @@
                                  || (papel == "conductor" && r.Estado == EstadoReserva.Aceptada))
                             {
                                 <form asp-action="CancelarReserva" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya estaba pagada, se reembolsará.');">
+                                      onsubmit="return confirm('@textoCancelar');">
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>
                                 </form>
@@ -114,7 +163,7 @@
         </div>
     </div>
     <div class="card-body p-0">
-        @{ Tabla(comoPasajero, "pasajero", "Todavía no has reservado plaza en ningún viaje."); }
+        @{ await Tabla(comoPasajero, "pasajero", "Todavía no has reservado plaza en ningún viaje."); }
     </div>
 </div>
 
@@ -124,7 +173,7 @@
         <p class="text-body-secondary mb-0">Personas que quieren viajar contigo. Aquí aceptas o rechazas sus solicitudes.</p>
     </div>
     <div class="card-body p-0">
-        @{ Tabla(comoConductor, "conductor", "Nadie ha solicitado plaza en tus viajes."); }
+        @{ await Tabla(comoConductor, "conductor", "Nadie ha solicitado plaza en tus viajes."); }
     </div>
 </div>
 
@@ -136,7 +185,7 @@
             <p class="text-body-secondary mb-0">Reservas en las que no participas. Solo puedes consultarlas.</p>
         </div>
         <div class="card-body p-0">
-            @{ Tabla(otras, "admin", ""); }
+            @{ await Tabla(otras, "admin", ""); }
         </div>
     </div>
 }

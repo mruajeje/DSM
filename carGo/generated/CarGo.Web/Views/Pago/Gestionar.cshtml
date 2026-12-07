@@ -5,12 +5,24 @@
     ViewData["Title"] = "Gestionar pagos";
     var puedePagar = ViewData["PagosQuePuedePagar"] as HashSet<int> ?? new HashSet<int>();
     var puedeReembolsar = ViewData["PagosQuePuedeReembolsar"] as HashSet<int> ?? new HashSet<int>();
+    var soyPasajero = ViewData["PagosDondeSoyPasajero"] as HashSet<int> ?? new HashSet<int>();
+    var soyConductor = ViewData["PagosDondeSoyConductor"] as HashSet<int> ?? new HashSet<int>();
+
+    string TextoEstado(EstadoPago estado) => estado switch
+    {
+        EstadoPago.Pendiente => "Pendiente",
+        EstadoPago.Completado => "Pagado",
+        EstadoPago.ReembolsoSolicitado => "Reembolso solicitado",
+        EstadoPago.Reembolsado => "Reembolsado",
+        _ => estado.ToString()
+    };
 
     string Insignia(EstadoPago estado) => estado switch
     {
         EstadoPago.Pendiente => "text-bg-warning",
         EstadoPago.Completado => "text-bg-success",
         EstadoPago.Reembolsado => "text-bg-info",
+        EstadoPago.ReembolsoSolicitado => "text-bg-warning",
         _ => "text-bg-secondary"
     };
 }
@@ -19,7 +31,7 @@
     <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
         <div>
             <h1 class="h3 mb-1">Gestionar pagos</h1>
-            <p class="text-body-secondary mb-0">Realiza los pagos pendientes y reembolsa los completados.</p>
+            <p class="text-body-secondary mb-0">Paga tus reservas y pide reembolsos. Si conduces, aquí decides sobre las solicitudes de reembolso.</p>
         </div>
         @if (User.IsInRole("Admin"))
         {
@@ -56,7 +68,7 @@
                         <td>@p.MontoCantidad.ToString("N2") @p.MontoMoneda</td>
                         <td>@p.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@p.IdTransaccionPasarela</td>
-                        <td><span class="badge @Insignia(p.Estado)">@p.Estado</span></td>
+                        <td><span class="badge @Insignia(p.Estado)">@TextoEstado(p.Estado)</span></td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Ver</a>
                             @if (p.Estado == EstadoPago.Pendiente && puedePagar.Contains(p.Id))
@@ -66,13 +78,40 @@
                                     <button type="submit" class="btn btn-sm btn-success">Realizar pago</button>
                                 </form>
                             }
-                            @if (p.Estado == EstadoPago.Completado && puedeReembolsar.Contains(p.Id))
+                            @* Pasajero: pide el reembolso de lo que ha pagado *@
+                            @if (p.Estado == EstadoPago.Completado && soyPasajero.Contains(p.Id))
+                            {
+                                <form asp-action="SolicitarReembolso" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                                    <input type="hidden" name="p_oid" value="@p.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Solicitar reembolso</button>
+                                </form>
+                            }
+                            @* Conductor (o Admin): puede devolver un pago por iniciativa propia *@
+                            @if (p.Estado == EstadoPago.Completado && puedeReembolsar.Contains(p.Id) && !soyPasajero.Contains(p.Id))
                             {
                                 <form asp-action="ReembolsarPago" method="post" class="d-inline"
                                       onsubmit="return confirm('¿Seguro que quieres reembolsar este pago?');">
                                     <input type="hidden" name="p_oid" value="@p.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Reembolsar</button>
                                 </form>
+                            }
+                            @* Conductor: decide sobre la solicitud del pasajero (tiene la última palabra) *@
+                            @if (p.Estado == EstadoPago.ReembolsoSolicitado && puedeReembolsar.Contains(p.Id) && !soyPasajero.Contains(p.Id))
+                            {
+                                <form asp-action="ReembolsarPago" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero.');">
+                                    <input type="hidden" name="p_oid" value="@p.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">Aprobar reembolso</button>
+                                </form>
+                                if (soyConductor.Contains(p.Id))
+                                {
+                                    <form asp-action="RechazarReembolso" method="post" class="d-inline"
+                                          onsubmit="return confirm('¿Rechazar el reembolso? El pasajero no recuperará el dinero.');">
+                                        <input type="hidden" name="p_oid" value="@p.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar reembolso</button>
+                                    </form>
+                                }
                             }
                         </td>
                     </tr>

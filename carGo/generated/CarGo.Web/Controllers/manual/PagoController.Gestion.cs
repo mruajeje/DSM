@@ -22,6 +22,9 @@ public partial class PagoController
         // Qué botones puede usar este usuario en cada fila
         ViewData["PagosQuePuedePagar"] = visibles.Where(p => PuedePagar(p, usuarioId)).Select(p => p.Id).ToHashSet();
         ViewData["PagosQuePuedeReembolsar"] = visibles.Where(p => PuedeReembolsar(p, usuarioId)).Select(p => p.Id).ToHashSet();
+        // Solicitar un reembolso es cosa del pasajero; rechazarlo, del conductor (ni siquiera un Admin)
+        ViewData["PagosDondeSoyPasajero"] = visibles.Where(p => p.Reserva?.Pasajero?.Id == usuarioId).Select(p => p.Id).ToHashSet();
+        ViewData["PagosDondeSoyConductor"] = visibles.Where(p => p.Reserva?.Viaje?.Conductor?.Id == usuarioId).Select(p => p.Id).ToHashSet();
 
         var pagos = visibles
             .Select(PagoAssembler.ToViewModel)

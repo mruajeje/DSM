@@ -26,6 +26,7 @@ package "CarGo" {
     Pendiente
     Completado
     Reembolsado
+    ReembolsoSolicitado
   }
 
   enum EstadoVerificacion {
@@ -143,6 +144,8 @@ package "CarGo" {
     +readAll(): Pago[*] <<ReadAll>>
     +realizarPago(p_oid: long <<oid>>): void <<CustomTransaction>>
     +reembolsarPago(p_oid: long <<oid>>): void <<CustomTransaction>>
+    +solicitarReembolso(p_oid: long <<oid>>, p_usuario_oid: long <<oid>>): void <<CustomTransaction>>
+    +rechazarReembolso(p_oid: long <<oid>>, p_conductor_oid: long <<oid>>): void <<CustomTransaction>>
   }
 
   class Mensaje {

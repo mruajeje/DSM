@@ -111,7 +111,7 @@ public partial class PagoController
             TempData["Error"] = "No se ha podido realizar el pago.";
         }
 
-        return RedirectToAction(nameof(Gestionar));
+        return VolverAPantallaDeOrigen();
     /*PROTECTED REGION END*/
     }
 
@@ -141,7 +141,7 @@ public partial class PagoController
 
             var useCase = new CarGo.Application.UseCases.Pago.PagoUseCase(unitOfWork, ObtenerUtilidades());
             await useCase.ReembolsarPagoAsync(p_oid);
-            TempData["Exito"] = "Pago reembolsado.";
+            TempData["Exito"] = "Pago reembolsado. Se ha avisado al pasajero.";
         }
         catch (ModelException ex)
         {
@@ -153,11 +153,96 @@ public partial class PagoController
             TempData["Error"] = "No se ha podido reembolsar el pago.";
         }
 
-        return RedirectToAction(nameof(Gestionar));
+        return VolverAPantallaDeOrigen();
+    /*PROTECTED REGION END*/
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    /*PROTECTED REGION ID(PagoController_SolicitarReembolso_POST_attributes) START*/
+    /*PROTECTED REGION END*/
+    public async Task<IActionResult> SolicitarReembolso(int p_oid, int p_usuario_oid)
+    {
+    /*PROTECTED REGION ID(PagoController_SolicitarReembolso_POST_body) ENABLED START*/
+
+        // El usuario se toma siempre de la sesión, nunca del formulario
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var useCase = new CarGo.Application.UseCases.Pago.PagoUseCase(unitOfWork, ObtenerUtilidades());
+            await useCase.SolicitarReembolsoAsync(p_oid, usuarioId);
+            TempData["Exito"] = "Solicitud de reembolso enviada. El conductor decidirá si te devuelve el dinero.";
+        }
+        catch (ModelException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al solicitar el reembolso del pago {PagoId}.", p_oid);
+            TempData["Error"] = "No se ha podido solicitar el reembolso.";
+        }
+
+        return VolverAPantallaDeOrigen();
+    /*PROTECTED REGION END*/
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    /*PROTECTED REGION ID(PagoController_RechazarReembolso_POST_attributes) START*/
+    /*PROTECTED REGION END*/
+    public async Task<IActionResult> RechazarReembolso(int p_oid, int p_conductor_oid)
+    {
+    /*PROTECTED REGION ID(PagoController_RechazarReembolso_POST_body) ENABLED START*/
+
+        // El conductor se toma siempre de la sesión, nunca del formulario
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
+        try
+        {
+            await using var unitOfWork = _useCaseUnitOfWorkFactory.Create();
+            var useCase = new CarGo.Application.UseCases.Pago.PagoUseCase(unitOfWork, ObtenerUtilidades());
+            await useCase.RechazarReembolsoAsync(p_oid, usuarioId);
+            TempData["Exito"] = "Reembolso rechazado. Se ha avisado al pasajero.";
+        }
+        catch (ModelException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al rechazar el reembolso del pago {PagoId}.", p_oid);
+            TempData["Error"] = "No se ha podido rechazar el reembolso.";
+        }
+
+        return VolverAPantallaDeOrigen();
     /*PROTECTED REGION END*/
     }
 
     // ───────────── Métodos auxiliares (compartidos con PagoController.Pantallas y .Gestion) ─────────────
+
+    /// <summary>
+    /// Los botones de pago también están en "Mis reservas" y en la pantalla Pagar. Esos formularios
+    /// envían un campo oculto "volver" para que, tras la acción, el usuario regrese a donde estaba.
+    /// </summary>
+    private IActionResult VolverAPantallaDeOrigen()
+    {
+        var volver = Request.HasFormContentType ? Request.Form["volver"].ToString() : string.Empty;
+
+        if (volver == "reservas")
+        {
+            return RedirectToAction("Gestionar", "Reserva");
+        }
+
+        if (volver == "pagar" && int.TryParse(Request.Form["reservaId"].ToString(), out var reservaId))
+        {
+            return RedirectToAction(nameof(Pagar), new { reservaId });
+        }
+
+        return RedirectToAction(nameof(Gestionar));
+    }
 
     /// <summary>
     /// Devuelve las utilidades (con la pasarela) registradas en Program.cs.

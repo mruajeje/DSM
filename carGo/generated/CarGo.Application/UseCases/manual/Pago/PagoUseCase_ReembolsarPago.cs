@@ -24,8 +24,9 @@ public sealed partial class PagoUseCase
             var pago = await _unitOfWork.PagoRepository.ReadAsync(p_oid)
                 ?? throw new ModelException("Pago no encontrado.");
 
-            // Comprobar que está completado
-            if (pago.Estado != EstadoPago.Completado)
+            // Se reembolsa un pago completado (el conductor lo devuelve por su cuenta)
+            // o uno cuyo reembolso ha pedido el pasajero (el conductor lo aprueba)
+            if (pago.Estado != EstadoPago.Completado && pago.Estado != EstadoPago.ReembolsoSolicitado)
                 throw new ModelException(
                     "Solo se pueden reembolsar pagos completados.");
 
@@ -48,6 +49,19 @@ public sealed partial class PagoUseCase
 
             // Guardar los cambios
             await _unitOfWork.PagoRepository.SaveAsync(pago);
+
+            // Avisar al pasajero de que se le ha devuelto el dinero
+            if (pago.Reserva?.Pasajero is { } pasajero)
+            {
+                var notificacion = new Notificacion
+                {
+                    Titulo = "Pago reembolsado",
+                    Texto = $"Se te ha devuelto el pago del viaje de {pago.Reserva.Viaje?.Origen?.Ciudad} a {pago.Reserva.Viaje?.Destino?.Ciudad}.",
+                    FechaHora = DateTime.Now,
+                    UsuarioNotificado = pasajero,
+                };
+                await _unitOfWork.NotificacionRepository.SaveAsync(notificacion);
+            }
 
             // Confirmar transacción
             await _unitOfWork.CommitAsync();

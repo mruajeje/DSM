@@ -32,6 +32,11 @@ public partial class ReservaController
             .Select(r => r.Id)
             .ToHashSet();
 
+        // Estado del pago de cada reserva: así la lista sabe si ya está pagada y no vuelve a ofrecer "Pagar"
+        var conPago = entidades.Where(r => r.Pago is not null).ToList();
+        ViewData["EstadoPagoPorReserva"] = conPago.ToDictionary(r => r.Id, r => r.Pago!.Estado);
+        ViewData["PagoIdPorReserva"] = conPago.ToDictionary(r => r.Id, r => r.Pago!.Id);
+
         ViewData["Mias"] = mias;
         return View(entidades
             .Select(ReservaAssembler.ToViewModel)

@@ -73,7 +73,8 @@ public enum ModoPantallaPago
     NoDisponible,  // Rechazada o cancelada: no se cobra nada
     PendientePago, // Aceptada y sin pagar: se muestra el formulario
     Confirmada,    // Aceptada y pago completado
-    Reembolsada    // Pago reembolsado
+    Reembolsada,   // Pago reembolsado
+    ReembolsoSolicitado // El pasajero pidió el reembolso y el conductor aún no ha decidido
 }
 
 public sealed class PagarViewModel
@@ -93,6 +94,9 @@ public sealed class PagarViewModel
     public double Importe { get; set; }
     public EnumMoneda Moneda { get; set; }
     public string? IdTransaccion { get; set; }
+
+    /// <summary>Id del pago (null si todavía no existe). Lo usa el botón "Solicitar reembolso".</summary>
+    public int? PagoId { get; set; }
 }
 
 /// <summary>Utilidades compartidas por los controladores de las pantallas móviles.</summary>

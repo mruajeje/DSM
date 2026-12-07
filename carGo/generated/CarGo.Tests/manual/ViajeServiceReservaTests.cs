@@ -151,10 +151,9 @@ public class ViajeServiceReservaTests
             Times.Once);
     }
 
-    [Fact]
-    public async Task CancelarReserva_ConPagoCompletado_ReembolsaElPago()
+    // Crea una reserva aceptada de 1 plaza con un pago ya cobrado por la pasarela simulada
+    private static async Task<(Reserva reserva, Pago pago)> ReservaPagadaAsync()
     {
-        var pasarela = new PasarelaPagoSimulada();
         var viaje = new Viaje { Id = 1, NumPlazasDisponibles = 0, Conductor = new Usuario { Id = 10 } };
         var reserva = new Reserva
         {
@@ -168,16 +167,38 @@ public class ViajeServiceReservaTests
             Reserva = reserva
         };
         // La transacción se crea con OTRA instancia de pasarela (como pasaba entre peticiones web)
-        pago.IdTransaccionPasarela = await pasarela.RealizarPagoAsync(pago.Id, 15);
+        pago.IdTransaccionPasarela = await new PasarelaPagoSimulada().RealizarPagoAsync(pago.Id, 15);
         reserva.Pago = pago;
+        return (reserva, pago);
+    }
 
+    [Fact]
+    public async Task CancelarReserva_PagadaYCancelaElConductor_ReembolsaElPago()
+    {
+        var (reserva, pago) = await ReservaPagadaAsync();
         _reservaRepoMock.Setup(r => r.ReadAsync(8)).ReturnsAsync(reserva);
 
-        await _useCase.CancelarReservaAsync(8, 20);
+        await _useCase.CancelarReservaAsync(8, 10); // cancela el conductor
 
         Assert.Equal(EstadoPago.Reembolsado, pago.Estado);
         Assert.Equal(EstadoReserva.Cancelada, reserva.Estado);
         _pagoRepoMock.Verify(p => p.SaveAsync(pago), Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelarReserva_PagadaYCancelaElPasajero_SoloSolicitaElReembolso()
+    {
+        // El conductor tiene la última palabra: no se devuelve el dinero automáticamente
+        var (reserva, pago) = await ReservaPagadaAsync();
+        _reservaRepoMock.Setup(r => r.ReadAsync(8)).ReturnsAsync(reserva);
+
+        await _useCase.CancelarReservaAsync(8, 20); // cancela el pasajero
+
+        Assert.Equal(EstadoPago.ReembolsoSolicitado, pago.Estado);
+        Assert.Equal(EstadoReserva.Cancelada, reserva.Estado);
+        _notificacionRepoMock.Verify(
+            n => n.SaveAsync(It.Is<Notificacion>(x => x.UsuarioNotificado == reserva.Viaje.Conductor)),
+            Times.Once);
     }
 
     [Fact]

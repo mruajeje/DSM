@@ -13,7 +13,7 @@ ConceptualModel CarGo {
     };
 
     Enumeration EstadoPago {
-        (Pendiente, 1), (Completado, 2), (Reembolsado, 3)
+        (Pendiente, 1), (Completado, 2), (Reembolsado, 3), (ReembolsoSolicitado, 4)
     };
 
     Enumeration EstadoVerificacion {
@@ -194,6 +194,8 @@ ConceptualModel CarGo {
             public readAll::ReadAll () : List<Object->Pago>;
             public realizarPago::CustomTransaction (p_oid : OID -> Pago) : Void;
             public reembolsarPago::CustomTransaction (p_oid : OID -> Pago) : Void;
+            public solicitarReembolso::CustomTransaction (p_oid : OID -> Pago, p_usuario_oid : OID -> Usuario) : Void;
+            public rechazarReembolso::CustomTransaction (p_oid : OID -> Pago, p_conductor_oid : OID -> Usuario) : Void;
         }
     };
 

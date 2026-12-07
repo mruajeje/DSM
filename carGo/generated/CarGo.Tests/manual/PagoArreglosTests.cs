@@ -114,13 +114,102 @@ public sealed class PagoArreglosTests
         Assert.Equal("El pago no tiene un importe válido.", error.Message);
     }
 
-    private static PagoUseCase CrearUseCase(Pago pago, IPasarelaPago pasarela)
+    // Repositorio de notificaciones simulado, para comprobar a quién se avisa
+    // xUnit crea una instancia nueva de la clase por cada prueba, así que cada prueba tiene el suyo
+    private readonly Mock<INotificacionRepository> Notificaciones = new();
+
+    private static Pago PagoCompletadoDeViaje(int id, out Usuario pasajero, out Usuario conductor)
+    {
+        pasajero = new Usuario { Id = 20, NombreCompleto = "Ada" };
+        conductor = new Usuario { Id = 10 };
+        var viaje = new Viaje { Id = 1, Conductor = conductor };
+        var reserva = new Reserva { Id = 8, Estado = EstadoReserva.Aceptada, Pasajero = pasajero, Viaje = viaje };
+        var pago = new Pago
+        {
+            Id = id,
+            Estado = EstadoPago.Completado,
+            Monto = new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 12 },
+            IdTransaccionPasarela = $"SIM-test{id}",
+            Reserva = reserva
+        };
+        reserva.Pago = pago;
+        return pago;
+    }
+
+    [Fact]
+    public async Task SolicitarReembolso_ElPasajero_QuedaPendienteDelConductor()
+    {
+        var pago = PagoCompletadoDeViaje(50, out _, out var conductor);
+
+        await CrearUseCase(pago, new PasarelaPagoSimulada()).SolicitarReembolsoAsync(50, 20);
+
+        // No se devuelve el dinero todavía: decide el conductor, que recibe un aviso
+        Assert.Equal(EstadoPago.ReembolsoSolicitado, pago.Estado);
+        Notificaciones.Verify(
+            n => n.SaveAsync(It.Is<Notificacion>(x => x.UsuarioNotificado == conductor)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task SolicitarReembolso_OtroUsuario_LanzaError()
+    {
+        var pago = PagoCompletadoDeViaje(51, out _, out _);
+
+        await Assert.ThrowsAsync<ModelException>(
+            () => CrearUseCase(pago, new PasarelaPagoSimulada()).SolicitarReembolsoAsync(51, 10)); // el conductor no puede pedirlo
+
+        Assert.Equal(EstadoPago.Completado, pago.Estado);
+    }
+
+    [Fact]
+    public async Task RechazarReembolso_ElConductor_ElPagoVuelveACompletadoYSeAvisaAlPasajero()
+    {
+        var pago = PagoCompletadoDeViaje(52, out var pasajero, out _);
+        pago.Estado = EstadoPago.ReembolsoSolicitado;
+
+        await CrearUseCase(pago, new PasarelaPagoSimulada()).RechazarReembolsoAsync(52, 10);
+
+        Assert.Equal(EstadoPago.Completado, pago.Estado);
+        Notificaciones.Verify(
+            n => n.SaveAsync(It.Is<Notificacion>(x => x.UsuarioNotificado == pasajero)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task RechazarReembolso_ElPasajero_LanzaError()
+    {
+        var pago = PagoCompletadoDeViaje(53, out _, out _);
+        pago.Estado = EstadoPago.ReembolsoSolicitado;
+
+        await Assert.ThrowsAsync<ModelException>(
+            () => CrearUseCase(pago, new PasarelaPagoSimulada()).RechazarReembolsoAsync(53, 20));
+
+        Assert.Equal(EstadoPago.ReembolsoSolicitado, pago.Estado);
+    }
+
+    [Fact]
+    public async Task AprobarReembolso_DesdeSolicitud_DevuelveElDinero()
+    {
+        var pago = PagoCompletadoDeViaje(54, out var pasajero, out _);
+        pago.Estado = EstadoPago.ReembolsoSolicitado;
+
+        // Aprobar = el reembolso de siempre, que ahora también acepta pagos con solicitud
+        await CrearUseCase(pago, new PasarelaPagoSimulada()).ReembolsarPagoAsync(54);
+
+        Assert.Equal(EstadoPago.Reembolsado, pago.Estado);
+        Notificaciones.Verify(
+            n => n.SaveAsync(It.Is<Notificacion>(x => x.UsuarioNotificado == pasajero)),
+            Times.Once);
+    }
+
+    private PagoUseCase CrearUseCase(Pago pago, IPasarelaPago pasarela)
     {
         var repo = new Mock<IPagoRepository>();
         repo.Setup(r => r.ReadAsync(pago.Id)).ReturnsAsync(pago);
 
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.PagoRepository).Returns(repo.Object);
+        unitOfWork.Setup(u => u.NotificacionRepository).Returns(Notificaciones.Object);
 
         var utils = new Mock<IUnitOfWorkUtils>();
         utils.Setup(u => u.GetService<IPasarelaPago>()).Returns(pasarela);

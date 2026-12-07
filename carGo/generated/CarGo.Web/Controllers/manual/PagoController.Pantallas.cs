@@ -34,6 +34,7 @@ public partial class PagoController
             EstadoReserva.Pendiente => ModoPantallaPago.EnEspera,
             EstadoReserva.Aceptada when pago?.Estado == EstadoPago.Completado => ModoPantallaPago.Confirmada,
             EstadoReserva.Aceptada when pago?.Estado == EstadoPago.Reembolsado => ModoPantallaPago.Reembolsada,
+            EstadoReserva.Aceptada when pago?.Estado == EstadoPago.ReembolsoSolicitado => ModoPantallaPago.ReembolsoSolicitado,
             // Viaje gratuito: aceptada y sin nada que cobrar, la reserva ya está confirmada
             EstadoReserva.Aceptada when pago is null && importe <= 0 => ModoPantallaPago.Confirmada,
             EstadoReserva.Aceptada => ModoPantallaPago.PendientePago,
@@ -42,6 +43,8 @@ public partial class PagoController
 
         // Un pago reembolsado puede pertenecer a una reserva que ya no está aceptada
         if (pago?.Estado == EstadoPago.Reembolsado) modo = ModoPantallaPago.Reembolsada;
+        // Igual con un reembolso pedido al cancelar: se muestra que está esperando al conductor
+        if (pago?.Estado == EstadoPago.ReembolsoSolicitado) modo = ModoPantallaPago.ReembolsoSolicitado;
 
         var resenas = await unitOfWork.ResenaRepository.ReadAllAsync();
 
@@ -59,7 +62,8 @@ public partial class PagoController
             Plazas = reserva.NumPlazasReservadas,
             Importe = importe,
             Moneda = pago?.Monto?.Moneda ?? viaje.Precio?.Moneda ?? EnumMoneda.EUR,
-            IdTransaccion = pago?.IdTransaccionPasarela
+            IdTransaccion = pago?.IdTransaccionPasarela,
+            PagoId = pago?.Id
         });
     }
 
@@ -86,7 +90,7 @@ public partial class PagoController
             }
 
             // Evita cobros duplicados si se pulsa dos veces o se recarga la página
-            if (reserva.Pago is { Estado: EstadoPago.Completado })
+            if (reserva.Pago is { Estado: EstadoPago.Completado or EstadoPago.ReembolsoSolicitado })
             {
                 return RedirectToAction(nameof(Pagar), new { reservaId });
             }

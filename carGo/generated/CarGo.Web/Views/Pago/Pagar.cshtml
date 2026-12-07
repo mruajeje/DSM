@@ -69,6 +69,30 @@
                 <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Mis reservas</a>
                 <a asp-controller="Mensaje" asp-action="Chat" asp-route-viajeId="@Model.ViajeId" class="cargo-pill-plum">Abrir chat del viaje</a>
             </div>
+            if (Model.PagoId is int pagoId)
+            {
+                <form asp-action="SolicitarReembolso" method="post" class="text-center mt-3"
+                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                    <input type="hidden" name="p_oid" value="@pagoId" />
+                    <input type="hidden" name="volver" value="pagar" />
+                    <input type="hidden" name="reservaId" value="@Model.ReservaId" />
+                    <button type="submit" class="btn btn-link text-white">Solicitar reembolso</button>
+                </form>
+            }
+            break;
+
+        case ModoPantallaPago.ReembolsoSolicitado:
+            <section class="cargo-white-card cargo-state" aria-live="polite">
+                <span class="cargo-state-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+                <h1>Reembolso solicitado</h1>
+                <p>Has pedido que te devuelvan @importe. @Model.ConductorNombre tiene que aprobarlo o rechazarlo; te llegará un aviso cuando decida.</p>
+            </section>
+            <div class="cargo-flow-spacer"></div>
+            <div class="cargo-flow-actions cargo-flow-actions--single">
+                <a asp-controller="Reserva" asp-action="Gestionar" asp-route-mias="true" class="cargo-btn-white">Mis reservas</a>
+            </div>
             break;
 
         case ModoPantallaPago.Reembolsada:

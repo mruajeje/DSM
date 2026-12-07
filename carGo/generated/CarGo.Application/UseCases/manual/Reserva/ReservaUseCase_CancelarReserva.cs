@@ -46,13 +46,24 @@ public sealed partial class ReservaUseCase
             Usuario? pasajero = reserva.Pasajero;
             bool estabaAceptada = reserva.Estado == EstadoReserva.Aceptada;
             bool seHaReembolsado = false;
+            bool seHaSolicitadoReembolso = false;
 
-            // 1. El pago: si ya se cobró, se reembolsa; si estaba pendiente, se anula (se borra)
+            // 1. El pago:
+            //    - Pendiente (no se cobró): se anula (se borra).
+            //    - Cobrado y cancela el PASAJERO: no se devuelve solo; queda "ReembolsoSolicitado"
+            //      y el conductor decide (aprobar o rechazar), porque él tiene la última palabra.
+            //    - Cobrado y cancela el CONDUCTOR: se devuelve el dinero al momento.
             // "var" a propósito: dentro de este namespace, "Pago" se confunde con CarGo.Application.UseCases.Pago
             var pago = reserva.Pago;
             if (pago is not null)
             {
-                if (pago.Estado == EstadoPago.Completado)
+                if (esPasajero && pago.Estado == EstadoPago.Completado)
+                {
+                    pago.Estado = EstadoPago.ReembolsoSolicitado;
+                    await _unitOfWork.PagoRepository.SaveAsync(pago);
+                    seHaSolicitadoReembolso = true;
+                }
+                else if (esConductor && (pago.Estado == EstadoPago.Completado || pago.Estado == EstadoPago.ReembolsoSolicitado))
                 {
                     if (string.IsNullOrWhiteSpace(pago.IdTransaccionPasarela))
                     {
@@ -121,6 +132,10 @@ public sealed partial class ReservaUseCase
                 if (seHaReembolsado)
                 {
                     texto += " El importe pagado se ha reembolsado.";
+                }
+                else if (seHaSolicitadoReembolso)
+                {
+                    texto += " Además, solicita el reembolso de lo que pagó: puedes aprobarlo o rechazarlo desde Pagos.";
                 }
 
                 var notificacion = new Notificacion
