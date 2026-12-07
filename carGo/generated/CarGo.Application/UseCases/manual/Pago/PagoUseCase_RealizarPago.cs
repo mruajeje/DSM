@@ -20,17 +20,11 @@ public sealed partial class PagoUseCase
     public async Task RealizarPagoAsync(int p_oid)
     {
         /*PROTECTED REGION ID(CarGo.Application.UseCases_Pago_realizarPago) ENABLED START*/
-        // Resolve external infrastructure services with _utils!.GetRequiredService<TService>() when this use case receives IUnitOfWorkUtils.
-        PagoService pagoService = null!;
+        // Iniciar transacción (una sola vez)
+        await _unitOfWork.BeginTransactionAsync("PagoUseCase.RealizarPagoAsync");
 
         try
         {
-            await _unitOfWork.BeginTransactionAsync("PagoUseCase.RealizarPagoAsync");
-            pagoService = new PagoService(_unitOfWork);
-
-            // Iniciar transacción
-            await _unitOfWork.BeginTransactionAsync("PagoUseCase.RealizarPagoAsync");
-
             // Buscar el pago
             var pago = await _unitOfWork.PagoRepository.ReadAsync(p_oid)
                 ?? throw new ModelException("Pago no encontrado.");
@@ -40,8 +34,18 @@ public sealed partial class PagoUseCase
                 throw new ModelException(
                     "Solo se pueden realizar pagos pendientes.");
 
+            // No se puede pagar una reserva que ya no está aceptada (cancelada o rechazada)
+            if (pago.Reserva is not null && pago.Reserva.Estado != EstadoReserva.Aceptada)
+                throw new ModelException(
+                    "Solo se pueden pagar reservas aceptadas por el conductor.");
+
+            // Comprobar el importe antes de llamar a la pasarela
+            if (pago.Monto is null || pago.Monto.Cantidad <= 0)
+                throw new ModelException(
+                    "El pago no tiene un importe válido.");
+
             // Obtener la pasarela simulada
-            var pasarela = _utils?.GetRequiredService<IPasarelaPago>()
+            var pasarela = _utils?.GetService<IPasarelaPago>()
                 ?? throw new ModelException(
                     "No se ha configurado la pasarela de pago.");
 
@@ -51,11 +55,10 @@ public sealed partial class PagoUseCase
                 pago.Monto.Cantidad
             );
 
-            // Guardar el identificador de la transacción
+            // Guardar el identificador de la transacción, el estado y la fecha real del cobro
             pago.IdTransaccionPasarela = idTransaccion;
-
-            // Cambiar el estado del pago
             pago.Estado = EstadoPago.Completado;
+            pago.FechaPago = DateTime.Now;
 
             // Guardar los cambios
             await _unitOfWork.PagoRepository.SaveAsync(pago);
@@ -63,10 +66,17 @@ public sealed partial class PagoUseCase
             // Confirmar transacción
             await _unitOfWork.CommitAsync();
         }
+        catch (ModelException)
+        {
+            // Errores de negocio: se deshace y el mensaje llega tal cual al usuario
+            await _unitOfWork.RollbackAsync();
+            throw;
+        }
         catch (Exception ex)
         {
+            // Errores técnicos (pasarela, base de datos): se deshace y se explica el motivo
             await _unitOfWork.RollbackAsync();
-            throw new ModelException("Application error while executing use case Pago.realizarPago.", ex);
+            throw new ModelException($"No se ha podido completar el pago. {ex.Message}", ex);
         }
         /*PROTECTED REGION END*/
     }

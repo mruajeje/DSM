@@ -26,11 +26,16 @@ public partial class PagoController
         var viaje = reserva.Viaje ?? throw new ModelException("La reserva no tiene un viaje asociado.");
         var pago = reserva.Pago;
 
+        // El importe lo calcula siempre el servidor: nunca viaja desde el formulario
+        var importe = pago?.Monto?.Cantidad ?? (viaje.Precio?.Cantidad ?? 0) * reserva.NumPlazasReservadas;
+
         var modo = reserva.Estado switch
         {
             EstadoReserva.Pendiente => ModoPantallaPago.EnEspera,
             EstadoReserva.Aceptada when pago?.Estado == EstadoPago.Completado => ModoPantallaPago.Confirmada,
             EstadoReserva.Aceptada when pago?.Estado == EstadoPago.Reembolsado => ModoPantallaPago.Reembolsada,
+            // Viaje gratuito: aceptada y sin nada que cobrar, la reserva ya está confirmada
+            EstadoReserva.Aceptada when pago is null && importe <= 0 => ModoPantallaPago.Confirmada,
             EstadoReserva.Aceptada => ModoPantallaPago.PendientePago,
             _ => ModoPantallaPago.NoDisponible
         };
@@ -52,8 +57,7 @@ public partial class PagoController
             ConductorAvatarUrl = PantallasMovilHelper.AvatarUrl(viaje.Conductor),
             ConductorValoracion = viaje.Conductor is null ? null : PantallasMovilHelper.ValoracionConductor(resenas, viaje.Conductor.Id),
             Plazas = reserva.NumPlazasReservadas,
-            // El importe lo calcula siempre el servidor: nunca viaja desde el formulario
-            Importe = pago?.Monto?.Cantidad ?? (viaje.Precio?.Cantidad ?? 0) * reserva.NumPlazasReservadas,
+            Importe = importe,
             Moneda = pago?.Monto?.Moneda ?? viaje.Precio?.Moneda ?? EnumMoneda.EUR,
             IdTransaccion = pago?.IdTransaccionPasarela
         });
@@ -87,35 +91,28 @@ public partial class PagoController
                 return RedirectToAction(nameof(Pagar), new { reservaId });
             }
 
-            if (reserva.Pago is null)
+            if (reserva.Pago is { Estado: EstadoPago.Reembolsado })
             {
-                var viaje = reserva.Viaje ?? throw new ModelException("La reserva no tiene un viaje asociado.");
-                var importe = (viaje.Precio?.Cantidad ?? 0) * reserva.NumPlazasReservadas;
-                var moneda = viaje.Precio?.Moneda ?? EnumMoneda.EUR;
-
-                await unitOfWork.BeginTransactionAsync("MVC.Pago.CrearDesdePantallaPagar");
-                var pago = new Pago
-                {
-                    Monto = new Dinero { Moneda = moneda, Cantidad = importe },
-                    FechaPago = DateTime.Now,
-                    Estado = EstadoPago.Pendiente,
-                    Reserva = reserva
-                };
-                reserva.Pago = pago;
-                await unitOfWork.PagoRepository.SaveAsync(pago);
-                await unitOfWork.ReservaRepository.SaveAsync(reserva);
-                await unitOfWork.CommitAsync();
+                TempData["Error"] = "El pago de esta reserva ya se reembolsó y no se puede volver a cobrar.";
+                return RedirectToAction(nameof(Pagar), new { reservaId });
             }
 
-            pagoId = reserva.Pago!.Id;
+            var pago = await AsegurarPagoPendienteAsync(unitOfWork, reserva, "MVC.Pago.CrearDesdePantallaPagar");
+            pagoId = pago.Id;
         }
         catch (ModelException ex)
         {
             TempData["Error"] = ex.Message;
             return RedirectToAction(nameof(Pagar), new { reservaId });
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al preparar el pago de la reserva {ReservaId}.", reservaId);
+            TempData["Error"] = "No se ha podido preparar el pago.";
+            return RedirectToAction(nameof(Pagar), new { reservaId });
+        }
 
-        // Reutiliza la acción RealizarPago existente (ya registra la pasarela simulada).
+        // Reutiliza la acción RealizarPago (comprueba permisos y usa la pasarela simulada).
         // Deja el aviso en TempData["Exito"] o TempData["Error"]; ignoramos su redirección.
         await RealizarPago(pagoId);
 

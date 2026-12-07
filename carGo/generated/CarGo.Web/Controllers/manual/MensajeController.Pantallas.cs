@@ -11,6 +11,34 @@ public partial class MensajeController
 {
     private static readonly CultureInfo CulturaEs = new("es-ES");
 
+    // "Sin leer": se guarda en una cookie la última vez que el usuario abrió cada chat.
+    // (La entidad Mensaje no tiene campo "leído"; para hacerlo en base de datos habría que añadirlo en el TDM.)
+    private static string CookieVisto(int usuarioId, int viajeId) => $"cargo_chat_visto_{usuarioId}_{viajeId}";
+
+    private DateTime? UltimaVisita(int usuarioId, int viajeId)
+    {
+        var valor = Request.Cookies[CookieVisto(usuarioId, viajeId)];
+        return long.TryParse(valor, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ticks)
+            && ticks > 0 && ticks <= DateTime.MaxValue.Ticks
+            ? new DateTime(ticks)
+            : null;
+    }
+
+    private void MarcarVisto(int usuarioId, int viajeId)
+    {
+        Response.Cookies.Append(
+            CookieVisto(usuarioId, viajeId),
+            DateTime.Now.Ticks.ToString(CultureInfo.InvariantCulture),
+            new Microsoft.AspNetCore.Http.CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+                IsEssential = true,
+                Expires = DateTimeOffset.Now.AddDays(60)
+            });
+    }
+
     /// <summary>Lista de chats del usuario: un chat por viaje en el que es conductor o pasajero aceptado.</summary>
     [HttpGet]
     public async Task<IActionResult> Conversaciones()
@@ -57,7 +85,10 @@ public partial class MensajeController
                 VistaPrevia = vistaPrevia,
                 UltimoEnvio = ultimo?.FechaHora,
                 AvatarUrl = PantallasMovilHelper.AvatarUrl(otro),
-                SinLeer = false // TODO: implementar "sin leer" cuando estén listas las demás pantallas
+                // Sin leer: el último mensaje es de otra persona y llegó después de mi última visita al chat
+                SinLeer = ultimo is not null
+                    && ultimo.Remitente?.Id != usuarioId
+                    && (UltimaVisita(usuarioId, viaje.Id) is not DateTime visto || ultimo.FechaHora > visto)
             }));
         }
 
@@ -95,13 +126,18 @@ public partial class MensajeController
 
         var salida = viaje.FechaHoraSalida.ToString("dddd d 'de' MMMM, HH:mm", CulturaEs);
 
+        // Al abrir el chat, todos sus mensajes pasan a estar leídos
+        MarcarVisto(usuarioId, viajeId);
+
         return View(new ChatViewModel
         {
             ViajeId = viajeId,
             Titulo = PantallasMovilHelper.Titulo(viaje),
             Subtitulo = char.ToUpper(salida[0], CulturaEs) + salida[1..],
             AvatarUrl = PantallasMovilHelper.AvatarUrl(viaje.Conductor),
-            Mensajes = mensajes
+            Mensajes = mensajes,
+            // En un viaje cancelado el chat queda en solo lectura (el servicio tampoco deja enviar)
+            PuedeEscribir = viaje.Estado != CarGo.Domain.Enums.EstadoViaje.Cancelado
         });
     }
 

@@ -43,6 +43,9 @@ public partial class ReservaController : Controller
     public async Task<IActionResult> Index()
     {
     /*PROTECTED REGION ID(ReservaController_Index_GET_body) ENABLED START*/
+        // El listado completo es solo para administradores; el resto va a su pantalla de reservas
+        if (!User.IsInRole("Admin")) return RedirectToAction(nameof(Gestionar));
+
         var entities = await _reservaService.ReadAllAsync();
         return View(entities.Select(ReservaAssembler.ToViewModel).ToList());
     /*PROTECTED REGION END*/
@@ -54,8 +57,12 @@ public partial class ReservaController : Controller
     public async Task<IActionResult> Details(int id)
     {
     /*PROTECTED REGION ID(ReservaController_Details_GET_body) ENABLED START*/
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
         var entity = await _reservaService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
+        // Solo la ve el pasajero, el conductor del viaje o un administrador
+        if (!EsParteDeLaReserva(entity, usuarioId)) return Forbid();
         return View(ReservaAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/
     }
@@ -225,7 +232,8 @@ public partial class ReservaController : Controller
     }
 
     [HttpGet]
-    /*PROTECTED REGION ID(ReservaController_ReadFilterByEstadoYFecha_GET_attributes) START*/
+    /*PROTECTED REGION ID(ReservaController_ReadFilterByEstadoYFecha_GET_attributes) ENABLED START*/
+    [Authorize(Roles = "Admin")]
     /*PROTECTED REGION END*/
     public async Task<IActionResult> ReadFilterByEstadoYFecha(EstadoReserva p_estado, DateTime p_desde, DateTime p_hasta)
     {

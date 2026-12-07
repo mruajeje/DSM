@@ -3,11 +3,14 @@
 
 @{
     ViewData["Title"] = "Gestionar pagos";
+    var puedePagar = ViewData["PagosQuePuedePagar"] as HashSet<int> ?? new HashSet<int>();
+    var puedeReembolsar = ViewData["PagosQuePuedeReembolsar"] as HashSet<int> ?? new HashSet<int>();
 
     string Insignia(EstadoPago estado) => estado switch
     {
         EstadoPago.Pendiente => "text-bg-warning",
         EstadoPago.Completado => "text-bg-success",
+        EstadoPago.Reembolsado => "text-bg-info",
         _ => "text-bg-secondary"
     };
 }
@@ -18,7 +21,10 @@
             <h1 class="h3 mb-1">Gestionar pagos</h1>
             <p class="text-body-secondary mb-0">Realiza los pagos pendientes y reembolsa los completados.</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">Nuevo pago</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-primary">Nuevo pago</a>
+        }
     </div>
     <div class="card-body p-0">
     @if (Model.Any())
@@ -53,14 +59,14 @@
                         <td><span class="badge @Insignia(p.Estado)">@p.Estado</span></td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Ver</a>
-                            @if (p.Estado == EstadoPago.Pendiente)
+                            @if (p.Estado == EstadoPago.Pendiente && puedePagar.Contains(p.Id))
                             {
                                 <form asp-action="RealizarPago" method="post" class="d-inline">
                                     <input type="hidden" name="p_oid" value="@p.Id" />
                                     <button type="submit" class="btn btn-sm btn-success">Realizar pago</button>
                                 </form>
                             }
-                            @if (p.Estado == EstadoPago.Completado)
+                            @if (p.Estado == EstadoPago.Completado && puedeReembolsar.Contains(p.Id))
                             {
                                 <form asp-action="ReembolsarPago" method="post" class="d-inline"
                                       onsubmit="return confirm('¿Seguro que quieres reembolsar este pago?');">

@@ -44,6 +44,11 @@ public partial class ReservaController
         {
             TempData["Error"] = ex.Message;
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al aceptar la reserva {ReservaId}.", p_oid);
+            TempData["Error"] = "No se ha podido aceptar la reserva.";
+        }
 
         return RedirectToAction(nameof(Gestionar));
     /*PROTECTED REGION END*/
@@ -70,6 +75,11 @@ public partial class ReservaController
         catch (ModelException ex)
         {
             TempData["Error"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al rechazar la reserva {ReservaId}.", p_oid);
+            TempData["Error"] = "No se ha podido rechazar la reserva.";
         }
 
         return RedirectToAction(nameof(Gestionar));
@@ -98,6 +108,11 @@ public partial class ReservaController
         {
             TempData["Error"] = ex.Message;
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al cancelar la reserva {ReservaId}.", p_oid);
+            TempData["Error"] = "No se ha podido cancelar la reserva.";
+        }
 
         return RedirectToAction(nameof(Gestionar));
     /*PROTECTED REGION END*/
@@ -125,11 +140,12 @@ public partial class ReservaController
                 pasajeroId,
                 numPlazas);
 
-            TempData["SuccessMessage"] = "Solicitud de reserva enviada correctamente.";
+            // Claves "Exito"/"Error": son las que muestra el layout (_Mensajes.cshtml) en Reserva/Gestionar
+            TempData["Exito"] = "Solicitud de reserva enviada correctamente. El conductor tiene que aceptarla.";
         }
         catch (ModelException ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["Error"] = ex.Message;
         }
         catch (Exception ex)
         {
@@ -146,4 +162,9 @@ public partial class ReservaController
         /*PROTECTED REGION END*/
     }
 
+    /// <summary>True si el usuario es el pasajero, el conductor del viaje o un administrador.</summary>
+    private bool EsParteDeLaReserva(Reserva reserva, int usuarioId) =>
+        User.IsInRole("Admin")
+        || reserva.Pasajero?.Id == usuarioId
+        || reserva.Viaje?.Conductor?.Id == usuarioId;
 }

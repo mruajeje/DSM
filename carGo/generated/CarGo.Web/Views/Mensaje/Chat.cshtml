@@ -45,6 +45,12 @@
         }
     </div>
 
+    @if (!Model.PuedeEscribir)
+    {
+        <p class="text-center small text-body-secondary py-3 mb-0">Este viaje está cancelado: el chat es de solo lectura.</p>
+    }
+    else
+    {
     <form asp-action="EnviarAlChat" method="post" class="cargo-chat-input" autocomplete="off">
         <input type="hidden" name="viajeId" value="@Model.ViajeId" />
         <input type="text" name="contenido" class="form-control" placeholder="Mensaje" aria-label="Mensaje"
@@ -53,6 +59,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3l16 9-16 9V3z"/></svg>
         </button>
     </form>
+    }
 </div>
 
 @section Scripts {

@@ -80,6 +80,17 @@ public sealed partial class ReservaService
 
             await _unitOfWork.ReservaRepository.SaveAsync(reserva);
 
+            // Avisar al conductor de que tiene una solicitud nueva que aceptar o rechazar.
+            Notificacion notificacion = new Notificacion
+            {
+                Titulo = "Nueva solicitud de reserva",
+                Texto = $"{pasajero.NombreCompleto} quiere reservar {numPlazas} plaza(s) en tu viaje de {viaje.Origen?.Ciudad} a {viaje.Destino?.Ciudad}.",
+                FechaHora = DateTime.Now,
+                UsuarioNotificado = viaje.Conductor,
+            };
+
+            await _unitOfWork.NotificacionRepository.SaveAsync(notificacion);
+
             await _unitOfWork.CommitAsync();
 
             return reserva;

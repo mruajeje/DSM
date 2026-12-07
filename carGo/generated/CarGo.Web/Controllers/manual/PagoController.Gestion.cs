@@ -6,10 +6,24 @@ namespace CarGo.Web.Controllers;
 // Acciones propias (pantalla de gestión de pagos). Archivo nuevo: HARIA no lo regenera.
 public partial class PagoController
 {
+    /// <summary>
+    /// Lista de pagos. Un administrador ve todos; el resto solo ve los pagos de sus reservas
+    /// (como pasajero) y los de los viajes que conduce.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> Gestionar()
     {
-        var pagos = (await _pagoService.ReadAllAsync())
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
+        var visibles = (await _pagoService.ReadAllAsync())
+            .Where(p => PuedeVer(p, usuarioId))
+            .ToList();
+
+        // Qué botones puede usar este usuario en cada fila
+        ViewData["PagosQuePuedePagar"] = visibles.Where(p => PuedePagar(p, usuarioId)).Select(p => p.Id).ToHashSet();
+        ViewData["PagosQuePuedeReembolsar"] = visibles.Where(p => PuedeReembolsar(p, usuarioId)).Select(p => p.Id).ToHashSet();
+
+        var pagos = visibles
             .Select(PagoAssembler.ToViewModel)
             .OrderByDescending(p => p.FechaPago)
             .ToList();

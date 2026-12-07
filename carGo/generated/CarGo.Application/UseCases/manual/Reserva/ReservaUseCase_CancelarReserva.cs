@@ -42,21 +42,109 @@ public sealed partial class ReservaUseCase
                 throw new ModelException("No tienes permisos para cancelar esta reserva.");
             }
 
-            if (reserva.Estado == EstadoReserva.Aceptada && reserva.Viaje != null)
+            Viaje? viaje = reserva.Viaje;
+            Usuario? pasajero = reserva.Pasajero;
+            bool estabaAceptada = reserva.Estado == EstadoReserva.Aceptada;
+            bool seHaReembolsado = false;
+
+            // 1. El pago: si ya se cobró, se reembolsa; si estaba pendiente, se anula (se borra)
+            // "var" a propósito: dentro de este namespace, "Pago" se confunde con CarGo.Application.UseCases.Pago
+            var pago = reserva.Pago;
+            if (pago is not null)
             {
-                reserva.Viaje.NumPlazasDisponibles += reserva.NumPlazasReservadas;
-                await _unitOfWork.ViajeRepository.SaveAsync(reserva.Viaje);
+                if (pago.Estado == EstadoPago.Completado)
+                {
+                    if (string.IsNullOrWhiteSpace(pago.IdTransaccionPasarela))
+                    {
+                        throw new ModelException("El pago de esta reserva no tiene transacción asociada. Contacta con un administrador.");
+                    }
+
+                    var pasarela = _utils?.GetService<IPasarelaPago>()
+                        ?? throw new ModelException("No se puede cancelar una reserva pagada porque la pasarela de pago no está configurada.");
+
+                    await pasarela.ReembolsarPagoAsync(pago.IdTransaccionPasarela);
+                    pago.Estado = EstadoPago.Reembolsado;
+                    await _unitOfWork.PagoRepository.SaveAsync(pago);
+                    seHaReembolsado = true;
+                }
+                else if (pago.Estado == EstadoPago.Pendiente)
+                {
+                    // Nunca se llegó a cobrar: se elimina para que no se pueda pagar una reserva cancelada
+                    reserva.Pago = null;
+                    await _unitOfWork.PagoRepository.DeleteAsync(pago);
+                }
             }
 
+            // 2. Si estaba aceptada: se devuelven las plazas y el pasajero deja de estar en el viaje
+            if (estabaAceptada && viaje != null)
+            {
+                viaje.NumPlazasDisponibles += reserva.NumPlazasReservadas;
+
+                if (pasajero != null)
+                {
+                    if (viaje.Pasajero != null)
+                    {
+                        foreach (var usuario in viaje.Pasajero.Where(u => u.Id == pasajero.Id).ToList())
+                        {
+                            viaje.Pasajero.Remove(usuario);
+                        }
+                    }
+
+                    // Este es el lado que NHibernate guarda en la tabla REL_UsuarioPasajero
+                    if (pasajero.Viajespasajero != null)
+                    {
+                        foreach (var viajePasajero in pasajero.Viajespasajero.Where(v => v.Id == viaje.Id).ToList())
+                        {
+                            pasajero.Viajespasajero.Remove(viajePasajero);
+                        }
+                    }
+
+                    await _unitOfWork.UsuarioRepository.SaveAsync(pasajero);
+                }
+
+                await _unitOfWork.ViajeRepository.SaveAsync(viaje);
+            }
+
+            // 3. Se marca la reserva como cancelada
             reserva.Estado = EstadoReserva.Cancelada;
             await _unitOfWork.ReservaRepository.SaveAsync(reserva);
 
+            // 4. Se avisa a la otra persona (al conductor si cancela el pasajero, y al revés)
+            Usuario? destinatario = esPasajero ? viaje?.Conductor : pasajero;
+            if (destinatario != null && destinatario.Id != p_usuario_oid)
+            {
+                string trayecto = $"{viaje?.Origen?.Ciudad} a {viaje?.Destino?.Ciudad}";
+                string texto = esPasajero
+                    ? $"{pasajero?.NombreCompleto} ha cancelado su reserva de {reserva.NumPlazasReservadas} plaza(s) para el viaje de {trayecto}."
+                    : $"El conductor ha cancelado tu reserva para el viaje de {trayecto}.";
+
+                if (seHaReembolsado)
+                {
+                    texto += " El importe pagado se ha reembolsado.";
+                }
+
+                var notificacion = new Notificacion
+                {
+                    Titulo = "Reserva cancelada",
+                    Texto = texto,
+                    FechaHora = DateTime.Now,
+                    UsuarioNotificado = destinatario,
+                };
+
+                await _unitOfWork.NotificacionRepository.SaveAsync(notificacion);
+            }
+
             await _unitOfWork.CommitAsync();
         }
-        catch
+        catch (ModelException)
         {
             await _unitOfWork.RollbackAsync();
             throw;
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.RollbackAsync();
+            throw new ModelException($"No se ha podido cancelar la reserva. {ex.Message}", ex);
         }
         /*PROTECTED REGION END*/
     }

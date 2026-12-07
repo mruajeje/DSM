@@ -17,14 +17,21 @@ for (int i = builder.Services.Count - 1; i >= 0; i--)
      || builder.Services[i].ServiceType == typeof(CarGo.Application.UseCases.Pago.PagoUseCase))
         builder.Services.RemoveAt(i);
 
+// Servicios externos (pasarela de pago simulada) registrados UNA sola vez para toda la aplicación
+CarGo.Infrastructure.Utils.Generated.ExternalUtilsServiceCollectionExtensions.AddHariaExternalUtils(builder.Services, builder.Configuration);
+
+// Los casos de uso reciben también IUnitOfWorkUtils para poder usar la pasarela
 builder.Services.AddScoped(sp =>
     new CarGo.Application.UseCases.Reserva.ReservaUseCase(
-        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkFactory>().Create()));
+        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkFactory>().Create(),
+        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkUtils>()));
 builder.Services.AddScoped(sp =>
     new CarGo.Application.UseCases.Pago.PagoUseCase(
-        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkFactory>().Create()));
+        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkFactory>().Create(),
+        sp.GetRequiredService<CarGo.Application.Abstractions.IUnitOfWorkUtils>()));
 
-CarGo.Web.Configuration.HariaApplicationRegistration.AddHariaApplication(builder.Services, builder.Configuration, builder.Environment);
+// (Aquí había una segunda llamada a AddHariaApplication: construía otra SessionFactory
+// y volvía a registrar los casos de uso, anulando las dos líneas de arriba. Se ha quitado.)
 builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(cookie =>
     {

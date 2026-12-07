@@ -68,14 +68,14 @@ public sealed partial class ReservaService
                 pasajero.Viajespasajero.Add(viaje);
             }
 
-            // Crear el pago pendiente con el importe calculado en el servidor si aún no existe
-            // Crear el pago pendiente con el importe calculado en el servidor si aún no existe
-            if (reserva.Pago is null)
-            {
-                double precioUnitario = viaje.Precio?.Cantidad ?? 0d;
-                EnumMoneda moneda = viaje.Precio?.Moneda ?? EnumMoneda.EUR;
-                double importeTotal = precioUnitario * reserva.NumPlazasReservadas;
+            // Crear el pago pendiente con el importe calculado en el servidor si aún no existe.
+            // Si el viaje es gratuito (precio 0) no se crea pago: no hay nada que cobrar.
+            double precioUnitario = viaje.Precio?.Cantidad ?? 0d;
+            EnumMoneda moneda = viaje.Precio?.Moneda ?? EnumMoneda.EUR;
+            double importeTotal = precioUnitario * reserva.NumPlazasReservadas;
 
+            if (reserva.Pago is null && importeTotal > 0)
+            {
                 var pago = new Pago
                 {
                     Monto = new Dinero { Moneda = moneda, Cantidad = importeTotal },

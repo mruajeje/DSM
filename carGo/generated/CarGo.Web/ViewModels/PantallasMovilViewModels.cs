@@ -15,7 +15,7 @@ public sealed class ConversacionItemViewModel
     public DateTime? UltimoEnvio { get; set; }
     public string? AvatarUrl { get; set; }
 
-    /// <summary>Pendiente de implementar: de momento siempre false (solo decoración).</summary>
+    /// <summary>True si el último mensaje es de otra persona y no se ha abierto el chat desde entonces.</summary>
     public bool SinLeer { get; set; }
 }
 
@@ -36,6 +36,9 @@ public sealed class ChatViewModel
     public string Subtitulo { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public List<ChatMensajeViewModel> Mensajes { get; set; } = new();
+
+    /// <summary>False si el viaje está cancelado: el chat se puede leer pero no escribir.</summary>
+    public bool PuedeEscribir { get; set; } = true;
 }
 
 public sealed class ReservarViewModel

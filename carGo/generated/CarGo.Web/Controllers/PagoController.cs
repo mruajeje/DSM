@@ -36,7 +36,9 @@ public partial class PagoController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index()
     {
-    /*PROTECTED REGION ID(PagoController_Index_GET_body) START*/
+    /*PROTECTED REGION ID(PagoController_Index_GET_body) ENABLED START*/
+        // El listado completo es solo para administradores; el resto va a su pantalla de pagos
+        if (!User.IsInRole("Admin")) return RedirectToAction(nameof(Gestionar));
 
         var entities = await _pagoService.ReadAllAsync();
         return View(entities.Select(PagoAssembler.ToViewModel).ToList());
@@ -48,10 +50,13 @@ public partial class PagoController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
-    /*PROTECTED REGION ID(PagoController_Details_GET_body) START*/
+    /*PROTECTED REGION ID(PagoController_Details_GET_body) ENABLED START*/
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
 
         var entity = await _pagoService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
+        // Solo lo ve el pasajero, el conductor del viaje o un administrador
+        if (!PuedeVer(entity, usuarioId)) return Forbid();
         return View(PagoAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/
     }

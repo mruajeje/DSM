@@ -35,7 +35,9 @@ public partial class MensajeController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Index()
     {
-    /*PROTECTED REGION ID(MensajeController_Index_GET_body) START*/
+    /*PROTECTED REGION ID(MensajeController_Index_GET_body) ENABLED START*/
+        // El listado de todos los mensajes es solo para administradores; el resto va a sus chats
+        if (!User.IsInRole("Admin")) return RedirectToAction(nameof(Conversaciones));
 
         var entities = await _mensajeService.ReadAllAsync();
         return View(entities.Select(MensajeAssembler.ToViewModel).ToList());
@@ -47,10 +49,14 @@ public partial class MensajeController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
-    /*PROTECTED REGION ID(MensajeController_Details_GET_body) START*/
+    /*PROTECTED REGION ID(MensajeController_Details_GET_body) ENABLED START*/
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
 
         var entity = await _mensajeService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
+        // Solo lo ve un administrador o quien participa en el chat de ese viaje
+        if (!User.IsInRole("Admin") && (entity.Viaje is null || !CarGo.Web.ViewModels.PantallasMovilHelper.EsParticipanteChat(entity.Viaje, usuarioId)))
+            return Forbid();
         return View(MensajeAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/
     }

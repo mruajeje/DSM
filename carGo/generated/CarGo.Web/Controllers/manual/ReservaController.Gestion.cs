@@ -8,26 +8,42 @@ namespace CarGo.Web.Controllers;
 // Acciones propias (pantallas de gestión y búsqueda). Archivo nuevo: HARIA no lo regenera.
 public partial class ReservaController
 {
+    /// <summary>
+    /// Reservas del usuario: las que ha hecho como pasajero y las de los viajes que conduce.
+    /// Con "mias=true" solo las que ha hecho como pasajero. Un administrador ve todas.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> Gestionar(bool mias = false)
     {
-        var reservas = (await _reservaService.ReadAllAsync())
-            .Select(ReservaAssembler.ToViewModel)
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
+        var entidades = (await _reservaService.ReadAllAsync())
+            .Where(r => EsParteDeLaReserva(r, usuarioId))
             .ToList();
 
-        // "Mis reservas": solo las que ha hecho el usuario que ha iniciado sesión como pasajero
-        if (mias && int.TryParse(User.Identity?.Name, out var usuarioId))
+        if (mias)
         {
-            reservas = reservas.Where(r => r.PasajeroId == usuarioId).ToList();
+            entidades = entidades.Where(r => r.Pasajero?.Id == usuarioId).ToList();
         }
 
+        // Ids de las reservas de viajes que conduce este usuario: solo en esas salen Aceptar/Rechazar
+        ViewData["ReservasQueConduzco"] = entidades
+            .Where(r => r.Viaje?.Conductor?.Id == usuarioId)
+            .Select(r => r.Id)
+            .ToHashSet();
+
         ViewData["Mias"] = mias;
-        return View(reservas.OrderByDescending(r => r.FechaSolicitud).ToList());
+        return View(entidades
+            .Select(ReservaAssembler.ToViewModel)
+            .OrderByDescending(r => r.FechaSolicitud)
+            .ToList());
     }
 
     [HttpGet]
     public async Task<IActionResult> Buscar(EstadoReserva? estado, DateTime? desde, DateTime? hasta)
     {
+        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
+
         var modelo = new ReservaBuscarViewModel { Estado = estado, Desde = desde, Hasta = hasta };
 
         if (desde.HasValue && hasta.HasValue && desde.Value.Date > hasta.Value.Date)
@@ -55,7 +71,11 @@ public partial class ReservaController
 
         var resultados = await _reservaService.ReadFilterByEstadoYFechaAsync(estado.Value, inicio, fin);
         modelo.Buscado = true;
-        modelo.Resultados = resultados.Select(ReservaAssembler.ToViewModel).ToList();
+        // Igual que en Gestionar: cada usuario solo encuentra las reservas en las que participa
+        modelo.Resultados = resultados
+            .Where(r => EsParteDeLaReserva(r, usuarioId))
+            .Select(ReservaAssembler.ToViewModel)
+            .ToList();
         return View(modelo);
     }
 }

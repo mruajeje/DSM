@@ -2,9 +2,16 @@
 @using CarGo.Domain.Enums
 
 @{
-    ViewData["Title"] = "Gestionar reservas";
-    var soloMias = ViewData["Mias"] as bool? ?? false;
+    ViewData["Title"] = "Mis reservas";
     int.TryParse(User.Identity?.Name, out var usuarioSesionId);
+    // Reservas de viajes que conduce el usuario: solo en ellas puede aceptar o rechazar
+    var reservasQueConduzco = ViewData["ReservasQueConduzco"] as HashSet<int> ?? new HashSet<int>();
+
+    // Se reparte la lista en tres grupos según el papel del usuario en cada reserva
+    var comoPasajero = Model.Where(r => r.PasajeroId == usuarioSesionId).ToList();
+    var comoConductor = Model.Where(r => r.PasajeroId != usuarioSesionId && reservasQueConduzco.Contains(r.Id)).ToList();
+    // Solo un Admin ve reservas en las que no participa
+    var otras = Model.Where(r => r.PasajeroId != usuarioSesionId && !reservasQueConduzco.Contains(r.Id)).ToList();
 
     string Insignia(EstadoReserva estado) => estado switch
     {
@@ -13,40 +20,26 @@
         EstadoReserva.Rechazada => "text-bg-danger",
         _ => "text-bg-secondary"
     };
-}
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
-        <div>
-            <h1 class="h3 mb-1">Gestionar reservas</h1>
-            <p class="text-body-secondary mb-0">Acepta, rechaza o cancela reservas. Solo puedes hacerlo si tienes permiso sobre el viaje.</p>
-        </div>
-        <div class="d-flex gap-2">
-            @if (soloMias)
-            {
-                <a asp-action="Gestionar" class="btn btn-outline-primary">Ver todas</a>
-            }
-            else
-            {
-                <a asp-action="Gestionar" asp-route-mias="true" class="btn btn-outline-primary">Solo mis reservas</a>
-            }
-            <a asp-action="Buscar" class="btn btn-outline-secondary">Buscar</a>
-            @if (User.IsInRole("Admin"))
-            {
-                <a asp-action="Create" class="btn btn-primary">Nueva reserva</a>
-            }
-        </div>
-    </div>
-    <div class="card-body p-0">
-    @if (Model.Any())
+    // Papel: "pasajero" (Pagar y Cancelar), "conductor" (Aceptar/Rechazar y Cancelar) o "admin" (solo Ver)
+    void Tabla(List<CarGo.Web.ViewModels.ReservaViewModel> reservas, string papel, string vacio)
     {
+        if (!reservas.Any())
+        {
+            <p class="text-body-secondary px-4 py-3 mb-0">@vacio</p>
+            return;
+        }
+
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
                         <th scope="col">Viaje</th>
-                        <th scope="col">Pasajero</th>
+                        @if (papel != "pasajero")
+                        {
+                            <th scope="col">Pasajero</th>
+                        }
                         <th scope="col">Plazas</th>
                         <th scope="col">Solicitada</th>
                         <th scope="col">Estado</th>
@@ -54,39 +47,45 @@
                     </tr>
                 </thead>
                 <tbody>
-                @foreach (var r in Model)
+                @foreach (var r in reservas)
                 {
                     <tr>
                         <td>@r.Id</td>
                         <td>@r.ViajeLabel</td>
-                        <td>@r.PasajeroLabel</td>
+                        @if (papel != "pasajero")
+                        {
+                            <td>@r.PasajeroLabel</td>
+                        }
                         <td>@r.NumPlazasReservadas</td>
                         <td>@r.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</td>
                         <td><span class="badge @Insignia(r.Estado)">@r.Estado</span></td>
                         <td class="text-end">
                             <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Ver</a>
-                            @if (r.Estado == EstadoReserva.Pendiente)
+
+                            @if (papel == "conductor" && r.Estado == EstadoReserva.Pendiente)
                             {
                                 <form asp-action="AceptarPasajero" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
                                 </form>
                                 <form asp-action="RechazarPasajero" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
                                 </form>
                             }
-                            @if (r.Estado == EstadoReserva.Aceptada && (r.PasajeroId == usuarioSesionId || User.IsInRole("Admin")))
+
+                            @if (papel == "pasajero" && r.Estado == EstadoReserva.Aceptada)
                             {
-                                <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@r.Id" class="btn btn-sm btn-primary">Pagar mi reserva</a>
+                                <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@r.Id" class="btn btn-sm btn-primary">Pagar</a>
                             }
-                            @if (r.Estado == EstadoReserva.Pendiente || r.Estado == EstadoReserva.Aceptada)
+
+                            @* El pasajero cancela su reserva pendiente o aceptada; el conductor solo las aceptadas
+                               (una pendiente que no quiere se rechaza, no se cancela) *@
+                            @if ((papel == "pasajero" && (r.Estado == EstadoReserva.Pendiente || r.Estado == EstadoReserva.Aceptada))
+                                 || (papel == "conductor" && r.Estado == EstadoReserva.Aceptada))
                             {
                                 <form asp-action="CancelarReserva" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');')">
-                                    @Html.AntiForgeryToken()
+                                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya estaba pagada, se reembolsará.');">
                                     <input type="hidden" name="p_oid" value="@r.Id" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">Cancelar</button>
                                 </form>
@@ -98,9 +97,46 @@
             </table>
         </div>
     }
-    else
-    {
-        <p class="text-body-secondary p-4 mb-0">No hay reservas que mostrar.</p>
-    }
+}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 p-4">
+        <div>
+            <h1 class="h3 mb-1">Mis reservas</h1>
+            <p class="text-body-secondary mb-0">Las plazas que has pedido en viajes de otras personas.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Buscar" class="btn btn-outline-secondary">Buscar</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Nueva reserva</a>
+            }
+        </div>
+    </div>
+    <div class="card-body p-0">
+        @{ Tabla(comoPasajero, "pasajero", "Todavía no has reservado plaza en ningún viaje."); }
     </div>
 </div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-body p-4">
+        <h2 class="h4 mb-1">Solicitudes en mis viajes</h2>
+        <p class="text-body-secondary mb-0">Personas que quieren viajar contigo. Aquí aceptas o rechazas sus solicitudes.</p>
+    </div>
+    <div class="card-body p-0">
+        @{ Tabla(comoConductor, "conductor", "Nadie ha solicitado plaza en tus viajes."); }
+    </div>
+</div>
+
+@if (otras.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-body p-4">
+            <h2 class="h4 mb-1">Resto de reservas (Admin)</h2>
+            <p class="text-body-secondary mb-0">Reservas en las que no participas. Solo puedes consultarlas.</p>
+        </div>
+        <div class="card-body p-0">
+            @{ Tabla(otras, "admin", ""); }
+        </div>
+    </div>
+}

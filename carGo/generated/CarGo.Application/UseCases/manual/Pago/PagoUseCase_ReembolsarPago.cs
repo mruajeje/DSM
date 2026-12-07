@@ -15,18 +15,11 @@ public sealed partial class PagoUseCase
     public async Task ReembolsarPagoAsync(int p_oid)
     {
         /*PROTECTED REGION ID(CarGo.Application.UseCases_Pago_reembolsarPago) ENABLED START*/
-        // Resolve external infrastructure services with _utils!.GetRequiredService<TService>() when this use case receives IUnitOfWorkUtils.
-        PagoService pagoService = null!;
+        // Iniciar transacción (una sola vez)
+        await _unitOfWork.BeginTransactionAsync("PagoUseCase.ReembolsarPagoAsync");
 
         try
         {
-            await _unitOfWork.BeginTransactionAsync("PagoUseCase.ReembolsarPagoAsync");
-            pagoService = new PagoService(_unitOfWork);
-
-            // Iniciar transacción
-            await _unitOfWork.BeginTransactionAsync(
-                "PagoUseCase.ReembolsarPagoAsync");
-
             // Buscar el pago
             var pago = await _unitOfWork.PagoRepository.ReadAsync(p_oid)
                 ?? throw new ModelException("Pago no encontrado.");
@@ -41,8 +34,8 @@ public sealed partial class PagoUseCase
                 throw new ModelException(
                     "El pago no tiene una transacción asociada.");
 
-             // Obtener la pasarela simulada
-            var pasarela = _utils?.GetRequiredService<IPasarelaPago>()
+            // Obtener la pasarela simulada
+            var pasarela = _utils?.GetService<IPasarelaPago>()
                 ?? throw new ModelException(
                     "No se ha configurado la pasarela de pago.");
 
@@ -59,10 +52,17 @@ public sealed partial class PagoUseCase
             // Confirmar transacción
             await _unitOfWork.CommitAsync();
         }
+        catch (ModelException)
+        {
+            // Errores de negocio: se deshace y el mensaje llega tal cual al usuario
+            await _unitOfWork.RollbackAsync();
+            throw;
+        }
         catch (Exception ex)
         {
+            // Errores técnicos (pasarela, base de datos): se deshace y se explica el motivo
             await _unitOfWork.RollbackAsync();
-            throw new ModelException("Application error while executing use case Pago.reembolsarPago.", ex);
+            throw new ModelException($"No se ha podido completar el reembolso. {ex.Message}", ex);
         }
         /*PROTECTED REGION END*/
     }
