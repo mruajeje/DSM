@@ -164,9 +164,6 @@
                 {
                     <form asp-action="EnviarAlChat" method="post" class="cm-escribir" autocomplete="off">
                         <input type="hidden" name="viajeId" value="@chat.ViajeId" />
-                        <span class="cm-escribir-mas" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
-                        </span>
                         <input type="text" name="contenido" class="cm-escribir-input" placeholder="Escribe un mensaje"
                                aria-label="Escribe un mensaje" maxlength="1000" pattern=".*\S.*" required />
                         <button type="submit" class="cm-enviar" aria-label="Enviar mensaje">

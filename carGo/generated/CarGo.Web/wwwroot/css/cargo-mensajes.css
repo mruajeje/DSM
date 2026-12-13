@@ -174,11 +174,10 @@ body:has(.cm-page) header .cargo-icon-btn:hover { filter: brightness(1.2); }
 .cm-escribir {
     display: flex; align-items: center; gap: .4rem;
     margin: .5rem 1.25rem 1rem;
-    padding: .3rem .3rem .3rem .75rem;
+    padding: .3rem .3rem .3rem 1.1rem;
     background: #fff; border-radius: 999px;
     flex-shrink: 0;
 }
-.cm-escribir-mas { display: inline-flex; color: #777; }
 .cm-escribir-input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
     font-family: "Courier New", monospace; font-size: .9rem; padding: .3rem .25rem;
