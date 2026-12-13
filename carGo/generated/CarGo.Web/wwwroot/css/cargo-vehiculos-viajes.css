@@ -24,10 +24,14 @@
 }
 .cg-page h1, .cg-page h2, .cg-page h3, .cg-page .cg-title { font-family: "Alata", "Mukta", sans-serif; font-weight: 400; }
 
-/* Fondo verde y sin pie, como en los mockups */
-body:has(.cg-page) { background-color: var(--cargo-olive, #9ab14c) !important; }
-body:has(.cg-page) footer { display: none; }
-body:has(.cg-page) main.container { padding-top: 1rem !important; }
+/* Fondo verde a pantalla completa y sin pie, como en los mockups.
+   También para la página principal (.cargo-full-green). */
+body:has(.cg-page), body:has(.cargo-full-green) {
+    background: var(--cargo-olive, #9ab14c) !important;   /* quita también el degradado gris de site.css */
+    overflow-x: hidden;
+}
+body:has(.cg-page) footer, body:has(.cargo-full-green) footer { display: none; }
+body:has(.cg-page) main.container, body:has(.cargo-full-green) main.container { padding-top: 1rem !important; }
 body:has(.cg-page) main > .alert { max-width: 440px; margin-inline: auto; border-radius: 1rem; }
 
 /* En móvil la barra superior se sustituye por flecha + título */
@@ -36,16 +40,20 @@ body:has(.cg-page) main > .alert { max-width: 440px; margin-inline: auto; border
 }
 /* En escritorio la barra es la blanca redondeada de los mockups web */
 @media (min-width: 992px) {
-    body:has(.cg-page) header.cargo-topbar {
+    body:has(.cg-page) header.cargo-topbar, body:has(.cargo-full-green) header.cargo-topbar {
         background: transparent !important; border: 0 !important; padding-top: 1rem;
     }
-    body:has(.cg-page) header.cargo-topbar > .container {
+    body:has(.cg-page) header.cargo-topbar > .container, body:has(.cargo-full-green) header.cargo-topbar > .container {
         background: #fff; border-radius: 1rem; padding-inline: 1.25rem;
         box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
     }
-    body:has(.cg-page) .cargo-brand { color: var(--cargo-plum); font-family: "Alata", sans-serif; }
+    body:has(.cg-page) .cargo-brand, body:has(.cargo-full-green) .cargo-brand { color: var(--cargo-plum); font-family: "Alata", sans-serif; }
     body:has(.cg-page) main > .alert { max-width: none; }
     .cg-page { max-width: 1140px; }
+}
+/* En móvil la barra de la página principal también va sobre verde */
+@media (max-width: 991.98px) {
+    body:has(.cargo-full-green) header.cargo-topbar { background: #fff !important; border: 0 !important; }
 }
 
 /* ---------- Cabecera: flecha + título en píldora ---------- */

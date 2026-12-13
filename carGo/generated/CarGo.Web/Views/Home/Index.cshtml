@@ -39,20 +39,9 @@
 else
 {
     <style>
-        /* Forzamos el fondo verde oliva en toda la pantalla por encima del Layout */
-        html, body, main, .cargo-full-green {
-            background-color: #9ab14c !important;
-        }
-
+        /* Fondo verde en toda la pantalla: lo pinta el body (ver cargo-vehiculos-viajes.css),
+           así no quedan franjas grises a los lados ni scroll horizontal */
         .cargo-full-green {
-            background-color: #9ab14c !important;
-            min-height: calc(100dvh - 4rem);
-            width: 100vw;
-            position: relative;
-            left: 50%;
-            margin-left: -50vw;
-            margin-top: -1rem;
-            padding-top: 1rem;
             padding-bottom: 6rem;
         }
 
