@@ -1,0 +1,172 @@
+/* ==========================================================================
+   CarGo · pantallas tipo mockup móvil: Mis mensajes, Chat, Reservar y Pagar.
+   Reutiliza las variables de site.css (--cargo-olive, --cargo-plum, ...).
+   ========================================================================== */
+
+.cargo-screen { max-width: 440px; margin-inline: auto; }
+
+/* Estas pantallas ocupan toda la vista: sin barra superior ni pie */
+body:has(.cargo-screen) header.cargo-topbar,
+body:has(.cargo-screen) footer { display: none; }
+body:has(.cargo-screen) main { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+
+body:has(.cargo-screen--plum) { background-color: var(--cargo-plum); }
+body:has(.cargo-screen--olive) { background-color: var(--cargo-olive); }
+
+/* Chat, Reservar y Pagar llevan sus propios botones abajo: sin dock flotante */
+body:has(.cargo-screen--immersive) .cargo-dock { display: none; }
+body.cargo-has-dock:has(.cargo-screen--immersive) { padding-bottom: 0; }
+
+/* Alertas del layout (_Mensajes) sobre fondos de color */
+body:has(.cargo-screen) main > .alert { max-width: 440px; margin-inline: auto; border-radius: 1rem; }
+
+/* ---------- Piezas comunes ---------- */
+.cargo-back-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    background: #fff; color: #222; border: 0; text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+.cargo-back-btn:hover { background: #f1f1f1; color: #000; }
+.cargo-back-btn:focus-visible, .cargo-send-btn:focus-visible { outline: 3px solid var(--cargo-plum); outline-offset: 2px; }
+
+.cargo-wordmark { font-weight: 800; font-size: 1.35rem; letter-spacing: -.01em; color: var(--cargo-plum); line-height: 1; }
+.cargo-wordmark span { color: var(--cargo-olive); }
+
+.cargo-avatar-circle {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;
+    border-radius: 50%; background: #e5e5e5; color: #6b6b6b;
+}
+.cargo-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+.cargo-stars { display: inline-flex; align-items: center; gap: .1rem; line-height: 1; }
+.cargo-stars .cargo-star-empty { color: #d9d9d9; }
+
+.cargo-white-card { background: #fff; border-radius: 1.25rem; padding: 1rem 1.15rem; color: #222; }
+
+/* ---------- Mis mensajes ---------- */
+.cargo-conv-list { display: flex; flex-direction: column; gap: 1rem; }
+.cargo-conv-card {
+    display: flex; align-items: center; gap: .9rem;
+    background: var(--cargo-olive); color: #fff; text-decoration: none;
+    border-radius: 1.75rem; padding: 1.05rem 1.25rem;
+    transition: background-color .15s;
+}
+.cargo-conv-card:hover, .cargo-conv-card:focus-visible { background: var(--cargo-olive-dark); color: #fff; }
+.cargo-conv-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.cargo-conv-body { min-width: 0; flex: 1; }
+.cargo-conv-title { font-weight: 700; font-size: .95rem; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cargo-conv-preview { font-size: .85rem; margin: .15rem 0 0; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cargo-conv-time { font-size: .72rem; opacity: .85; align-self: flex-start; white-space: nowrap; }
+/* Estado "sin leer": el estilo está listo; se activa con SinLeer = true (pendiente de implementar) */
+.cargo-conv-card--unread .cargo-conv-preview { font-weight: 700; opacity: 1; }
+.cargo-conv-card--unread .cargo-conv-time::before {
+    content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem;
+    border-radius: 50%; background: #fff;
+}
+.cargo-conv-empty { color: #fff; text-align: center; padding: 2.5rem 1rem; opacity: .9; }
+
+/* ---------- Chat ---------- */
+.cargo-chat { display: flex; flex-direction: column; min-height: calc(100dvh - 2rem); }
+.cargo-chat-head { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.cargo-chat-head .cargo-title-box { flex: 1; min-width: 0; margin: 0; padding: .55rem .9rem; font-size: 1rem; line-height: 1.2; }
+.cargo-chat-head .cargo-title-box small { display: block; font-weight: 400; font-size: .72rem; color: #555; }
+.cargo-chat-feed { flex: 1; display: flex; flex-direction: column; gap: .5rem; padding-bottom: 1rem; }
+.cargo-bubble-wrap { display: flex; flex-direction: column; max-width: 80%; }
+.cargo-bubble-wrap--in { align-self: flex-start; align-items: flex-start; }
+.cargo-bubble-wrap--out { align-self: flex-end; align-items: flex-end; }
+.cargo-bubble-author { font-size: .72rem; font-weight: 600; color: #fff; margin: .25rem .6rem .15rem; }
+.cargo-bubble-author em { font-style: normal; font-weight: 400; opacity: .85; }
+.cargo-bubble { padding: .55rem .9rem; border-radius: 1rem; font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cargo-bubble--in { background: #fff; color: #222; border-top-left-radius: .35rem; }
+.cargo-bubble--out { background: var(--cargo-plum); color: #fff; border-top-right-radius: .35rem; }
+.cargo-bubble-time { font-size: .65rem; color: rgba(255, 255, 255, .85); margin: .1rem .6rem 0; }
+.cargo-chat-empty { color: #fff; text-align: center; margin: auto; padding: 2rem 1rem; opacity: .95; }
+.cargo-chat-input {
+    position: sticky; bottom: 0; display: flex; gap: .5rem; align-items: center;
+    padding: .75rem 0 .25rem; background: var(--cargo-olive);
+}
+.cargo-chat-input .form-control { border: 0; border-radius: 999px; min-height: 46px; padding-inline: 1.1rem; background: #fff; }
+.cargo-chat-input .form-control:focus { box-shadow: 0 0 0 .2rem rgba(61, 33, 56, .35); }
+.cargo-send-btn {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 46px; height: 46px; border-radius: 50%; border: 0;
+    background: #fff; color: var(--cargo-plum);
+}
+.cargo-send-btn:hover { background: var(--cargo-plum); color: #fff; }
+
+/* ---------- Reservar / Pagar ---------- */
+.cargo-flow { display: flex; flex-direction: column; gap: .85rem; min-height: calc(100dvh - 2rem); }
+.cargo-flow-top { display: flex; align-items: center; justify-content: space-between; }
+.cargo-flow-spacer { flex: 1; }
+.cargo-trip-date { font-weight: 700; font-size: 1rem; margin: 0; }
+
+.cargo-route { position: relative; display: grid; grid-template-columns: 3.1rem 1.1rem 1fr; column-gap: .5rem; row-gap: 1.1rem; margin: .9rem 0 .75rem; }
+.cargo-route::before { content: ""; position: absolute; left: calc(3.1rem + .5rem + .55rem - 1px); top: .8rem; bottom: 1.4rem; width: 2px; background: #222; }
+.cargo-route-time { font-weight: 700; font-size: .85rem; text-align: right; padding-top: .05rem; }
+.cargo-route-dot { position: relative; z-index: 1; width: 1.1rem; height: 1.1rem; margin-top: .1rem; background: #222; border-radius: .25rem; }
+.cargo-route-dot--end { border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.cargo-route-place strong { display: block; font-size: .85rem; line-height: 1.25; }
+.cargo-route-place small { display: block; color: #666; font-size: .72rem; line-height: 1.25; }
+
+.cargo-flags { display: flex; gap: 1.1rem; font-size: .8rem; font-weight: 600; }
+.cargo-flag { display: inline-flex; align-items: center; gap: .3rem; }
+.cargo-flag--yes svg { color: #2f7d32; }
+.cargo-flag--no svg { color: #b3261e; }
+
+.cargo-notice {
+    background: #fff; border-radius: .9rem; padding: .6rem .9rem;
+    font-size: .74rem; font-weight: 700; text-align: center; color: #222; line-height: 1.35;
+}
+
+.cargo-driver-card { display: flex; gap: .8rem; align-items: flex-start; text-decoration: none; color: #222; }
+.cargo-driver-card:hover { color: #222; }
+.cargo-driver-card .cargo-driver-name { font-weight: 700; font-size: .92rem; margin: 0; }
+.cargo-driver-card .cargo-driver-text { font-size: .82rem; color: #444; margin: .35rem 0 0; }
+.cargo-driver-chevron { margin-left: auto; color: #222; }
+
+.cargo-summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
+.cargo-summary-price { font-size: 1.15rem; }
+.cargo-stepper { display: inline-flex; align-items: center; gap: .6rem; }
+.cargo-stepper button {
+    width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--cargo-plum);
+    background: #fff; color: var(--cargo-plum); font-weight: 700; line-height: 1;
+}
+.cargo-stepper button:hover:not(:disabled) { background: var(--cargo-plum); color: #fff; }
+.cargo-stepper button:disabled { opacity: .35; }
+.cargo-stepper button:focus-visible { outline: 3px solid var(--cargo-plum); outline-offset: 2px; }
+
+.cargo-flow-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: .75rem; padding-top: .25rem; }
+.cargo-flow-actions--single { grid-template-columns: 1fr; }
+.cargo-btn-white {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    background: #fff; color: #222; border: 0; border-radius: 999px; font-weight: 700; text-decoration: none;
+}
+.cargo-btn-white:hover { background: #f1f1f1; color: #000; }
+.cargo-flow-actions .cargo-pill-plum { min-height: 48px; border: 0; }
+.cargo-flow-actions .cargo-pill-plum:disabled { opacity: .6; }
+
+/* Pagar */
+.cargo-pay-total { text-align: center; }
+.cargo-pay-total .cargo-pay-amount { font-size: 2rem; font-weight: 800; color: var(--cargo-plum); line-height: 1.1; }
+.cargo-pay-total small { color: #666; }
+.cargo-pay-label { font-weight: 700; font-size: .85rem; margin-bottom: .35rem; display: block; }
+.cargo-pay-card .form-control { border: 2px solid #e1e1e1; border-radius: .75rem; min-height: 44px; }
+.cargo-pay-card .form-control:focus { border-color: var(--cargo-plum); box-shadow: 0 0 0 .2rem rgba(61, 33, 56, .2); }
+.cargo-pay-test { font-size: .72rem; color: #666; margin: .6rem 0 0; }
+
+.cargo-state { text-align: center; padding: 1.75rem 1.15rem; }
+.cargo-state-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 4rem; height: 4rem; border-radius: 50%; margin-bottom: .75rem;
+    background: var(--cargo-plum); color: #fff;
+}
+.cargo-state-icon--ok { background: #2f7d32; }
+.cargo-state-icon--no { background: var(--cargo-danger); }
+.cargo-state h1 { font-size: 1.3rem; font-weight: 800; margin: 0 0 .4rem; }
+.cargo-state p { margin: 0; color: #444; font-size: .9rem; }
+.cargo-state .cargo-ref { font-size: .72rem; color: #777; margin-top: .6rem; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cargo-conv-card { transition: none; }
+}

@@ -1,0 +1,98 @@
+@model CarGo.Web.ViewModels.ViajeVistaPreviaViewModel
+@using CarGo.Domain.Enums
+
+@{
+    var v = Model.Viaje;
+    ViewData["Title"] = $"Vista previa · {v.Ruta}";
+    var esPendiente = v.EstadoViaje == EstadoViaje.Publicado || v.EstadoViaje == EstadoViaje.EnCurso;
+    var puedePagar = !v.SoyConductor && v.EstadoReserva == EstadoReserva.Aceptada
+                     && v.EstadoPago != EstadoPago.Completado && v.EstadoPago != EstadoPago.Reembolsado
+                     && v.EstadoPago != EstadoPago.ReembolsoSolicitado;
+    int.TryParse(User.Identity?.Name, out var usuarioId);
+}
+
+<div class="cg-page">
+    <div class="cg-head">
+        <a asp-action="MisViajes" class="cg-back" aria-label="Volver a Mis viajes" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <nav class="cg-head-text" aria-label="Ruta de navegación">
+            <p class="cg-crumbs">
+                <a asp-action="MisViajes">Mis viajes</a> &gt;
+                <a asp-action="MisViajes" asp-fragment="tituloPendientes">Viajes pendientes</a> &gt;
+                <span aria-current="page">Vista previa</span>
+            </p>
+        </nav>
+    </div>
+
+    <section class="cg-panel cg-preview" aria-labelledby="tituloViaje">
+        @* En el mockup la muesca lleva un icono: aquí indica si conduces o vas de pasajero *@
+        <span class="cg-notch cg-notch--icon" title="@(v.SoyConductor ? "Conduces tú" : "Vas de pasajero")">
+            @await Html.PartialAsync("_CgIcono", v.SoyConductor ? "coche" : "persona")
+        </span>
+
+        <h1 class="cg-preview-title" id="tituloViaje">Viaje: @v.Origen - @v.Destino</h1>
+        <a asp-action="MisViajes" class="cg-preview-link">@(esPendiente ? "Viajes Pendientes" : "Viajes Realizados")</a>
+        <span class="cg-chip @v.EstadoClase ms-2">@v.EstadoTexto</span>
+
+        <ul class="cg-info">
+            <li><span>Salida</span><span>@v.FechaHoraSalida.ToString("dddd dd/MM/yyyy · HH:mm")</span></li>
+            <li><span>Conductor</span><span>@(v.SoyConductor ? "Tú" : v.ConductorNombre)</span></li>
+            <li><span>Precio por plaza</span><span>@v.PrecioTexto</span></li>
+            @if (v.SoyConductor)
+            {
+                <li><span>Plazas libres</span><span>@v.PlazasLibres</span></li>
+                <li><span>Solicitudes pendientes</span><span>@v.SolicitudesPendientes</span></li>
+            }
+            else
+            {
+                <li><span>Plazas reservadas</span><span>@v.PlazasReservadas</span></li>
+                <li><span>Pago</span><span>@(v.EstadoPago switch { EstadoPago.Completado => "Pagado", EstadoPago.Pendiente => "Pendiente", EstadoPago.ReembolsoSolicitado => "Reembolso solicitado", EstadoPago.Reembolsado => "Reembolsado", _ => "Sin pagar" })</span></li>
+            }
+            <li><span>Mascotas / equipaje</span><span>@(Model.PermiteMascotas ? "Sí" : "No") / @(Model.PermiteEquipaje ? "Sí" : "No")</span></li>
+        </ul>
+
+        @if (Model.CocheNombre != null)
+        {
+            <a class="cg-mini-car" asp-controller="Vehiculo" asp-action="Details" asp-route-id="@Model.CocheId">
+                <partial name="_CocheCenital" model="Model.CocheColor" />
+                <span>
+                    <strong class="d-block">@(Model.CocheNombre + (string.IsNullOrWhiteSpace(Model.CocheColor) ? "" : " • " + Model.CocheColor))</strong>
+                    <span class="small opacity-75">
+                        @Model.CocheMatricula
+                        @if (Model.CochePlazas is int plazas) { <text> · @plazas plazas</text> }
+                        @if (Model.CocheMaletas is int maletas) { <text> · @maletas maletas</text> }
+                        @if (Model.CocheAnyo is int anyo) { <text> · @anyo</text> }
+                    </span>
+                </span>
+            </a>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+        {
+            <p class="small mt-3 mb-0"><strong>Observaciones:</strong> @Model.Observaciones</p>
+        }
+
+        <div class="cg-actions justify-content-center">
+            <a asp-action="Details" asp-route-id="@v.ViajeId" class="cg-btn cg-btn--olive">Ir a publicación</a>
+
+            @if (v.SoyConductor && v.SolicitudesPendientes > 0)
+            {
+                <a asp-controller="Reserva" asp-action="Gestionar" class="cg-btn cg-btn--white">Ver solicitudes</a>
+            }
+
+            @if (puedePagar && v.ReservaId is int reservaPagar)
+            {
+                <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@reservaPagar" class="cg-btn cg-btn--white">Pagar</a>
+            }
+
+            @if (!v.SoyConductor && esPendiente && v.ReservaId is int reservaCancelar)
+            {
+                <form asp-controller="Reserva" asp-action="CancelarReserva" method="post" class="m-0"
+                      onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya la pagaste, se pedirá el reembolso.');">
+                    <input type="hidden" name="p_oid" value="@reservaCancelar" />
+                    <input type="hidden" name="p_usuario_oid" value="@usuarioId" />
+                    <button type="submit" class="cg-btn cg-btn--danger">Cancelar reserva</button>
+                </form>
+            }
+        </div>
+    </section>
+</div>

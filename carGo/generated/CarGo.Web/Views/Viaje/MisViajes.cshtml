@@ -1,279 +1,157 @@
-@using CarGo.Web.ViewModels
+@model CarGo.Web.ViewModels.MisViajesViewModel
+@using CarGo.Domain.Enums
+
 @{
     ViewData["Title"] = "Mis viajes";
-    var futuros = ViewBag.FuturosViajes as List<ViajeViewModel> ?? new List<ViajeViewModel>();
-    var realizados = ViewBag.ViajesRealizados as List<ViajeViewModel> ?? new List<ViajeViewModel>();
-    int.TryParse(User.Identity?.Name, out var usuarioActualId);
 }
 
-<style>
-    header.cargo-topbar, footer {
-        display: none !important;
-    }
-
-    body {
-        background-color: var(--cargo-olive, #9ab14c) !important;
-    }
-
-    main.container {
-        max-width: 480px !important;
-        padding-top: 16px !important;
-        padding-bottom: 105px !important;
-    }
-
-    .header-bar {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 24px;
-    }
-
-    .btn-back {
-        color: #111;
-        font-size: 1.7rem;
-        text-decoration: none;
-        font-weight: bold;
-        line-height: 1;
-    }
-
-    .title-pill {
-        background-color: #ffffff;
-        color: #222;
-        font-weight: 600;
-        font-size: 1.1rem;
-        text-align: center;
-        padding: 10px 20px;
-        border-radius: 14px;
-        flex-grow: 1;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-
-    .section-card {
-        position: relative;
-        background-color: #1c1c1c;
-        border-radius: 26px;
-        padding: 28px 18px 20px 18px;
-        margin-bottom: 24px;
-        color: #ffffff;
-        overflow: hidden;
-    }
-
-    .section-card::before {
-        content: "";
-        position: absolute;
-        top: -18px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 44px;
-        height: 36px;
-        background-color: var(--cargo-olive, #9ab14c);
-        border-radius: 50%;
-    }
-
-    .section-title {
-        text-align: center;
-        font-size: 0.9rem;
-        font-weight: 600;
-        margin-bottom: 16px;
-        color: #f1f1f1;
-    }
-
-    .trip-card-future {
-        background-color: var(--cargo-plum, #3d2138);
-        border-radius: 22px;
-        padding: 16px;
-        position: relative;
-        margin-bottom: 12px;
-    }
-
-    .trip-card-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .user-avatar {
-        width: 54px;
-        height: 54px;
-        border-radius: 50%;
-        background-color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #444;
-        flex-shrink: 0;
-    }
-
-    .trip-info {
-        flex-grow: 1;
-        padding: 0 12px;
-        font-size: 0.85rem;
-    }
-
-    .btn-cancelar-pill {
-        background-color: #ffffff;
-        color: #1c1c1c;
-        border: none;
-        border-radius: 12px;
-        padding: 3px 12px;
-        font-size: 0.75rem;
-        font-weight: 700;
-    }
-
-    .btn-detalles-box {
-        display: inline-block;
-        background-color: #ffffff;
-        color: #1c1c1c;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 3px 10px;
-        margin-top: 10px;
-        margin-left: 52px;
-        text-decoration: none;
-        border-radius: 3px;
-    }
-
-    .realizados-stack {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .trip-card-done {
-        border-radius: 22px;
-        padding: 16px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        min-height: 95px;
-    }
-
-    .trip-card-done:nth-child(odd) {
-        background-color: var(--cargo-plum, #3d2138);
-        color: #ffffff;
-    }
-
-    .trip-card-done:nth-child(even) {
-        background-color: var(--cargo-olive, #9ab14c);
-        color: #1c1c1c;
-        margin-top: -14px;
-    }
-
-    .btn-star-review {
-        position: absolute;
-        top: -6px;
-        right: -4px;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        font-size: 1.5rem;
-        color: #ffffff;
-    }
-
-    .trip-card-done:nth-child(odd) .btn-star-review {
-        background-color: #1c1c1c;
-    }
-
-    .trip-card-done:nth-child(even) .btn-star-review {
-        background-color: var(--cargo-plum, #3d2138);
-    }
-</style>
-
-<!-- Cabecera con flecha y título -->
-<div class="header-bar">
-    <a href="javascript:history.back()" class="btn-back" title="Volver">&#8592;</a>
-    <div class="title-pill">Mis viajes</div>
-</div>
-
-<!-- Contenedor 1: Futuros viajes -->
-<div class="section-card">
-    <div class="section-title">Futuros viajes</div>
-
-    @if (!futuros.Any())
-    {
-        <p class="text-center text-white-50 small mb-0">No tienes futuros viajes reservados ni publicados.</p>
-    }
-    else
-    {
-        @foreach (var viaje in futuros)
-        {
-            <div class="trip-card-future">
-                <div class="trip-card-top">
-                    <div class="user-avatar">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                        </svg>
-                    </div>
-                    <div class="trip-info">
-                        <div class="fw-bold">@viaje.OrigenCiudad &rarr; @viaje.DestinoCiudad</div>
-                        <div class="opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")</div>
-                        @if (viaje.ConductorId == usuarioActualId)
-                        {
-                            <span class="badge bg-light text-dark mt-1" style="font-size: 0.68rem;">Creado por ti</span>
-                        }
-                    </div>
-
-                    @if (viaje.ConductorId == usuarioActualId)
-                    {
-                        <a asp-controller="Viaje" asp-action="Delete" asp-route-id="@viaje.Id" class="btn-cancelar-pill text-decoration-none">
-                            Cancelar
-                        </a>
-                    }
-                    else
-                    {
-                        <form asp-controller="Reserva" asp-action="Cancelar" method="post" class="m-0">
-                            <input type="hidden" name="viajeId" value="@viaje.Id" />
-                            <button type="submit" class="btn-cancelar-pill">Cancelar</button>
-                        </form>
-                    }
-                </div>
-
-                <a asp-controller="Viaje" asp-action="Details" asp-route-id="@viaje.Id" class="btn-detalles-box">
-                    Ver detalles de viaje
-                </a>
-            </div>
-        }
-    }
-</div>
-
-<!-- Contenedor 2: Viajes realizados -->
-<div class="section-card">
-    <div class="section-title">Viajes realizados</div>
-
-    @if (!realizados.Any())
-    {
-        <p class="text-center text-white-50 small mb-0">Aún no has realizado ningún viaje.</p>
-    }
-    else
-    {
-        <div class="realizados-stack">
-            @foreach (var viaje in realizados)
-            {
-                <div class="trip-card-done">
-                    <div class="user-avatar">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                        </svg>
-                    </div>
-                    <div class="trip-info">
-                        <div class="fw-bold">@viaje.OrigenCiudad &rarr; @viaje.DestinoCiudad</div>
-                        <div class="small opacity-75">@viaje.FechaHoraSalida.ToString("dd/MM/yyyy")</div>
-                    </div>
-
-                    <a asp-controller="Resena"
-                       asp-action="Create"
-                       asp-route-viajeId="@viaje.Id"
-                       class="btn-star-review"
-                       title="Escribir reseña">
-                        &#9733;
-                    </a>
-                </div>
-            }
+<div class="cg-page">
+    <div class="cg-head">
+        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <div class="cg-head-text">
+            <h1 class="cg-head-title">Mis viajes</h1>
+            <p class="cg-head-sub">Los viajes que tienes por delante y los que ya has hecho, como conductor o como pasajero.</p>
         </div>
+        <div class="cg-head-actions">
+            <a asp-controller="Viaje" asp-action="Index" class="cg-btn cg-btn--white">Buscar viaje</a>
+            <a asp-controller="Viaje" asp-action="Create" class="cg-btn cg-btn--plum">+ Publicar viaje</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string ok)
+    {
+        <div class="alert alert-success rounded-4" role="status">@ok</div>
     }
+    @if (TempData["ErrorMessage"] is string err)
+    {
+        <div class="alert alert-danger rounded-4" role="alert">@err</div>
+    }
+
+    <div class="cg-trips-grid">
+
+        @* ---------- Viajes pendientes ---------- *@
+        <section class="cg-panel" aria-labelledby="tituloPendientes">
+            <button type="button" class="cg-notch" data-bs-toggle="collapse" data-bs-target="#listaPendientes"
+                    aria-expanded="true" aria-controls="listaPendientes" title="Plegar o desplegar">
+                <span class="visually-hidden">Plegar viajes pendientes</span>
+            </button>
+            <h2 class="cg-panel-title" id="tituloPendientes">Viajes Pendientes</h2>
+            <span class="cg-panel-sub">Publicados por ti · Solicitudes de reserva</span>
+
+            <div class="collapse show" id="listaPendientes">
+                @if (!Model.Pendientes.Any())
+                {
+                    <p class="cg-empty">No tienes viajes pendientes. Busca uno o publica el tuyo.</p>
+                }
+                else
+                {
+                    <div>
+                        <label for="filtroPendientes" class="visually-hidden">Filtrar viajes pendientes</label>
+                        <select id="filtroPendientes" class="form-select cg-filter" data-filtro-lista="listaPendientesItems">
+                            <option value="">Filtrar por: todos</option>
+                            <option value="conductor">Publicados por mí</option>
+                            <option value="pasajero">Mis reservas</option>
+                            <option value="pendiente">Reserva pendiente</option>
+                            <option value="aceptada">Reserva aceptada</option>
+                        </select>
+                    </div>
+                    <ul class="cg-trip-list" id="listaPendientesItems">
+                        @foreach (var v in Model.Pendientes)
+                        {
+                            <li class="cg-trip" data-filtro="@v.Filtro">
+                                <div class="cg-trip-main">
+                                    <span class="cg-trip-route">@v.Ruta</span>
+                                    <span class="cg-trip-meta">
+                                        <span>@v.FechaHoraSalida.ToString("ddd dd/MM · HH:mm")</span>
+                                        <span class="cg-chip @v.EstadoClase">@v.EstadoTexto</span>
+                                    </span>
+                                </div>
+                                <div class="cg-trip-actions">
+                                    <a asp-action="VistaPrevia" asp-route-id="@v.ViajeId" class="cg-btn cg-btn--olive cg-btn--sm">Vista previa</a>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p class="cg-empty cg-empty-filter">Ningún viaje coincide con el filtro.</p>
+                }
+            </div>
+        </section>
+
+        @* ---------- Viajes realizados ---------- *@
+        <section class="cg-panel cg-panel--light" aria-labelledby="tituloRealizados">
+            <button type="button" class="cg-notch" data-bs-toggle="collapse" data-bs-target="#listaRealizados"
+                    aria-expanded="true" aria-controls="listaRealizados" title="Plegar o desplegar">
+                <span class="visually-hidden">Plegar viajes realizados</span>
+            </button>
+            <h2 class="cg-panel-title" id="tituloRealizados">Viajes Realizados</h2>
+            <span class="cg-panel-sub">Finalizados · Pagados</span>
+
+            <div class="collapse show" id="listaRealizados">
+                @if (!Model.Realizados.Any())
+                {
+                    <p class="cg-empty">Aún no has terminado ningún viaje.</p>
+                }
+                else
+                {
+                    <div>
+                        <label for="filtroRealizados" class="visually-hidden">Filtrar viajes realizados</label>
+                        <select id="filtroRealizados" class="form-select cg-filter" data-filtro-lista="listaRealizadosItems">
+                            <option value="">Filtrar por: todos</option>
+                            <option value="conductor">Como conductor</option>
+                            <option value="pasajero">Como pasajero</option>
+                        </select>
+                    </div>
+                    <ul class="cg-trip-list" id="listaRealizadosItems">
+                        @foreach (var v in Model.Realizados)
+                        {
+                            <li class="cg-trip" data-filtro="@v.Filtro">
+                                <div class="cg-trip-main">
+                                    <span class="cg-trip-route">@v.Ruta</span>
+                                    <span class="cg-trip-meta">
+                                        <span>@v.FechaHoraSalida.ToString("dd/MM/yyyy")</span>
+                                        <span>@(v.SoyConductor ? "Conductor" : (v.EstadoPago == EstadoPago.Completado ? "Pagado" : "Pasajero"))</span>
+                                    </span>
+                                </div>
+                                <div class="cg-trip-actions">
+                                    @if (!v.SoyConductor)
+                                    {
+                                        <a asp-controller="Resena" asp-action="Create" asp-route-viajeId="@v.ViajeId" class="cg-star" title="Valorar el viaje" aria-label="Valorar el viaje @v.Ruta">&#9733;</a>
+                                    }
+                                    @* Pasajero: detalle de su reserva. Conductor: la publicación del viaje *@
+                                    @if (v.ReservaId is int reservaId)
+                                    {
+                                        <a asp-controller="Reserva" asp-action="Details" asp-route-id="@reservaId" class="cg-btn cg-btn--olive cg-btn--sm">Ver detalles</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Viaje" asp-action="Details" asp-route-id="@v.ViajeId" class="cg-btn cg-btn--olive cg-btn--sm">Ver detalles</a>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                    <p class="cg-empty cg-empty-filter">Ningún viaje coincide con el filtro.</p>
+                }
+            </div>
+        </section>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        // "Filtrar por": oculta los viajes que no coinciden (sin recargar la página)
+        document.querySelectorAll('[data-filtro-lista]').forEach(function (select) {
+            select.addEventListener('change', function () {
+                var lista = document.getElementById(select.dataset.filtroLista);
+                var visibles = 0;
+                lista.querySelectorAll('[data-filtro]').forEach(function (item) {
+                    var ok = !select.value || item.dataset.filtro.split(' ').indexOf(select.value) !== -1;
+                    item.classList.toggle('d-none', !ok);
+                    if (ok) visibles++;
+                });
+                var vacio = lista.parentElement.querySelector('.cg-empty-filter');
+                if (vacio) vacio.style.display = visibles === 0 ? 'block' : 'none';
+            });
+        });
+    </script>
+}

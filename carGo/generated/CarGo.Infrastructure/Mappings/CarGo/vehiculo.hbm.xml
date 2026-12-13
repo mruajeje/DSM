@@ -18,6 +18,36 @@
     <property name="Foto" type="String">
       <column name="foto"/>
     </property>
+    <property name="NumPlazas" type="Int32">
+      <column name="numPlazas"/>
+    </property>
+    <property name="NumMaletas" type="Int32">
+      <column name="numMaletas"/>
+    </property>
+    <property name="AceptaViajesLargos" type="Boolean">
+      <column name="aceptaViajesLargos" not-null="true"/>
+    </property>
+    <property name="EsPrincipal" type="Boolean">
+      <column name="esPrincipal" not-null="true"/>
+    </property>
+    <property name="AnyoFabricacion" type="Int32">
+      <column name="anyoFabricacion"/>
+    </property>
+    <property name="Kilometraje" type="Int32">
+      <column name="kilometraje"/>
+    </property>
+    <property name="Color" type="String">
+      <column name="color"/>
+    </property>
+    <property name="Combustible" type="String">
+      <column name="combustible"/>
+    </property>
+    <property name="FechaUltimaRevision" type="DateTime">
+      <column name="fechaUltimaRevision"/>
+    </property>
+    <property name="HistorialReparaciones" type="String">
+      <column name="historialReparaciones"/>
+    </property>
     <many-to-one name="Propietario" class="Usuario">
       <column name="FK_Usuario_propietario" not-null="true"/>
     </many-to-one>

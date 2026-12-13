@@ -38,8 +38,77 @@ public sealed class VehiculoViewModel : IValidatableObject
     /*PROTECTED REGION ID(VehiculoViewModel_manual) ENABLED START*/
     public Microsoft.AspNetCore.Http.IFormFile? Foto { get; set; }
 
+    // ----- Ficha técnica del coche (operación actualizarFicha) -----
+    [Range(1, 8, ErrorMessage = "Las plazas para pasajeros deben estar entre {1} y {2}.")]
+    [Display(Name = "Plazas para pasajeros")]
+    public int? NumPlazas { get; set; } = 4;
+
+    [Range(0, 10, ErrorMessage = "Las maletas deben estar entre {1} y {2}.")]
+    [Display(Name = "Maletas")]
+    public int? NumMaletas { get; set; } = 2;
+
+    [Display(Name = "Acepta viajes largos")]
+    public bool AceptaViajesLargos { get; set; }
+
+    [Display(Name = "Vehículo principal")]
+    public bool EsPrincipal { get; set; }
+
+    [Display(Name = "Año de fabricación")]
+    public int? AnyoFabricacion { get; set; }
+
+    [Range(0, 2_000_000, ErrorMessage = "Los kilómetros deben estar entre {1} y {2}.")]
+    [Display(Name = "Kilómetros")]
+    public int? Kilometraje { get; set; }
+
+    [StringLength(30)]
+    [Display(Name = "Color")]
+    public string? Color { get; set; }
+
+    [StringLength(30)]
+    [Display(Name = "Combustible")]
+    public string? Combustible { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Última revisión / ITV")]
+    public DateTime? FechaUltimaRevision { get; set; }
+
+    [StringLength(1000)]
+    [Display(Name = "Reparaciones")]
+    public string? HistorialReparaciones { get; set; }
+
+    // Ruta pública de la foto guardada (solo lectura, la pone el servidor)
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public string? FotoUrl { get; set; }
+
+    // Años de antigüedad del coche (para mostrarlo en la ficha)
+    public int? Antiguedad => AnyoFabricacion is int anyo ? Math.Max(0, DateTime.Today.Year - anyo) : null;
+
+    // Lista de reparaciones: una por línea
+    public IReadOnlyList<string> Reparaciones =>
+        string.IsNullOrWhiteSpace(HistorialReparaciones)
+            ? Array.Empty<string>()
+            : HistorialReparaciones.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    // Revisión hecha en el último año
+    public bool RevisionAlDia => FechaUltimaRevision is DateTime f && f >= DateTime.Today.AddYears(-1);
+
     private IEnumerable<ValidationResult> ValidateAdditional(ValidationContext validationContext)
     {
+        int anyoMaximo = DateTime.Today.Year + 1;
+        if (AnyoFabricacion is int anyo && (anyo < 1950 || anyo > anyoMaximo))
+        {
+            yield return new ValidationResult(
+                $"El año de fabricación debe estar entre 1950 y {anyoMaximo}.",
+                new[] { nameof(AnyoFabricacion) });
+        }
+
+        if (FechaUltimaRevision is DateTime revision && revision.Date > DateTime.Today)
+        {
+            yield return new ValidationResult(
+                "La fecha de la última revisión no puede estar en el futuro.",
+                new[] { nameof(FechaUltimaRevision) });
+        }
+
         if (!string.IsNullOrWhiteSpace(MarcaModelo) && MarcaModelo.Trim().Length < 2)
         {
             yield return new ValidationResult(

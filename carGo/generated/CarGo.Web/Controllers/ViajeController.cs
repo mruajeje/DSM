@@ -32,48 +32,9 @@ private readonly CarGo.Application.Abstractions.IUnitOfWorkFactory _formUnitOfWo
             return Challenge();
         }
 
-        await using var unitOfWork = _formUnitOfWorkFactory.Create();
-
-        // 1. Obtener reservas donde el usuario actual es pasajero (no canceladas/rechazadas)
-        var todasReservas = await unitOfWork.ReservaRepository.ReadAllAsync();
-        var viajesReservadosComoPasajero = todasReservas
-            .Where(r => r.Pasajero?.Id == usuarioActualId
-                     && r.Viaje != null
-                     && r.Estado != EstadoReserva.Cancelada
-                     && r.Estado != EstadoReserva.Rechazada)
-            .Select(r => r.Viaje!)
-            .ToList();
-
-        // 2. Obtener viajes donde el usuario actual es el conductor
-        var todosViajes = await unitOfWork.ViajeRepository.ReadAllAsync();
-        var viajesComoConductor = todosViajes
-            .Where(v => v.Conductor?.Id == usuarioActualId)
-            .ToList();
-
-        // Unir ambos sin duplicados
-        var misViajes = viajesReservadosComoPasajero
-            .Concat(viajesComoConductor)
-            .GroupBy(v => v.Id)
-            .Select(g => g.First())
-            .ToList();
-
-        // 3. Separar en Futuros viajes (activos) y Viajes realizados (finalizados)
-        var futuros = misViajes
-            .Where(v => v.Estado != EstadoViaje.Finalizado && v.Estado != EstadoViaje.Cancelado)
-            .OrderBy(v => v.FechaHoraSalida)
-            .Select(ViajeAssembler.ToViewModel)
-            .ToList();
-
-        var realizados = misViajes
-            .Where(v => v.Estado == EstadoViaje.Finalizado)
-            .OrderByDescending(v => v.FechaHoraSalida)
-            .Select(ViajeAssembler.ToViewModel)
-            .ToList();
-
-        ViewBag.FuturosViajes = futuros;
-        ViewBag.ViajesRealizados = realizados;
-
-        return View();
+        // Viajes pendientes (publicados por mí o con reserva solicitada) y realizados.
+        // La lógica está en Controllers/manual/ViajeController.MisViajes.cs
+        return View(await CargarMisViajesAsync(usuarioActualId));
     }
         [HttpPost]
         [ValidateAntiForgeryToken]

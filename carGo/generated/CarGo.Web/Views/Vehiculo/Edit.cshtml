@@ -1,114 +1,26 @@
 @model CarGo.Web.ViewModels.VehiculoViewModel
 
 @{
-    ViewData["Title"] = "Editar vehículo";
-    var esAdmin = User.IsInRole("Admin");
-
-    string? urlFoto = null;
-    var carpeta = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "vehiculos");
-    if (System.IO.Directory.Exists(carpeta))
-    {
-        var archivo = System.IO.Directory.GetFiles(carpeta, $"vehiculo_{Model.Id}.*").FirstOrDefault();
-        if (archivo != null)
-            urlFoto = $"/uploads/vehiculos/{System.IO.Path.GetFileName(archivo)}?v={DateTime.Now.Ticks}";
-    }
+    ViewData["Title"] = "Editar coche";
+    ViewData["Accion"] = "Edit";
 }
 
-<div class="cargo-title-box mb-4">
-    Modificar vehículo · @Model.Matricula
+<div class="cg-page">
+    <div class="cg-head">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="cg-back" aria-label="Volver a la ficha" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <div class="cg-head-text">
+            <h1 class="cg-head-title">Editar coche</h1>
+            <p class="cg-head-sub">Mantén al día los kilómetros, la última revisión y las reparaciones.</p>
+        </div>
+    </div>
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <partial name="_FormVehiculo" model="Model" />
+    </form>
 </div>
-
-<form asp-action="Edit" method="post" enctype="multipart/form-data">
-    @Html.AntiForgeryToken()
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="Foto" />
-
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 mb-4" role="alert"></div>
-
-    <div class="row g-4 align-items-stretch">
-        <div class="col-12 col-lg-7">
-            <div class="card cargo-card h-100 shadow-sm">
-                <div class="cargo-header-plum px-4 py-3">
-                    <h2 class="h5 mb-0 fw-semibold">Información general</h2>
-                </div>
-                <div class="card-body p-4">
-                    <div class="mb-3">
-                        <label asp-for="MarcaModelo" class="form-label fw-semibold">Marca y modelo</label>
-                        <input asp-for="MarcaModelo" class="form-control" />
-                        <span asp-validation-for="MarcaModelo" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Matricula" class="form-label fw-semibold">Matrícula</label>
-                        <input asp-for="Matricula" class="form-control text-uppercase" />
-                        <span asp-validation-for="Matricula" class="text-danger small"></span>
-                    </div>
-
-                    @if (esAdmin)
-                    {
-                        <div class="mb-0">
-                            <label asp-for="PropietarioId" class="form-label fw-semibold">Propietario</label>
-                            <select asp-for="PropietarioId" asp-items="Model.PropietarioOptions" class="form-select">
-                                <option value="">Selecciona un propietario...</option>
-                            </select>
-                            <span asp-validation-for="PropietarioId" class="text-danger small"></span>
-                        </div>
-                    }
-                    else
-                    {
-                        <input type="hidden" asp-for="PropietarioId" />
-                    }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-            <div class="card cargo-card h-100 shadow-sm">
-                <div class="cargo-header-olive px-4 py-3">
-                    <h2 class="h5 mb-0 fw-semibold">Fotografía actual</h2>
-                </div>
-                <div class="card-body p-4 d-flex flex-column justify-content-between">
-                    <div class="bg-body-secondary rounded-4 d-flex align-items-center justify-content-center mb-3 overflow-hidden border" style="height: 220px;">
-                        <img id="previewFoto"
-                             src="@(urlFoto ?? "#")"
-                             alt="Foto de @Model.MarcaModelo"
-                             class="w-100 h-100 @(urlFoto == null ? "d-none" : "")"
-                             style="object-fit: cover;" />
-                        <div id="placeholderFoto" class="text-center text-body-secondary p-3 @(urlFoto != null ? "d-none" : "")">
-                            <span class="small">Este vehículo aún no tiene fotografía asignada.</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label asp-for="Foto" class="form-label fw-semibold">Seleccionar imagen (JPG, PNG, WEBP)</label>
-                        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" onchange="mostrarPreviewVehiculo(this)" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="d-flex flex-column flex-sm-row justify-content-end gap-3 mt-4">
-        <a asp-action="Index" class="btn-cargo-outline px-4">Cancelar</a>
-        <button type="submit" class="btn-cargo-plum px-5">Guardar cambios</button>
-    </div>
-</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        function mostrarPreviewVehiculo(input) {
-            const preview = document.getElementById('previewFoto');
-            const placeholder = document.getElementById('placeholderFoto');
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    preview.src = e.target.result;
-                    preview.classList.remove('d-none');
-                    placeholder.classList.add('d-none');
-                };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-    </script>
+    <script src="~/js/cargo-vehiculos.js" asp-append-version="true"></script>
 }

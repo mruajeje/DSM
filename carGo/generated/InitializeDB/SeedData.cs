@@ -187,6 +187,7 @@ public static class SeedData
             if ((await usuarioSvc.ReadFilterByEmailAsync("admin@cargo.com")).Count > 0) return; // idempotente: no duplica la demo
 
             var vehiculoSvc = new VehiculoService(unitOfWorkFactory);
+            var hoy0 = DateTime.Today;
             var viajeSvc = new ViajeService(unitOfWorkFactory);
             var reservaSvc = new ReservaService(unitOfWorkFactory);
             var notifSvc = new NotificacionService(unitOfWorkFactory);
@@ -196,8 +197,16 @@ public static class SeedData
             var luis = await usuarioSvc.NewAsync("Luis Martinez", "luis@cargo.com", "Luis12345!", false, EstadoVerificacion.Verificado, string.Empty);
             var marta = await usuarioSvc.NewAsync("Marta Lopez", "marta@cargo.com", "Marta12345!", false, EstadoVerificacion.Pendiente, string.Empty);
 
-            await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Gris, 5 plazas", ana.Id);
-            await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Azul, aire acondicionado", luis.Id);
+            var leon = await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Aire acondicionado y cargador USB", ana.Id);
+            var ibiza = await vehiculoSvc.NewAsync("Seat Ibiza", "0000-BCD", "Coche pequeño, ideal para ciudad", ana.Id);
+            var clio = await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Aire acondicionado", luis.Id);
+
+            // Ficha técnica de los coches (plazas, maletas, año, km, revisiones...)
+            await vehiculoSvc.ActualizarFichaAsync(leon.Id, 4, 3, true, 2019, 84500, "Gris", "Diésel", hoy0.AddMonths(-4), "Cambio de embrague (2023). Neumáticos nuevos (2025).");
+            await vehiculoSvc.ActualizarFichaAsync(ibiza.Id, 4, 2, false, 2021, 32000, "Blanco", "Gasolina", hoy0.AddMonths(-9), string.Empty);
+            await vehiculoSvc.ActualizarFichaAsync(clio.Id, 3, 2, true, 2016, 128000, "Azul", "Gasolina", hoy0.AddYears(-1), "Sustitución de la batería (2024).");
+            await vehiculoSvc.MarcarPrincipalAsync(leon.Id, ana.Id);
+            await vehiculoSvc.MarcarPrincipalAsync(clio.Id, luis.Id);
 
             var alicante = new Ubicacion { Ciudad = "Alicante", Direccion = "Estacion de Autobuses", Latitud = 38.3452, Longitud = -0.4810 };
             var valencia = new Ubicacion { Ciudad = "Valencia", Direccion = "Estacio del Nord", Latitud = 39.4699, Longitud = -0.3763 };
@@ -210,14 +219,16 @@ public static class SeedData
             var v2 = await viajeSvc.NewAsync(alicante, madrid, hoy.AddDays(2).AddHours(7), 4, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 25 }, false, true, EstadoViaje.Publicado, ana.Id);
             await viajeSvc.NewAsync(valencia, barcelona, hoy.AddDays(3).AddHours(8), 2, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 20 }, true, false, EstadoViaje.Publicado, luis.Id);
             await viajeSvc.NewAsync(murcia, alicante, hoy.AddDays(1).AddHours(18), 3, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 8 }, true, true, EstadoViaje.Publicado, luis.Id);
-            await viajeSvc.NewAsync(madrid, valencia, hoy.AddDays(-5).AddHours(10), 0, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Finalizado, luis.Id);
+            var v5 = await viajeSvc.NewAsync(madrid, valencia, hoy.AddDays(-5).AddHours(10), 0, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Finalizado, luis.Id);
             await viajeSvc.NewAsync(barcelona, alicante, hoy.AddDays(4).AddHours(6), 3, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 30 }, true, true, EstadoViaje.Cancelado, ana.Id);
 
             await reservaSvc.NewAsync(1, EstadoReserva.Pendiente, DateTime.Now, v1.Id, marta.Id);
             await reservaSvc.NewAsync(2, EstadoReserva.Aceptada, DateTime.Now, v2.Id, marta.Id);
+            // Viaje ya realizado por Marta (aparece en "Viajes realizados" de Mis viajes)
+            await reservaSvc.NewAsync(1, EstadoReserva.Aceptada, hoy.AddDays(-8), v5.Id, marta.Id);
 
             await notifSvc.NewAsync("Bienvenida", "Bienvenido a CarGo", DateTime.Now, false, marta.Id);
-            Console.WriteLine("Demo data inserted (4 usuarios, 2 vehiculos, 6 viajes, 2 reservas).");
+            Console.WriteLine("Demo data inserted (4 usuarios, 3 vehiculos, 6 viajes, 3 reservas).");
             /*PROTECTED REGION END*/
         }
         catch (Exception ex)

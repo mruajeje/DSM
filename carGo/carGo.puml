@@ -78,12 +78,26 @@ package "CarGo" {
     -marcaModelo: string
     -matricula: string
     -informacionAdicional: string?
+    -foto: file?
+    -numPlazas: int?
+    -numMaletas: int?
+    -aceptaViajesLargos: bool
+    -esPrincipal: bool
+    -anyoFabricacion: int?
+    -kilometraje: int?
+    -color: string?
+    -combustible: string?
+    -fechaUltimaRevision: DateTime?
+    -historialReparaciones: string?
     --
     +new(p_marcaModelo: string, p_matricula: string, p_informacionAdicional: string, p_propietario_oid: long <<oid>>): Vehiculo <<New>>
     +destroy(p_oid: long <<oid>>): void <<Destroy>>
     +modify(p_oid: long <<oid>>, p_marcaModelo: string, p_matricula: string): void <<Modifier>>
     +readOID(p_oid: long <<oid>>): Vehiculo <<ReadOID>>
     +readAll(): Vehiculo[*] <<ReadAll>>
+    +actualizarFoto(p_oid: long <<oid>>, p_foto: file): void <<Custom>>
+    +actualizarFicha(p_oid: long <<oid>>, p_numPlazas: int, p_numMaletas: int, p_aceptaViajesLargos: bool, p_anyoFabricacion: int, p_kilometraje: int, p_color: string, p_combustible: string, p_fechaUltimaRevision: DateTime, p_historialReparaciones: string): void <<Custom>>
+    +marcarPrincipal(p_oid: long <<oid>>, p_usuario_oid: long <<oid>>): void <<Custom>>
   }
 
   class Viaje <<AggregateRoot>> {

@@ -47,7 +47,12 @@ public partial class VehiculoController : Controller
             vehiculos = vehiculos.Where(v => v.Propietario?.Id == usuarioId);
         }
 
-        return View(vehiculos.Select(VehiculoAssembler.ToViewModel).ToList());
+        // El coche principal sale el primero, como en el mockup "Mis coches"
+        return View(vehiculos
+            .OrderByDescending(v => v.EsPrincipal)
+            .ThenBy(v => v.MarcaModelo)
+            .Select(VehiculoAssembler.ToViewModelConFicha)
+            .ToList());
     /*PROTECTED REGION END*/
     }
 
@@ -56,10 +61,13 @@ public partial class VehiculoController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Details(int id)
     {
-    /*PROTECTED REGION ID(VehiculoController_Details_GET_body) START*/
+    /*PROTECTED REGION ID(VehiculoController_Details_GET_body) ENABLED START*/
         var entity = await _vehiculoService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
-        return View(VehiculoAssembler.ToViewModel(entity));
+
+        int.TryParse(User.Identity?.Name, out var usuarioId);
+        ViewData["EsMio"] = User.IsInRole("Admin") || entity.Propietario?.Id == usuarioId;
+        return View(VehiculoAssembler.ToViewModelConFicha(entity));
     /*PROTECTED REGION END*/
     }
 
@@ -113,13 +121,23 @@ public partial class VehiculoController : Controller
                 ? null
                 : model.InformacionAdicional.Trim();
 
-            var entity = await service.NewAsync(model.MarcaModelo, model.Matricula, model.InformacionAdicional, model.PropietarioId.GetValueOrDefault());
+            var entity = await service.NewAsync(model.MarcaModelo, model.Matricula, model.InformacionAdicional!, model.PropietarioId.GetValueOrDefault());
             entity.Propietario = model.PropietarioId is int referencePropietario
                 ? await unitOfWork.UsuarioRepository.ReadAsync(referencePropietario) ?? throw new InvalidOperationException("El registro seleccionado de Usuario ya no existe.") : null!;
 
             await service.ModifierVehiculoDefaultAsync(entity);
 
+            // Ficha técnica (plazas, maletas, año, km, revisión, reparaciones...)
+            await GuardarFichaAsync(service, entity.Id, model);
+
+            // Si es su primer coche, o lo pide, pasa a ser el principal
+            var propietarioId = model.PropietarioId.GetValueOrDefault();
+            var tieneOtros = (await service.ReadAllAsync()).Any(v => v.Propietario?.Id == propietarioId && v.Id != entity.Id);
+            if (model.EsPrincipal || !tieneOtros)
+                await service.MarcarPrincipalAsync(entity.Id, propietarioId);
+
             await unitOfWork.CommitAsync();
+            model.Id = entity.Id;
             TempData["SuccessMessage"] = "Vehículo registrado correctamente.";
         }
         catch (ModelException ex)
@@ -135,6 +153,13 @@ public partial class VehiculoController : Controller
             _logger.LogError(error, "Could not save the record and its lines.");
             ModelState.AddModelError(string.Empty, "No se ha podido guardar el vehículo.");
             return View(model);
+        }
+
+        // La foto se guarda cuando el coche ya existe (necesita su Id)
+        if (model.Foto is { Length: > 0 })
+        {
+            var errorFoto = await GuardarFotoAsync(model.Id, model.Foto);
+            if (errorFoto != null) TempData["ErrorMessage"] = $"El vehículo se ha guardado, pero la foto no: {errorFoto}";
         }
 
         return RedirectToAction(nameof(Index));
@@ -156,7 +181,7 @@ public partial class VehiculoController : Controller
             if (entity.Propietario?.Id != usuarioId) return Forbid();
         }
 
-        var model = VehiculoAssembler.ToViewModel(entity);
+        var model = VehiculoAssembler.ToViewModelConFicha(entity);
         await LoadFormOptionsAsync(model);
         return View(model);
     /*PROTECTED REGION END*/
@@ -169,7 +194,6 @@ public partial class VehiculoController : Controller
     public async Task<IActionResult> Edit(int id, CarGo.Web.ViewModels.VehiculoViewModel model)
     {
     /*PROTECTED REGION ID(VehiculoController_Edit_POST_body) ENABLED START*/
-        ModelState.Remove(nameof(model.InformacionAdicional)); // Campo fuera del contrato Edit de Application.
         await using var unitOfWork = _formUnitOfWorkFactory.Create();
         var service = new VehiculoService(unitOfWork);
         var entity = await service.ReadOIDVehiculoDefaultAsync(id);
@@ -188,6 +212,7 @@ public partial class VehiculoController : Controller
             ModelState.AddModelError("PropietarioId", "Selecciona un registro existente de Usuario.");
         if (model.PropietarioId is null) ModelState.AddModelError("PropietarioId", "Debes seleccionar una opción.");
 
+        model.FotoUrl = entity.Foto;
         if (!ModelState.IsValid) return View(model);
 
         await unitOfWork.BeginTransactionAsync("MVC.Vehiculo.Edit");
@@ -199,8 +224,15 @@ public partial class VehiculoController : Controller
             await service.ModifyAsync(id, model.MarcaModelo, model.Matricula);
             entity.Propietario = model.PropietarioId is int referencePropietario
                 ? await unitOfWork.UsuarioRepository.ReadAsync(referencePropietario) ?? throw new InvalidOperationException("El registro seleccionado de Usuario ya no existe.") : null!;
+            entity.InformacionAdicional = string.IsNullOrWhiteSpace(model.InformacionAdicional)
+                ? null
+                : model.InformacionAdicional.Trim();
 
             await service.ModifierVehiculoDefaultAsync(entity);
+
+            await GuardarFichaAsync(service, id, model);
+            if (model.EsPrincipal && !entity.EsPrincipal)
+                await service.MarcarPrincipalAsync(id, entity.Propietario.Id);
 
             await unitOfWork.CommitAsync();
             TempData["SuccessMessage"] = "Vehículo actualizado correctamente.";
@@ -220,7 +252,13 @@ public partial class VehiculoController : Controller
             return View(model);
         }
 
-        return RedirectToAction(nameof(Index));
+        if (model.Foto is { Length: > 0 })
+        {
+            var errorFoto = await GuardarFotoAsync(id, model.Foto);
+            if (errorFoto != null) TempData["ErrorMessage"] = $"Los datos se han guardado, pero la foto no: {errorFoto}";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
     /*PROTECTED REGION END*/
     }
 
@@ -239,7 +277,7 @@ public partial class VehiculoController : Controller
             if (entity.Propietario?.Id != usuarioId) return Forbid();
         }
 
-        return View(VehiculoAssembler.ToViewModel(entity));
+        return View(VehiculoAssembler.ToViewModelConFicha(entity));
     /*PROTECTED REGION END*/
     }
 

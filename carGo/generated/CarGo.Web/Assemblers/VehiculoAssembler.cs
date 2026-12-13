@@ -32,6 +32,22 @@ public static class VehiculoAssembler
     /*PROTECTED REGION END*/
 
     /*PROTECTED REGION ID(VehiculoAssembler_custom) ENABLED START*/
-    // Add custom properties, validation helpers or actions here.
+    // ViewModel completo: datos generados + ficha técnica + foto.
+    public static CarGo.Web.ViewModels.VehiculoViewModel ToViewModelConFicha(Vehiculo entity)
+    {
+        var model = ToViewModel(entity);
+        model.NumPlazas = entity.NumPlazas;
+        model.NumMaletas = entity.NumMaletas;
+        model.AceptaViajesLargos = entity.AceptaViajesLargos;
+        model.EsPrincipal = entity.EsPrincipal;
+        model.AnyoFabricacion = entity.AnyoFabricacion;
+        model.Kilometraje = entity.Kilometraje;
+        model.Color = entity.Color;
+        model.Combustible = entity.Combustible;
+        model.FechaUltimaRevision = entity.FechaUltimaRevision;
+        model.HistorialReparaciones = entity.HistorialReparaciones;
+        model.FotoUrl = string.IsNullOrWhiteSpace(entity.Foto) ? null : entity.Foto;
+        return model;
+    }
     /*PROTECTED REGION END*/
 }

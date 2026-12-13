@@ -1,112 +1,121 @@
 @model IEnumerable<CarGo.Web.ViewModels.VehiculoViewModel>
 
 @{
-    ViewData["Title"] = "Mis vehículos";
+    ViewData["Title"] = "Mis coches";
     var esAdmin = User.IsInRole("Admin");
-
-    string? ResolverFotoVehiculo(CarGo.Web.ViewModels.VehiculoViewModel item)
-    {
-        var carpeta = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "vehiculos");
-        if (System.IO.Directory.Exists(carpeta))
-        {
-            var archivo = System.IO.Directory.GetFiles(carpeta, $"vehiculo_{item.Id}.*").FirstOrDefault();
-            if (archivo != null)
-                return $"/uploads/vehiculos/{System.IO.Path.GetFileName(archivo)}";
-        }
-        return null;
-    }
 }
 
-<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-    <div class="cargo-title-box mb-0 flex-grow-1 text-md-start px-4">
-        <span class="d-block">@(esAdmin ? "Gestión de vehículos" : "Mis vehículos")</span>
-        <small class="fw-normal text-body-secondary fs-6">
-            @(esAdmin ? "Listado completo de vehículos registrados en CarGo." : "Administra los coches con los que publicas tus viajes.")
-        </small>
-    </div>
-    <a asp-action="Create" class="btn-cargo-plum px-4 flex-shrink-0">
-        + Añadir vehículo
-    </a>
-</div>
+<div class="cg-page cg-page--wide">
 
-@if (Model.Any())
-{
-    <div class="row g-4">
+    @* Cabecera: en móvil flecha + píldora; en escritorio título grande + botón *@
+    <div class="cg-head">
+        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <div class="cg-head-text">
+            <h1 class="cg-head-title">@(esAdmin ? "Vehículos" : "Mis coches")</h1>
+            <p class="cg-head-sub">@(esAdmin ? "Todos los vehículos registrados en CarGo." : "Los coches con los que publicas tus viajes. El principal es el que ven tus pasajeros.")</p>
+        </div>
+        <div class="cg-head-actions">
+            <a asp-action="Create" class="cg-btn cg-btn--plum">+ Añadir vehículo</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string ok)
+    {
+        <div class="alert alert-success rounded-4" role="status">@ok</div>
+    }
+    @if (TempData["ErrorMessage"] is string err)
+    {
+        <div class="alert alert-danger rounded-4" role="alert">@err</div>
+    }
+
+    <div class="cg-grid">
         @foreach (var item in Model)
         {
-            var fotoUrl = ResolverFotoVehiculo(item);
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="card cargo-card h-100 shadow-sm">
-                    <div class="cargo-header-olive px-4 py-3 d-flex align-items-center justify-content-between">
-                        <span class="fw-bold text-truncate pe-2">@item.MarcaModelo</span>
-                        <span class="cargo-badge-tag flex-shrink-0">@item.Matricula</span>
-                    </div>
+            var fichaId = $"ficha-{item.Id}";
+            <article class="cg-panel cg-car-card" aria-labelledby="coche-@item.Id">
+                <button type="button" class="cg-notch" data-bs-toggle="collapse" data-bs-target="#@fichaId"
+                        aria-expanded="false" aria-controls="@fichaId" title="Ver u ocultar la ficha técnica">
+                    <span class="visually-hidden">Ver ficha técnica</span>
+                </button>
 
-                    @if (fotoUrl != null)
+                <div class="cg-car-top">
+                    @if (item.EsPrincipal)
                     {
-                        <div class="bg-light border-bottom" style="height: 200px; overflow: hidden;">
-                            <img src="@fotoUrl" alt="Foto de @item.MarcaModelo" class="w-100 h-100" style="object-fit: cover;" />
-                        </div>
+                        <span class="cg-principal">@await Html.PartialAsync("_CgIcono", "chispa") Principal</span>
                     }
                     else
                     {
-                        <div class="bg-body-secondary d-flex flex-column align-items-center justify-content-center text-body-secondary border-bottom" style="height: 200px;">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h10l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" />
-                                <circle cx="7" cy="17" r="2" />
-                                <circle cx="17" cy="17" r="2" />
-                            </svg>
-                            <span class="small mt-2">Sin fotografía</span>
-                        </div>
+                        <form asp-action="MarcarPrincipal" asp-route-id="@item.Id" method="post" class="m-0">
+                            <button type="submit" class="cg-principal-btn">Hacer principal</button>
+                        </form>
+                    }
+                </div>
+
+                <h2 class="cg-car-name" id="coche-@item.Id">
+                    <a asp-action="Details" asp-route-id="@item.Id">@(item.MarcaModelo + (string.IsNullOrWhiteSpace(item.Color) ? "" : $" • {item.Color}"))</a>
+                </h2>
+                <div class="text-center"><span class="cg-plate"><span>@item.Matricula</span></span></div>
+
+                <div class="cg-car-stage">
+                    @if (item.FotoUrl != null)
+                    {
+                        <img src="@item.FotoUrl" alt="Foto de @item.MarcaModelo" class="cg-car-photo" loading="lazy" />
+                    }
+                    else
+                    {
+                        <partial name="_CocheCenital" model="item.Color" />
                     }
 
-                    <div class="card-body p-4 d-flex flex-column">
-                        <p class="text-body-secondary mb-3 flex-grow-1">
-                            @(string.IsNullOrWhiteSpace(item.InformacionAdicional)
-                                ? "Sin observaciones adicionales registradas."
-                                : item.InformacionAdicional)
-                        </p>
+                    <div class="cg-car-side">
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="cg-icon-btn" aria-label="Eliminar @item.MarcaModelo" title="Eliminar">@await Html.PartialAsync("_CgIcono", "papelera")</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="cg-icon-btn" aria-label="Editar @item.MarcaModelo" title="Editar">@await Html.PartialAsync("_CgIcono", "editar")</a>
+                    </div>
+                </div>
 
-                        @if (esAdmin)
-                        {
-                            <div class="small text-body-secondary mb-3">
-                                <strong>Propietario:</strong> @item.PropietarioLabel
-                            </div>
-                        }
+                <div class="cg-stats">
+                    <div class="cg-stat">@await Html.PartialAsync("_CgIcono", "coche")<span>@(item.NumPlazas?.ToString() ?? "?") plazas</span></div>
+                    <div class="cg-stat">@await Html.PartialAsync("_CgIcono", "maleta")<span>@(item.NumMaletas ?? 0) maletas</span></div>
+                    <div class="cg-stat @(item.AceptaViajesLargos ? "" : "cg-stat--off")">@await Html.PartialAsync("_CgIcono", "viaje-largo")<span>@(item.AceptaViajesLargos ? "Viajes largos" : "Solo cortos")</span></div>
+                    <div class="cg-stat @(item.EsPrincipal ? "" : "cg-stat--off")">@await Html.PartialAsync("_CgIcono", "insignia")<span>Vehículo destacado</span></div>
+                </div>
 
-                        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-                            <a asp-action="Details" asp-route-id="@item.Id" class="btn-cargo-plum px-3 flex-grow-1">
-                                Detalles
-                            </a>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-cargo-outline px-3">
-                                Editar
-                            </a>
-                            <a asp-action="Delete" asp-route-id="@item.Id" class="cargo-pill-danger px-3">
-                                Eliminar
-                            </a>
+                @* Ficha plegable: se abre con la muesca de arriba *@
+                <div class="collapse" id="@fichaId">
+                    <div class="cg-specs">
+                        <dl>
+                            <dt>Año</dt>
+                            <dd>@(item.AnyoFabricacion?.ToString() ?? "Sin indicar")</dd>
+                            <dt>Kilómetros</dt>
+                            <dd>@(item.Kilometraje is > 0 ? $"{item.Kilometraje:N0} km" : "Sin indicar")</dd>
+                            <dt>Combustible</dt>
+                            <dd>@(item.Combustible ?? "Sin indicar")</dd>
+                            <dt>Última revisión</dt>
+                            <dd>@(item.FechaUltimaRevision?.ToString("dd/MM/yyyy") ?? "Sin indicar")</dd>
+                            <dt>Reparaciones</dt>
+                            <dd>@(item.Reparaciones.Count == 0 ? "Ninguna" : item.Reparaciones.Count.ToString())</dd>
+                            @if (esAdmin)
+                            {
+                                <dt>Propietario</dt>
+                                <dd>@item.PropietarioLabel</dd>
+                            }
+                        </dl>
+                        <div class="text-center mt-3">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="cg-btn cg-btn--olive cg-btn--sm">Ver ficha completa</a>
                         </div>
                     </div>
                 </div>
-            </div>
+            </article>
         }
+
+        @* Tarjeta "+ Añadir vehículo" del mockup *@
+        <a asp-action="Create" class="cg-panel cg-add-card">
+            <span class="cg-notch" aria-hidden="true"></span>
+            + Añadir vehículo
+        </a>
     </div>
-}
-else
-{
-    <div class="card cargo-card p-5 text-center shadow-sm">
-        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-cargo-olive" style="width: 76px; height: 76px;">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h10l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" />
-                <circle cx="7" cy="17" r="2" />
-                <circle cx="17" cy="17" r="2" />
-            </svg>
-        </div>
-        <h2 class="h4 fw-bold mb-2">Todavía no tienes ningún vehículo</h2>
-        <p class="text-body-secondary mb-4 mx-auto" style="max-width: 34rem;">
-            Registra tu coche con su matrícula y una foto para que los pasajeros puedan identificarlo fácilmente en tus viajes.
-        </p>
-        <div>
-            <a asp-action="Create" class="btn-cargo-plum px-5">Registrar mi primer vehículo</a>
-        </div>
-    </div>
-}
+
+    @if (!Model.Any())
+    {
+        <p class="text-center mt-4 mb-0 fw-semibold">Todavía no tienes ningún coche. Añade uno para poder publicar viajes.</p>
+    }
+</div>

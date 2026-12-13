@@ -1,0 +1,155 @@
+@model CarGo.Web.ViewModels.VehiculoViewModel
+@*
+    Formulario compartido por Crear y Editar (mockup "Crear / Editar coche").
+    Izquierda: la tarjeta morada del coche. Derecha: la ficha técnica.
+    En móvil van una debajo de la otra.
+*@
+@{
+    var esAdmin = User.IsInRole("Admin");
+    var esEdicion = (ViewData["Accion"] as string) == "Edit";
+    var anyoMax = DateTime.Today.Year + 1;
+    var combustibles = new[] { "Gasolina", "Diésel", "Híbrido", "Híbrido enchufable", "Eléctrico", "GLP" };
+}
+
+<div class="cg-form-grid">
+
+    @* ---------- Tarjeta del coche ---------- *@
+    <section class="cg-panel" aria-label="Datos del coche">
+        <span class="cg-notch" aria-hidden="true"></span>
+
+        <div class="cg-car-top">
+            <div class="form-check form-switch m-0 d-flex align-items-center gap-2">
+                <input asp-for="EsPrincipal" class="form-check-input cg-switch" style="width:2.6rem;height:1.4rem" role="switch" />
+                <label asp-for="EsPrincipal" class="form-check-label cg-principal">Principal</label>
+            </div>
+        </div>
+
+        <label asp-for="MarcaModelo" class="visually-hidden">Marca y modelo</label>
+        <input asp-for="MarcaModelo" class="cg-name-input" placeholder="Marca y modelo (ej. Seat Ibiza)" autocomplete="off" />
+        <span asp-validation-for="MarcaModelo" class="d-block text-center small text-warning"></span>
+
+        <div class="text-center mt-2">
+            <label asp-for="Matricula" class="visually-hidden">Matrícula</label>
+            <span class="cg-plate"><input asp-for="Matricula" class="cg-plate-input" placeholder="0000ABC" autocomplete="off" /></span>
+            <span asp-validation-for="Matricula" class="d-block small text-warning"></span>
+        </div>
+
+        <div class="cg-car-stage">
+            <img id="cgFotoPreview" src="@(Model.FotoUrl ?? "")" alt="Foto del coche" class="cg-car-photo @(Model.FotoUrl == null ? "d-none" : "")" />
+            <div id="cgCochePreview" class="@(Model.FotoUrl == null ? "" : "d-none")">
+                <partial name="_CocheCenital" model="Model.Color" />
+            </div>
+        </div>
+
+        <div class="cg-upload">
+            <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" id="cgFoto" />
+            <label for="cgFoto" class="cg-btn cg-btn--white cg-btn--sm">@await Html.PartialAsync("_CgIcono", "camara") @(Model.FotoUrl == null ? "Añadir foto" : "Cambiar foto")</label>
+        </div>
+        <p class="text-center small mt-1 mb-3 opacity-75">JPG, PNG o WEBP · máx. 5 MB. Sin foto se dibuja el coche con su color.</p>
+
+        <div class="cg-row">
+            @await Html.PartialAsync("_CgIcono", "coche")
+            <label asp-for="NumPlazas" class="cg-row-label">Plazas para pasajeros</label>
+            <div class="cg-stepper">
+                <button type="button" class="cg-step" data-step="-1" data-target="NumPlazas" aria-label="Una plaza menos">@await Html.PartialAsync("_CgIcono", "abajo")</button>
+                <input asp-for="NumPlazas" type="number" min="1" max="8" class="cg-num" />
+                <button type="button" class="cg-step" data-step="1" data-target="NumPlazas" aria-label="Una plaza más">@await Html.PartialAsync("_CgIcono", "arriba")</button>
+            </div>
+        </div>
+        <span asp-validation-for="NumPlazas" class="d-block small text-warning"></span>
+
+        <div class="cg-row">
+            @await Html.PartialAsync("_CgIcono", "maleta")
+            <label asp-for="NumMaletas" class="cg-row-label">Maletas</label>
+            <div class="cg-stepper">
+                <button type="button" class="cg-step" data-step="-1" data-target="NumMaletas" aria-label="Una maleta menos">@await Html.PartialAsync("_CgIcono", "abajo")</button>
+                <input asp-for="NumMaletas" type="number" min="0" max="10" class="cg-num" />
+                <button type="button" class="cg-step" data-step="1" data-target="NumMaletas" aria-label="Una maleta más">@await Html.PartialAsync("_CgIcono", "arriba")</button>
+            </div>
+        </div>
+        <span asp-validation-for="NumMaletas" class="d-block small text-warning"></span>
+
+        <div class="cg-row">
+            @await Html.PartialAsync("_CgIcono", "viaje-largo")
+            <label asp-for="AceptaViajesLargos" class="cg-row-label">Viajes largos</label>
+            <div class="form-check form-switch m-0">
+                <input asp-for="AceptaViajesLargos" class="form-check-input cg-switch" role="switch" />
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Ficha técnica ---------- *@
+    <section class="cg-panel cg-panel--light" aria-labelledby="tituloFicha">
+        <span class="cg-notch" aria-hidden="true"></span>
+        <h2 class="cg-panel-title" id="tituloFicha">Ficha técnica</h2>
+        <span class="cg-panel-sub">Lo que verán los pasajeros antes de reservar</span>
+
+        <div class="row g-3 mt-1">
+            <div class="col-6 cg-field">
+                <label asp-for="AnyoFabricacion" class="form-label">Año de fabricación</label>
+                <input asp-for="AnyoFabricacion" type="number" min="1950" max="@anyoMax" class="form-control" placeholder="Ej. 2019" />
+                <span asp-validation-for="AnyoFabricacion" class="text-danger small"></span>
+            </div>
+            <div class="col-6 cg-field">
+                <label asp-for="Kilometraje" class="form-label">Kilómetros</label>
+                <input asp-for="Kilometraje" type="number" min="0" max="2000000" step="1" class="form-control" placeholder="Ej. 85000" />
+                <span asp-validation-for="Kilometraje" class="text-danger small"></span>
+            </div>
+            <div class="col-6 cg-field">
+                <label asp-for="Color" class="form-label">Color</label>
+                <input asp-for="Color" class="form-control" placeholder="Ej. Blanco" list="cgColores" />
+                <datalist id="cgColores">
+                    <option value="Blanco"></option><option value="Negro"></option><option value="Gris"></option>
+                    <option value="Plata"></option><option value="Azul"></option><option value="Rojo"></option>
+                    <option value="Verde"></option><option value="Amarillo"></option><option value="Naranja"></option>
+                    <option value="Marrón"></option><option value="Beige"></option>
+                </datalist>
+                <span asp-validation-for="Color" class="text-danger small"></span>
+            </div>
+            <div class="col-6 cg-field">
+                <label asp-for="Combustible" class="form-label">Combustible</label>
+                <select asp-for="Combustible" class="form-select">
+                    <option value="">Sin indicar</option>
+                    @foreach (var c in combustibles)
+                    {
+                        <option value="@c">@c</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 cg-field">
+                <label asp-for="FechaUltimaRevision" class="form-label">Última revisión / ITV</label>
+                <input asp-for="FechaUltimaRevision" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                <span asp-validation-for="FechaUltimaRevision" class="text-danger small"></span>
+            </div>
+            @if (esAdmin)
+            {
+                <div class="col-12 col-sm-6 cg-field">
+                    <label asp-for="PropietarioId" class="form-label">Propietario</label>
+                    <select asp-for="PropietarioId" asp-items="Model.PropietarioOptions" class="form-select">
+                        <option value="">Selecciona un propietario...</option>
+                    </select>
+                    <span asp-validation-for="PropietarioId" class="text-danger small"></span>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" asp-for="PropietarioId" />
+            }
+            <div class="col-12 cg-field">
+                <label asp-for="HistorialReparaciones" class="form-label">Reparaciones</label>
+                <textarea asp-for="HistorialReparaciones" class="form-control" rows="3" placeholder="Una reparación por línea. Ej.:&#10;Cambio de embrague (2023)&#10;Neumáticos nuevos (2025)"></textarea>
+                <span class="cg-hint">Si el coche no ha tenido reparaciones, déjalo vacío.</span>
+                <span asp-validation-for="HistorialReparaciones" class="text-danger small d-block"></span>
+            </div>
+            <div class="col-12 cg-field">
+                <label asp-for="InformacionAdicional" class="form-label">Información adicional</label>
+                <textarea asp-for="InformacionAdicional" class="form-control" rows="2" placeholder="Aire acondicionado, cargador USB, etiqueta ambiental..."></textarea>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="cg-actions">
+    <a asp-action="@(esEdicion ? "Details" : "Index")" asp-route-id="@(esEdicion ? Model.Id.ToString() : null)" class="cg-btn cg-btn--white">Cancelar</a>
+    <button type="submit" class="cg-btn cg-btn--plum px-5">@(esEdicion ? "Guardar cambios" : "Guardar vehículo")</button>
+</div>

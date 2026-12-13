@@ -80,6 +80,16 @@ ConceptualModel CarGo {
             private matricula : String (1, 1);
             private informacionAdicional : String (0, 1);
             private foto : File (0, 1);
+            private numPlazas : Integer (0, 1);
+            private numMaletas : Integer (0, 1);
+            private aceptaViajesLargos : Boolean (1, 1);
+            private esPrincipal : Boolean (1, 1);
+            private anyoFabricacion : Integer (0, 1);
+            private kilometraje : Integer (0, 1);
+            private color : String (0, 1);
+            private combustible : String (0, 1);
+            private fechaUltimaRevision : TimeStamp (0, 1);
+            private historialReparaciones : String (0, 1);
         }
         
         operations {
@@ -88,6 +98,9 @@ ConceptualModel CarGo {
             public modify::Modifier (p_oid : OID -> Vehiculo, p_marcaModelo : String, p_matricula : String) : Void;
             public readOID::ReadOID (p_oid : OID -> Vehiculo) : Object->Vehiculo;
             public readAll::ReadAll () : List<Object->Vehiculo>;
+            public actualizarFoto::Custom (p_oid : OID -> Vehiculo, p_foto : File) : Void;
+            public actualizarFicha::Custom (p_oid : OID -> Vehiculo, p_numPlazas : Integer, p_numMaletas : Integer, p_aceptaViajesLargos : Boolean, p_anyoFabricacion : Integer, p_kilometraje : Integer, p_color : String, p_combustible : String, p_fechaUltimaRevision : TimeStamp, p_historialReparaciones : String) : Void;
+            public marcarPrincipal::Custom (p_oid : OID -> Vehiculo, p_usuario_oid : OID -> Usuario) : Void;
         }
     };
 

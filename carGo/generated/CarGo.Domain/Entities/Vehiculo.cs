@@ -10,6 +10,16 @@ public partial class Vehiculo
     public virtual string Matricula { get; set; } = string.Empty;
     public virtual string? InformacionAdicional { get; set; }
     public virtual string? Foto { get; set; }
+    public virtual int? NumPlazas { get; set; }
+    public virtual int? NumMaletas { get; set; }
+    public virtual bool AceptaViajesLargos { get; set; }
+    public virtual bool EsPrincipal { get; set; }
+    public virtual int? AnyoFabricacion { get; set; }
+    public virtual int? Kilometraje { get; set; }
+    public virtual string? Color { get; set; }
+    public virtual string? Combustible { get; set; }
+    public virtual DateTime? FechaUltimaRevision { get; set; }
+    public virtual string? HistorialReparaciones { get; set; }
     public virtual Usuario Propietario { get; set; } = null!;
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);
