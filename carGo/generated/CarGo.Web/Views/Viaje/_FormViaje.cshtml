@@ -1,0 +1,139 @@
+@model CarGo.Web.ViewModels.ViajeViewModel
+@using CarGo.Domain.Enums
+@*
+    Formulario compartido de "Crea tu viaje" y "Modifica tu viaje" (mockups).
+    Arriba (o a la izquierda en pantalla grande) el mapa con la ruta; debajo los campos en píldoras verdes.
+    Las coordenadas ya no se escriben a mano: se rellenan al buscar el lugar o al pulsar en el mapa.
+*@
+@{
+    var esEdicion = (ViewData["Accion"] as string) == "Edit";
+    var esAdmin = User.IsInRole("Admin");
+    var sep = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+    var estado = Model.Estado == 0 ? EstadoViaje.Publicado : Model.Estado;
+    var minFecha = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="cg-trip-form" data-decimal="@sep">
+
+    @* ---------- Mapa con la ruta ---------- *@
+    <section class="cg-map-card" aria-label="Mapa del trayecto">
+        <div id="cgMapaViaje" class="cg-map" role="application" aria-label="Mapa: pulsa para colocar la salida o el destino"></div>
+        <div class="cg-map-modes" role="group" aria-label="¿Qué quieres marcar al pulsar en el mapa?">
+            <button type="button" class="cg-mode is-active" data-modo="origen" aria-pressed="true"><span class="cg-dot cg-dot--o">O</span> Salida</button>
+            <button type="button" class="cg-mode" data-modo="destino" aria-pressed="false"><span class="cg-dot cg-dot--d">D</span> Destino</button>
+        </div>
+        <p class="cg-map-info" id="cgRutaInfo" aria-live="polite">Busca la salida y el destino, o pulsa en el mapa para marcarlos.</p>
+    </section>
+
+    @* ---------- Campos ---------- *@
+    <section class="cg-panel cg-panel--light cg-trip-fields" aria-label="Datos del viaje">
+        <span class="cg-notch" aria-hidden="true"></span>
+
+        <input type="hidden" asp-for="OrigenLatitud" asp-format="{0:G}" data-coord="origen-lat" />
+        <input type="hidden" asp-for="OrigenLongitud" asp-format="{0:G}" data-coord="origen-lon" />
+        <input type="hidden" asp-for="DestinoLatitud" asp-format="{0:G}" data-coord="destino-lat" />
+        <input type="hidden" asp-for="DestinoLongitud" asp-format="{0:G}" data-coord="destino-lon" />
+
+        @* Lugar de salida *@
+        <div class="cg-pill">
+            <label asp-for="OrigenCiudad" class="cg-pill-label">Lugar de salida</label>
+            <div class="cg-pill-row">
+                <input asp-for="OrigenCiudad" class="cg-pill-input" placeholder="Ciudad (ej. Alicante)" autocomplete="address-level2" data-buscar="origen" />
+                <button type="button" class="cg-pill-btn" data-buscar-btn="origen" aria-label="Buscar la salida en el mapa" title="Buscar en el mapa">@await Html.PartialAsync("_CgIcono", "lupa")</button>
+            </div>
+            <input asp-for="OrigenDireccion" class="cg-pill-input cg-pill-input--sub" placeholder="Punto de encuentro (calle, estación...)" aria-label="Dirección o punto de encuentro de salida" data-buscar="origen" />
+        </div>
+        <span asp-validation-for="OrigenCiudad" class="cg-error"></span>
+        <span asp-validation-for="OrigenDireccion" class="cg-error"></span>
+
+        @* Destino *@
+        <div class="cg-pill">
+            <label asp-for="DestinoCiudad" class="cg-pill-label">Destino</label>
+            <div class="cg-pill-row">
+                <input asp-for="DestinoCiudad" class="cg-pill-input" placeholder="Ciudad (ej. Valencia)" autocomplete="off" data-buscar="destino" />
+                <button type="button" class="cg-pill-btn" data-buscar-btn="destino" aria-label="Buscar el destino en el mapa" title="Buscar en el mapa">@await Html.PartialAsync("_CgIcono", "lupa")</button>
+            </div>
+            <input asp-for="DestinoDireccion" class="cg-pill-input cg-pill-input--sub" placeholder="Punto de llegada" aria-label="Dirección de llegada" data-buscar="destino" />
+        </div>
+        <span asp-validation-for="DestinoCiudad" class="cg-error"></span>
+        <span asp-validation-for="DestinoDireccion" class="cg-error"></span>
+
+        @* Fecha y hora *@
+        <div class="cg-pill">
+            <label asp-for="FechaHoraSalida" class="cg-pill-label">Fecha y hora de salida</label>
+            <input asp-for="FechaHoraSalida" type="datetime-local" step="60" min="@(esEdicion ? null : minFecha)" asp-format="{0:yyyy-MM-ddTHH:mm}" class="cg-pill-input" />
+        </div>
+        <span asp-validation-for="FechaHoraSalida" class="cg-error"></span>
+
+        @* Mascotas / equipaje: píldora + interruptor *@
+        <div class="cg-pill-pair">
+            <label asp-for="PermiteMascotas" class="cg-pill cg-pill--center">Mascotas</label>
+            <div class="form-check form-switch m-0"><input asp-for="PermiteMascotas" class="form-check-input cg-switch cg-switch--plum" role="switch" /></div>
+        </div>
+        <div class="cg-pill-pair">
+            <label asp-for="PermiteEquipaje" class="cg-pill cg-pill--center">Equipaje</label>
+            <div class="form-check form-switch m-0"><input asp-for="PermiteEquipaje" class="form-check-input cg-switch cg-switch--plum" role="switch" /></div>
+        </div>
+
+        @* Número de plazas: píldora + caja morada *@
+        <div class="cg-pill-pair">
+            <label asp-for="NumPlazasDisponibles" class="cg-pill cg-pill--center">Número de plazas</label>
+            <div class="cg-value-box cg-stepper">
+                <button type="button" class="cg-step" data-step="-1" data-target="NumPlazasDisponibles" aria-label="Una plaza menos">@await Html.PartialAsync("_CgIcono", "abajo")</button>
+                <input asp-for="NumPlazasDisponibles" type="number" min="0" max="8" class="cg-num" />
+                <button type="button" class="cg-step" data-step="1" data-target="NumPlazasDisponibles" aria-label="Una plaza más">@await Html.PartialAsync("_CgIcono", "arriba")</button>
+            </div>
+        </div>
+        <span asp-validation-for="NumPlazasDisponibles" class="cg-error"></span>
+
+        @* Precio por plaza *@
+        <div class="cg-pill-pair">
+            <label asp-for="PrecioCantidad" class="cg-pill cg-pill--center">Precio por plaza</label>
+            <div class="cg-value-box">
+                <input asp-for="PrecioCantidad" type="text" inputmode="decimal" asp-format="{0:0.##}" data-haria-number="true" data-haria-decimal="@sep" class="cg-num cg-num--wide" />
+                <label asp-for="PrecioMoneda" class="visually-hidden">Moneda</label>
+                <select asp-for="PrecioMoneda" asp-items="Html.GetEnumSelectList<EnumMoneda>()" class="cg-currency"></select>
+            </div>
+        </div>
+        <span asp-validation-for="PrecioCantidad" class="cg-error"></span>
+
+        @if (esEdicion)
+        {
+            <div class="cg-pill-pair">
+                <label asp-for="Estado" class="cg-pill cg-pill--center">Estado del viaje</label>
+                <div class="cg-value-box">
+                    <select asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoViaje>()" class="cg-currency cg-currency--wide"></select>
+                </div>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" name="Estado" value="@((int)estado)" />
+        }
+
+        @if (esAdmin)
+        {
+            <div class="cg-pill">
+                <label asp-for="ConductorId" class="cg-pill-label">Conductor</label>
+                <select asp-for="ConductorId" asp-items="Model.ConductorOptions" class="cg-pill-input">
+                    <option value="">Selecciona conductor...</option>
+                </select>
+            </div>
+            <span asp-validation-for="ConductorId" class="cg-error"></span>
+        }
+        else
+        {
+            <input type="hidden" asp-for="ConductorId" />
+        }
+
+        <div class="cg-pill">
+            <label asp-for="Observaciones" class="cg-pill-label">Observaciones (opcional)</label>
+            <textarea asp-for="Observaciones" rows="2" class="cg-pill-input" placeholder="Paradas intermedias, si se puede fumar, música..."></textarea>
+        </div>
+
+        <div class="cg-actions cg-actions--split">
+            <a asp-action="@(esEdicion ? "Details" : "Index")" asp-route-id="@(esEdicion ? Model.Id.ToString() : null)" class="cg-btn cg-btn--danger">Cancelar</a>
+            <button type="submit" class="cg-btn cg-btn--plum px-5">Hecho</button>
+        </div>
+    </section>
+</div>

@@ -1,249 +1,187 @@
 @model CarGo.Web.ViewModels.ViajeBuscarViewModel
 @using System.Text.Json
 
+@*
+    Pantalla "Viajes": buscador (mockup "Página de búsqueda") + lista de resultados + mapa.
+    Escritorio: buscador arriba, lista a la izquierda y mapa a la derecha.
+    Móvil: buscador arriba y un selector Lista / Mapa.
+    Al pasar por una tarjeta (o pulsar "Ver en el mapa") se resalta su ruta.
+*@
 @{
-    ViewData["Title"] = "Mapa de viajes";
+    ViewData["Title"] = "Viajes";
 
     var viajesMapa = Model.Resultados.Select(v => new
     {
         id = v.Id,
-        origenCiudad = v.OrigenCiudad,
-        origenDireccion = v.OrigenDireccion,
-        origenLat = v.OrigenLatitud,
-        origenLon = v.OrigenLongitud,
-        destinoCiudad = v.DestinoCiudad,
-        destinoDireccion = v.DestinoDireccion,
-        destinoLat = v.DestinoLatitud,
-        destinoLon = v.DestinoLongitud,
-        fecha = v.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm"),
+        origen = v.OrigenCiudad,
+        destino = v.DestinoCiudad,
+        oLat = v.OrigenLatitud,
+        oLon = v.OrigenLongitud,
+        dLat = v.DestinoLatitud,
+        dLon = v.DestinoLongitud,
+        fecha = v.FechaHoraSalida.ToString("dd/MM · HH:mm"),
         plazas = v.NumPlazasDisponibles,
-        precio = $"{v.PrecioCantidad:0.00} {v.PrecioMoneda}",
-        conductor = v.ConductorLabel,
-        estado = v.Estado.ToString()
+        precio = $"{v.PrecioCantidad:0.##} {(v.PrecioMoneda == CarGo.Domain.Enums.EnumMoneda.USD ? "$" : "€")}"
     });
     var viajesJson = JsonSerializer.Serialize(viajesMapa);
+
+    var hayFiltrosExtra = Model.PrecioMinimo.HasValue || Model.PrecioMaximo.HasValue || Model.PlazasMinimas.HasValue
+                          || Model.PermiteMascotas || Model.PermiteEquipaje || Model.FechaHasta.HasValue;
+    var hayBusqueda = hayFiltrosExtra || !string.IsNullOrWhiteSpace(Model.Origen) || !string.IsNullOrWhiteSpace(Model.Destino) || Model.FechaDesde.HasValue;
+    var total = Model.Resultados.Count;
 }
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-<style>
-    /* Anula el .container y los paddings de _Layout.cshtml solo en esta página */
-    main.container {
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    /* Oculta el footer para que no cree scroll innecesario debajo del mapa */
-    footer {
-        display: none !important;
-    }
-
-    .cargo-explore-wrapper {
-        position: relative;
-        width: 100vw;
-        /* Ocupa todo el alto menos la topbar (~52px). El dock flota encima por abajo */
-        height: calc(100dvh - 52px);
-        overflow: hidden;
-    }
-
-    #cargo-explore-map {
-        width: 100%;
-        height: 100%;
-        z-index: 1;
-    }
-
-    .cargo-explore-top {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        right: 14px;
-        z-index: 1000;
-        max-width: 680px;
-        margin: 0 auto;
-    }
-
-    .cargo-legend-pill {
-        position: absolute;
-        /* Subido a 92px para que quede justo encima de tu .cargo-dock inferior */
-        bottom: 92px;
-        left: 14px;
-        z-index: 1000;
-        background: rgba(255, 255, 255, 0.96);
-        border: 1.5px solid var(--cargo-plum);
-        border-radius: 999px;
-        padding: 5px 14px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--cargo-plum);
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .dot-origen {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background-color: var(--cargo-olive);
-        border: 2px solid #ffffff;
-        box-shadow: 0 0 0 1.5px var(--cargo-plum);
-    }
-
-    .dot-destino {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background-color: var(--cargo-plum);
-        border: 2px solid #ffffff;
-        box-shadow: 0 0 0 1.5px var(--cargo-olive);
-    }
-</style>
-
-<div class="cargo-explore-wrapper">
-    <div id="cargo-explore-map"></div>
-
-    <!-- Barra superior flotante con filtros -->
-    <div class="cargo-explore-top">
-        <div class="bg-white rounded-pill shadow px-3 py-2 d-flex align-items-center justify-content-between gap-2 border border-dark">
-            <span class="fw-bold small ps-2" style="color: var(--cargo-plum);">
-                @Model.Resultados.Count @(Model.Resultados.Count == 1 ? "viaje publicado" : "viajes publicados")
-            </span>
-            <div class="d-flex gap-2">
-                <button type="button"
-                        class="btn btn-sm rounded-pill fw-semibold px-3 bg-cargo-olive"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#filtrosMapaCollapse">
-                    Filtrar
-                </button>
-                <a asp-action="Create"
-                   class="btn btn-sm rounded-pill fw-semibold px-3 bg-cargo-plum">
-                    + Publicar
-                </a>
-            </div>
+<div class="cg-page cg-page--explore">
+    <div class="cg-head">
+        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <div class="cg-head-text">
+            <h1 class="cg-head-title">Buscar viaje</h1>
+            <p class="cg-head-sub">Elige de dónde sales, a dónde vas y cuándo. Los resultados salen en la lista y en el mapa.</p>
         </div>
-
-        <!-- Panel desplegable de filtros sobre el mapa -->
-        <div class="collapse @(!ViewData.ModelState.IsValid ? "show" : "") mt-2" id="filtrosMapaCollapse">
-            <div class="bg-white rounded-4 shadow p-3 border border-dark">
-                <div asp-validation-summary="All" class="alert alert-danger py-2 small mb-2" role="alert"></div>
-                <form asp-action="Index" method="get" class="row g-2">
-                    <div class="col-6">
-                        <input asp-for="Origen" class="form-control form-control-sm" placeholder="Origen (Ej. Alicante)" />
-                    </div>
-                    <div class="col-6">
-                        <input asp-for="Destino" class="form-control form-control-sm" placeholder="Destino (Ej. Valencia)" />
-                    </div>
-                    <div class="col-6">
-                        <label asp-for="FechaDesde" class="form-label small mb-0 text-muted">Desde</label>
-                        <input asp-for="FechaDesde" type="datetime-local" class="form-control form-control-sm" />
-                    </div>
-                    <div class="col-6">
-                        <label asp-for="FechaHasta" class="form-label small mb-0 text-muted">Hasta</label>
-                        <input asp-for="FechaHasta" type="datetime-local" class="form-control form-control-sm" />
-                    </div>
-                    <div class="col-4">
-                        <input asp-for="PrecioMinimo" type="number" step="0.01" min="0" class="form-control form-control-sm" placeholder="Precio mín." />
-                    </div>
-                    <div class="col-4">
-                        <input asp-for="PrecioMaximo" type="number" step="0.01" min="0" class="form-control form-control-sm" placeholder="Precio máx." />
-                    </div>
-                    <div class="col-4">
-                        <input asp-for="PlazasMinimas" type="number" min="1" class="form-control form-control-sm" placeholder="Plazas mín." />
-                    </div>
-                    <div class="col-12 d-flex justify-content-end gap-2 pt-1">
-                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Limpiar</a>
-                        <button type="submit" class="btn btn-sm rounded-pill px-3 bg-cargo-plum">Aplicar</button>
-                    </div>
-                </form>
-            </div>
+        <div class="cg-head-actions">
+            <a asp-action="Create" class="cg-btn cg-btn--plum">+ Publicar viaje</a>
         </div>
     </div>
 
-    <!-- Leyenda inferior -->
-    <div class="cargo-legend-pill">
-        <span><i class="dot-origen me-1"></i>Origen</span>
-        <span><i class="dot-destino me-1"></i>Destino</span>
+    @* ---------- Buscador ---------- *@
+    <section class="cg-panel cg-search" aria-label="Buscador de viajes">
+        <span class="cg-notch" aria-hidden="true"></span>
+        <div asp-validation-summary="All" class="alert alert-danger py-2 small mb-2 rounded-4" role="alert"></div>
+
+        <form asp-action="Index" method="get" class="cg-search-form">
+            <div class="cg-search-places">
+                <div class="cg-search-field">
+                    <span class="cg-search-icon">@await Html.PartialAsync("_CgIcono", "pin")</span>
+                    <label asp-for="Origen" class="visually-hidden">Lugar de origen</label>
+                    <input asp-for="Origen" class="cg-search-input" placeholder="Introduce lugar de origen" autocomplete="off" />
+                </div>
+                <button type="button" class="cg-swap" id="cgSwap" aria-label="Intercambiar origen y destino" title="Intercambiar">⇅</button>
+                <div class="cg-search-field">
+                    <span class="cg-search-icon">@await Html.PartialAsync("_CgIcono", "pin")</span>
+                    <label asp-for="Destino" class="visually-hidden">Lugar de destino</label>
+                    <input asp-for="Destino" class="cg-search-input" placeholder="Introduce lugar de destino" autocomplete="off" />
+                </div>
+            </div>
+
+            <div class="cg-search-field cg-search-field--date">
+                <span class="cg-search-icon">@await Html.PartialAsync("_CgIcono", "reloj")</span>
+                <label asp-for="FechaDesde" class="visually-hidden">Desde (fecha y hora)</label>
+                <input asp-for="FechaDesde" type="datetime-local" class="cg-search-input" />
+            </div>
+
+            <div class="cg-search-buttons">
+                <button type="button" class="cg-btn cg-btn--white cg-btn--sm" data-bs-toggle="collapse" data-bs-target="#cgMasFiltros"
+                        aria-expanded="@(hayFiltrosExtra ? "true" : "false")" aria-controls="cgMasFiltros">Más filtros</button>
+                <button type="submit" class="cg-btn cg-btn--olive">@await Html.PartialAsync("_CgIcono", "lupa") Buscar viaje</button>
+            </div>
+
+            <div class="collapse cg-more @(hayFiltrosExtra ? "show" : "")" id="cgMasFiltros">
+                <div class="cg-more-grid">
+                    <div class="cg-field">
+                        <label asp-for="FechaHasta" class="form-label">Hasta</label>
+                        <input asp-for="FechaHasta" type="datetime-local" class="form-control" />
+                    </div>
+                    <div class="cg-field">
+                        <label asp-for="PrecioMinimo" class="form-label">Precio mín. (€)</label>
+                        <input asp-for="PrecioMinimo" type="number" step="0.5" min="0" class="form-control" />
+                    </div>
+                    <div class="cg-field">
+                        <label asp-for="PrecioMaximo" class="form-label">Precio máx. (€)</label>
+                        <input asp-for="PrecioMaximo" type="number" step="0.5" min="0" class="form-control" />
+                    </div>
+                    <div class="cg-field">
+                        <label asp-for="PlazasMinimas" class="form-label">Plazas mínimas</label>
+                        <input asp-for="PlazasMinimas" type="number" min="1" max="8" class="form-control" />
+                    </div>
+                    <div class="form-check form-switch d-flex align-items-center gap-2 m-0">
+                        <input asp-for="PermiteMascotas" class="form-check-input cg-switch" role="switch" />
+                        <label asp-for="PermiteMascotas" class="form-check-label fw-semibold">Con mascotas</label>
+                    </div>
+                    <div class="form-check form-switch d-flex align-items-center gap-2 m-0">
+                        <input asp-for="PermiteEquipaje" class="form-check-input cg-switch" role="switch" />
+                        <label asp-for="PermiteEquipaje" class="form-check-label fw-semibold">Con equipaje</label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    @* ---------- Resultados: lista + mapa ---------- *@
+    <div class="cg-results-head">
+        <h2 class="cg-results-title" id="tituloResultados">
+            @(hayBusqueda ? "Resultados" : "Viajes publicados") <span class="cg-count">@total</span>
+        </h2>
+        @if (hayBusqueda)
+        {
+            <a asp-action="Index" class="cg-clear">Quitar filtros</a>
+        }
+        <div class="cg-view-toggle" role="group" aria-label="Ver resultados como">
+            <button type="button" class="is-active" data-vista="lista" aria-pressed="true">Lista</button>
+            <button type="button" data-vista="mapa" aria-pressed="false">Mapa</button>
+        </div>
+    </div>
+
+    <div class="cg-explore" data-vista-actual="lista">
+        <section class="cg-results" aria-labelledby="tituloResultados">
+            @if (total == 0)
+            {
+                <div class="cg-panel cg-panel--light text-center">
+                    <span class="cg-notch" aria-hidden="true"></span>
+                    <p class="fw-semibold mb-2">No hay viajes que coincidan con tu búsqueda.</p>
+                    <p class="small text-body-secondary mb-3">Prueba con otra fecha o quita algún filtro.</p>
+                    <a asp-action="Index" class="cg-btn cg-btn--plum cg-btn--sm">Ver todos los viajes</a>
+                </div>
+            }
+            else
+            {
+                <ul class="cg-result-list">
+                    @foreach (var v in Model.Resultados)
+                    {
+                        <li class="cg-result" data-viaje="@v.Id" tabindex="-1">
+                            <div class="cg-result-price">
+                                @await Html.PartialAsync("_CgIcono", "coche")
+                                <span>@($"{v.PrecioCantidad:0.##}") @(v.PrecioMoneda == CarGo.Domain.Enums.EnumMoneda.USD ? "$" : "€")</span>
+                            </div>
+                            <div class="cg-result-body">
+                                <h3 class="cg-result-route">@v.OrigenCiudad → @v.DestinoCiudad</h3>
+                                <p class="cg-result-meta">
+                                    @v.FechaHoraSalida.ToString("ddd dd/MM · HH:mm") ·
+                                    <strong>@v.NumPlazasDisponibles @(v.NumPlazasDisponibles == 1 ? "plaza libre" : "plazas libres")</strong>
+                                </p>
+                                <p class="cg-result-meta">
+                                    Conductor: <span class="cg-result-driver">@v.ConductorLabel</span>
+                                    @if (v.PermiteMascotas) { <span class="cg-chip cg-chip--ok ms-1">Mascotas ✓</span> }
+                                    @if (v.PermiteEquipaje) { <span class="cg-chip cg-chip--ok ms-1">Equipaje ✓</span> }
+                                </p>
+                                <div class="cg-result-actions">
+                                    <button type="button" class="cg-link-btn" data-ver-mapa="@v.Id">@await Html.PartialAsync("_CgIcono", "pin") Ver en el mapa</button>
+                                    <a asp-action="Details" asp-route-id="@v.Id" class="cg-btn cg-btn--plum cg-btn--sm">Ver viaje</a>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="cg-map-side" aria-label="Mapa de los viajes">
+            <div class="cg-map-card">
+                <div id="cgMapaExplorar" class="cg-map cg-map--explore"></div>
+                <div class="cg-map-legend" aria-hidden="true">
+                    <span><span class="cg-dot cg-dot--o">O</span> Origen</span>
+                    <span><span class="cg-dot cg-dot--d">D</span> Destino</span>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-    document.addEventListener("DOMContentLoaded", async function () {
-        const viajes = @Html.Raw(viajesJson);
-        const map = L.map('cargo-explore-map', { zoomControl: false }).setView([38.3452, -0.4810], 8);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
-
-        // Recalcula el tamaño completo del mapa tras renderizar
-        setTimeout(() => map.invalidateSize(), 100);
-
-        const iconOrigen = L.divIcon({
-            html: '<div style="background:#9ab14c;color:#fff;border:2.5px solid #3d2138;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,.35);">O</div>',
-            className: '',
-            iconSize: [28, 28]
-        });
-
-        const iconDestino = L.divIcon({
-            html: '<div style="background:#3d2138;color:#fff;border:2.5px solid #9ab14c;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,.35);">D</div>',
-            className: '',
-            iconSize: [28, 28]
-        });
-
-        const cacheGeo = {};
-        async function geocodificar(ciudad) {
-            if (!ciudad) return null;
-            if (cacheGeo[ciudad]) return cacheGeo[ciudad];
-            try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(ciudad + ', Spain')}`);
-                const data = await res.json();
-                if (data && data.length > 0) {
-                    cacheGeo[ciudad] = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-                    return cacheGeo[ciudad];
-                }
-            } catch (e) { }
-            return null;
-        }
-
-        const todosLosPuntos = [];
-
-        for (const v of viajes) {
-            let pOrigen = (v.origenLat !== 0 || v.origenLon !== 0) ? [v.origenLat, v.origenLon] : await geocodificar(v.origenCiudad);
-            let pDestino = (v.destinoLat !== 0 || v.destinoLon !== 0) ? [v.destinoLat, v.destinoLon] : await geocodificar(v.destinoCiudad);
-
-            const popupHtml = `
-                <div style="min-width:190px;">
-                    <strong style="color:#3d2138;">${v.origenCiudad} &rarr; ${v.destinoCiudad}</strong>
-                    <div class="small text-muted mb-1">${v.fecha} · ${v.plazas} plazas</div>
-                    <div class="fw-bold mb-2" style="color:#9ab14c;">${v.precio}</div>
-                    <a href="/Viaje/Details/${v.id}" class="btn btn-sm w-100 rounded-pill text-white" style="background:#3d2138;">
-                        Ver viaje
-                    </a>
-                </div>
-            `;
-
-            if (pOrigen) {
-                L.marker(pOrigen, { icon: iconOrigen }).addTo(map).bindPopup(`<b>Origen:</b> ${v.origenDireccion}<br>${popupHtml}`);
-                todosLosPuntos.push(pOrigen);
-            }
-            if (pDestino) {
-                L.marker(pDestino, { icon: iconDestino }).addTo(map).bindPopup(`<b>Destino:</b> ${v.destinoDireccion}<br>${popupHtml}`);
-                todosLosPuntos.push(pDestino);
-            }
-            if (pOrigen && pDestino) {
-                L.polyline([pOrigen, pDestino], { color: '#3d2138', weight: 3, opacity: 0.55, dashArray: '6, 6' }).addTo(map);
-            }
-        }
-
-        if (todosLosPuntos.length > 0) {
-            map.fitBounds(L.latLngBounds(todosLosPuntos), { padding: [50, 50] });
-        }
-    });
-</script>
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        window.cargoViajes = @Html.Raw(viajesJson);
+    </script>
+    <script src="~/js/cargo-explorar.js" asp-append-version="true"></script>
+}
