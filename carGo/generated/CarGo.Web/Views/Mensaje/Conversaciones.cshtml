@@ -1,37 +1,300 @@
-@model IEnumerable<ConversacionItemViewModel>
+@model MisMensajesViewModel
 @{
     ViewData["Title"] = "Mis mensajes";
-    var conversaciones = Model.ToList();
+    var chat = Model.Chat;
+    var reserva = Model.Reserva;
+    string? autorAnterior = null;
 
+    // Hora en la lista: "14:05" si es de hoy, "12/12" si es de otro día
     string Hora(DateTime? fecha) =>
         fecha is null ? "" : fecha.Value.Date == DateTime.Today ? fecha.Value.ToString("HH:mm") : fecha.Value.ToString("dd/MM");
+
+    // Al cambiar de filtro se mantiene abierto el mismo chat
+    int? chatAbierto = Model.ChatElegido ? chat?.ViajeId : null;
+
+    // Coordenadas del mapa con punto decimal (en español saldrían con coma y JavaScript no las entiende)
+    var ci = System.Globalization.CultureInfo.InvariantCulture;
+    string origenLat = reserva?.OrigenLat.ToString(ci) ?? "0";
+    string origenLng = reserva?.OrigenLng.ToString(ci) ?? "0";
+    string destinoLat = reserva?.DestinoLat.ToString(ci) ?? "0";
+    string destinoLng = reserva?.DestinoLng.ToString(ci) ?? "0";
+
+    string subtituloReserva = reserva?.EsConductor == true
+        ? "Consulta la información básica de tu viaje aquí."
+        : "Consulta la información básica sobre tu reserva aquí.";
 }
 
-<div class="cargo-screen cargo-screen--plum">
-    <h1 class="cargo-title-box" style="max-width: 240px; margin-inline: auto; margin-bottom: 1.5rem;">Mis mensajes</h1>
+@* Estilos de esta pantalla y del mapa de la tarjeta "Reserva" *@
+<link rel="stylesheet" href="~/css/cargo-mensajes.css" asp-append-version="true" />
+@if (reserva?.TieneMapa == true)
+{
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+}
 
-    @if (conversaciones.Count == 0)
-    {
-        <div class="cargo-conv-empty">
-            <p class="fw-semibold mb-1">Todavía no tienes conversaciones</p>
-            <p class="small mb-0">El chat de un viaje se abre cuando el conductor acepta tu solicitud de reserva.</p>
-        </div>
-    }
-    else
-    {
-        <div class="cargo-conv-list">
-            @foreach (var item in conversaciones)
+<div class="cm-page @(Model.ChatElegido ? "cm-page--chat-abierto" : "")">
+
+    <div class="cm-top">
+        <h1 class="cm-title">Chats</h1>
+        <nav class="cm-filtros" aria-label="Filtrar chats">
+            <a asp-action="Conversaciones" asp-route-filtro="todos" asp-route-viajeId="@chatAbierto"
+               class="cm-filtro @(Model.Filtro == "todos" ? "is-activo" : "")">Todos</a>
+            <a asp-action="Conversaciones" asp-route-filtro="noleidos" asp-route-viajeId="@chatAbierto"
+               class="cm-filtro @(Model.Filtro == "noleidos" ? "is-activo" : "")">No leídos</a>
+            <a asp-action="Conversaciones" asp-route-filtro="leidos" asp-route-viajeId="@chatAbierto"
+               class="cm-filtro @(Model.Filtro == "leidos" ? "is-activo" : "")">Leídos</a>
+        </nav>
+    </div>
+
+    <div class="cm-grid">
+
+        @* ===================== 1. Lista de chats ===================== *@
+        <section class="cm-panel cm-lista" aria-label="Lista de chats">
+            @if (!Model.TieneChats)
             {
-                <a asp-action="Chat" asp-route-viajeId="@item.ViajeId"
-                   class="cargo-conv-card @(item.SinLeer ? "cargo-conv-card--unread" : "")">
-                    <partial name="_CargoAvatar" model="@(new CargoAvatarModel(item.AvatarUrl, 52))" />
-                    <div class="cargo-conv-body">
-                        <p class="cargo-conv-title">@item.Titulo</p>
-                        <p class="cargo-conv-preview">@item.VistaPrevia</p>
-                    </div>
-                    <span class="cargo-conv-time">@Hora(item.UltimoEnvio)</span>
-                </a>
+                <div class="cm-vacio">
+                    <p class="fw-semibold mb-1">Todavía no tienes conversaciones</p>
+                    <p class="small mb-0">El chat de un viaje se abre cuando el conductor acepta tu solicitud de reserva.</p>
+                </div>
             }
-        </div>
-    }
+            else if (Model.Conversaciones.Count == 0)
+            {
+                <div class="cm-vacio">
+                    <p class="small mb-0">No hay chats en este filtro.</p>
+                </div>
+            }
+            else
+            {
+                foreach (var item in Model.Conversaciones)
+                {
+                    var abierto = chat?.ViajeId == item.ViajeId;
+                    <a asp-action="Conversaciones" asp-route-viajeId="@item.ViajeId" asp-route-filtro="@Model.Filtro"
+                       class="cm-conv @(abierto ? "is-abierto" : "") @(item.SinLeer ? "is-sin-leer" : "")"
+                       aria-current="@(abierto ? "true" : null)">
+                        <span class="cm-avatares">
+                            @if (item.Avatares.Count == 0)
+                            {
+                                <partial name="_CargoAvatar" model="@(new CargoAvatarModel(null, 34))" />
+                            }
+                            @foreach (var url in item.Avatares)
+                            {
+                                <partial name="_CargoAvatar" model="@(new CargoAvatarModel(url, 34))" />
+                            }
+                        </span>
+                        <span class="cm-conv-texto">
+                            <span class="cm-conv-titulo">@item.Titulo</span>
+                            <span class="cm-conv-preview">@item.VistaPrevia</span>
+                        </span>
+                        <span class="cm-conv-meta">
+                            <span class="cm-conv-hora">@Hora(item.UltimoEnvio)</span>
+                            @if (item.SinLeer)
+                            {
+                                <span class="cm-punto" title="Sin leer"><span class="visually-hidden">Sin leer</span></span>
+                            }
+                        </span>
+                    </a>
+                }
+            }
+        </section>
+
+        @* ===================== 2. Chat abierto ===================== *@
+        <section class="cm-panel cm-chat" aria-label="Chat">
+            @if (chat is null)
+            {
+                <div class="cm-chat-nada">
+                    <p class="mb-0">Cuando tengas un chat, aparecerá aquí.</p>
+                </div>
+            }
+            else
+            {
+                <header class="cm-chat-head">
+                    @* En móvil, flecha para volver a la lista *@
+                    <a asp-action="Conversaciones" asp-route-filtro="@Model.Filtro" class="cm-volver" aria-label="Volver a la lista de chats">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+                    </a>
+                    <span class="cm-avatares cm-avatares--sm">
+                        @if (chat.Avatares.Count == 0)
+                        {
+                            <partial name="_CargoAvatar" model="@(new CargoAvatarModel(null, 28))" />
+                        }
+                        @foreach (var url in chat.Avatares)
+                        {
+                            <partial name="_CargoAvatar" model="@(new CargoAvatarModel(url, 28))" />
+                        }
+                    </span>
+                    <span class="cm-chat-head-texto">
+                        <span class="cm-chat-titulo">@chat.Titulo</span>
+                        <span class="cm-chat-sub">@chat.Participantes</span>
+                    </span>
+                </header>
+
+                <div class="cm-feed" id="cmFeed" aria-live="polite">
+                    @if (chat.Mensajes.Count == 0)
+                    {
+                        <p class="cm-feed-vacio">Todavía no hay mensajes.<br />Escribe el primero para coordinar el viaje.</p>
+                    }
+
+                    @foreach (var m in chat.Mensajes)
+                    {
+                        // El nombre del autor solo aparece cuando cambia de persona
+                        var mostrarAutor = !m.EsMio && autorAnterior != m.RemitenteNombre;
+                        autorAnterior = m.EsMio ? "__yo__" : m.RemitenteNombre;
+
+                        <div class="cm-msg @(m.EsMio ? "cm-msg--mio" : "cm-msg--otro")">
+                            @if (mostrarAutor)
+                            {
+                                <span class="cm-msg-autor">
+                                    @m.RemitenteNombre
+                                    @if (m.RemitenteEsConductor)
+                                    {
+                                        <em>(conductor)</em>
+                                    }
+                                </span>
+                            }
+                            <div class="cm-burbuja">@m.Contenido</div>
+                            <span class="cm-msg-hora">@m.FechaHora.ToString("HH:mm")</span>
+                        </div>
+                    }
+                </div>
+
+                if (!chat.PuedeEscribir)
+                {
+                    <p class="cm-solo-lectura">Este viaje está cancelado: el chat es de solo lectura.</p>
+                }
+                else
+                {
+                    <form asp-action="EnviarAlChat" method="post" class="cm-escribir" autocomplete="off">
+                        <input type="hidden" name="viajeId" value="@chat.ViajeId" />
+                        <span class="cm-escribir-mas" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                        </span>
+                        <input type="text" name="contenido" class="cm-escribir-input" placeholder="Escribe un mensaje"
+                               aria-label="Escribe un mensaje" maxlength="1000" pattern=".*\S.*" required />
+                        <button type="submit" class="cm-enviar" aria-label="Enviar mensaje">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                        </button>
+                    </form>
+                }
+            }
+        </section>
+
+        @* ===================== 3. Tarjeta "Reserva" ===================== *@
+        @if (reserva is not null)
+        {
+            <aside class="cm-panel cm-reserva" aria-label="@(reserva.EsConductor ? "Tu viaje" : "Tu reserva")">
+                <a asp-controller="Viaje" asp-action="Details" asp-route-id="@reserva.ViajeId" asp-route-verRecorrido="true"
+                   class="cm-reserva-mas" aria-label="Ver el recorrido del viaje" title="Ver el recorrido del viaje">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+                </a>
+
+                <h2 class="cm-reserva-titulo">@(reserva.EsConductor ? "Tu viaje" : "Reserva")</h2>
+                <p class="cm-reserva-sub">@subtituloReserva</p>
+
+                @if (reserva.TieneMapa)
+                {
+                    <div class="cm-mapa" id="cmMapa" role="img" aria-label="Mapa del recorrido de @reserva.OrigenCiudad a @reserva.DestinoCiudad"></div>
+                }
+                else
+                {
+                    <div class="cm-mapa cm-mapa--sin">Mapa no disponible</div>
+                }
+
+                <h3 class="cm-reserva-viaje">@reserva.Titulo</h3>
+                <p class="cm-reserva-dato">
+                    <strong>Plazas reservadas:</strong> @reserva.PlazasReservadas
+                    @if (reserva.EsConductor)
+                    {
+                        <span class="cm-reserva-nota">(entre todos los pasajeros)</span>
+                    }
+                </p>
+                <p class="cm-reserva-dato">
+                    <strong>Fecha y hora:</strong> @reserva.FechaHoraSalida.ToString("dd/MM/yyyy") a las @reserva.FechaHoraSalida.ToString("HH:mm")
+                </p>
+
+                <div class="cm-etiquetas">
+                    <span class="cm-etiqueta @(reserva.PermiteMascotas ? "" : "is-no")">
+                        Mascotas
+                        @if (reserva.PermiteMascotas)
+                        {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            <span class="visually-hidden">: sí</span>
+                        }
+                        else
+                        {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            <span class="visually-hidden">: no</span>
+                        }
+                    </span>
+                    <span class="cm-etiqueta @(reserva.PermiteEquipaje ? "" : "is-no")">
+                        Equipaje
+                        @if (reserva.PermiteEquipaje)
+                        {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            <span class="visually-hidden">: sí</span>
+                        }
+                        else
+                        {
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            <span class="visually-hidden">: no</span>
+                        }
+                    </span>
+                </div>
+
+                @* El pasajero ve su reserva; el conductor, la ficha del viaje *@
+                @if (!reserva.EsConductor && reserva.ReservaId is int reservaId)
+                {
+                    <a asp-controller="Reserva" asp-action="Details" asp-route-id="@reservaId" class="cm-ver-detalles">Ver Detalles</a>
+                }
+                else
+                {
+                    <a asp-controller="Viaje" asp-action="Details" asp-route-id="@reserva.ViajeId" class="cm-ver-detalles">Ver Detalles</a>
+                }
+            </aside>
+        }
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        // El chat se abre mostrando el último mensaje
+        (function () {
+            var feed = document.getElementById('cmFeed');
+            if (feed) { feed.scrollTop = feed.scrollHeight; }
+        })();
+    </script>
+
+    @if (reserva?.TieneMapa == true)
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+        <script>
+            // Mapa de la tarjeta "Reserva": origen, destino y una línea discontinua entre los dos
+            (function () {
+                if (typeof L === 'undefined') { return; }   // sin conexión a internet no se carga Leaflet
+
+                var origen = [@origenLat, @origenLng];
+                var destino = [@destinoLat, @destinoLng];
+
+                var mapa = L.map('cmMapa', { zoomControl: false, attributionControl: true });
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(mapa);
+
+                // Chincheta morada (la de origen con el centro blanco y la de destino verde)
+                function chincheta(color) {
+                    return L.divIcon({
+                        className: 'cm-pin',
+                        html: '<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 37s12-12.2 12-21.5A12 12 0 0 0 3 15.5C3 24.8 15 37 15 37z" fill="' + color + '" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="4.5" fill="#fff"/></svg>',
+                        iconSize: [30, 38],
+                        iconAnchor: [15, 37]
+                    });
+                }
+
+                L.marker(origen, { icon: chincheta('#4a2540'), title: 'Origen' }).addTo(mapa);
+                L.marker(destino, { icon: chincheta('#9ab14c'), title: 'Destino' }).addTo(mapa);
+                L.polyline([origen, destino], { color: '#3d2138', weight: 4, dashArray: '10 8' }).addTo(mapa);
+
+                mapa.fitBounds([origen, destino], { padding: [28, 28], maxZoom: 13 });
+            })();
+        </script>
+    }
+}

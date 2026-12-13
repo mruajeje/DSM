@@ -15,6 +15,9 @@ public sealed class ConversacionItemViewModel
     public DateTime? UltimoEnvio { get; set; }
     public string? AvatarUrl { get; set; }
 
+    /// <summary>Avatares de las otras personas del chat (máximo 3), para los círculos superpuestos del mockup.</summary>
+    public List<string?> Avatares { get; set; } = new();
+
     /// <summary>True si el último mensaje es de otra persona y no se ha abierto el chat desde entonces.</summary>
     public bool SinLeer { get; set; }
 }
@@ -39,6 +42,57 @@ public sealed class ChatViewModel
 
     /// <summary>False si el viaje está cancelado: el chat se puede leer pero no escribir.</summary>
     public bool PuedeEscribir { get; set; } = true;
+
+    /// <summary>Quién más está en el chat, p. ej. "Pasajero y tú" o "Conductor, 2 pasajeros y tú".</summary>
+    public string Participantes { get; set; } = string.Empty;
+
+    /// <summary>Avatares de las otras personas del chat (máximo 3).</summary>
+    public List<string?> Avatares { get; set; } = new();
+}
+
+/// <summary>Tarjeta "Reserva" de la derecha en la pantalla de mensajes (escritorio).</summary>
+public sealed class ReservaChatViewModel
+{
+    /// <summary>True si quien mira es el conductor: la tarjeta resume el viaje en vez de su reserva.</summary>
+    public bool EsConductor { get; set; }
+    public int ViajeId { get; set; }
+    public int? ReservaId { get; set; }
+    public string Titulo { get; set; } = string.Empty;
+    public int PlazasReservadas { get; set; }
+    public DateTime FechaHoraSalida { get; set; }
+    public bool PermiteMascotas { get; set; }
+    public bool PermiteEquipaje { get; set; }
+    public string OrigenCiudad { get; set; } = string.Empty;
+    public string DestinoCiudad { get; set; } = string.Empty;
+    public double OrigenLat { get; set; }
+    public double OrigenLng { get; set; }
+    public double DestinoLat { get; set; }
+    public double DestinoLng { get; set; }
+
+    /// <summary>Solo se dibuja el mapa si el viaje tiene coordenadas de origen y destino.</summary>
+    public bool TieneMapa => (OrigenLat != 0 || OrigenLng != 0) && (DestinoLat != 0 || DestinoLng != 0);
+}
+
+/// <summary>Pantalla "Mis mensajes": lista de chats + chat abierto + tarjeta de la reserva.</summary>
+public sealed class MisMensajesViewModel
+{
+    /// <summary>Chats que se muestran (ya filtrados).</summary>
+    public List<ConversacionItemViewModel> Conversaciones { get; set; } = new();
+
+    /// <summary>"todos", "noleidos" o "leidos".</summary>
+    public string Filtro { get; set; } = "todos";
+
+    /// <summary>Chat abierto en el centro (null si el usuario no tiene chats).</summary>
+    public ChatViewModel? Chat { get; set; }
+
+    /// <summary>Tarjeta de la derecha con los datos de la reserva o del viaje.</summary>
+    public ReservaChatViewModel? Reserva { get; set; }
+
+    /// <summary>True si el usuario ha elegido un chat (en móvil se muestra el chat en vez de la lista).</summary>
+    public bool ChatElegido { get; set; }
+
+    /// <summary>True si el usuario tiene algún chat, aunque el filtro actual no muestre ninguno.</summary>
+    public bool TieneChats { get; set; }
 }
 
 public sealed class ReservarViewModel
