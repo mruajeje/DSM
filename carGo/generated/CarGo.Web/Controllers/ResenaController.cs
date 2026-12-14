@@ -264,23 +264,30 @@ public partial class ResenaController : Controller
     }
     /*PROTECTED REGION END*/
 
-    /*PROTECTED REGION ID(ResenaController_method_LoadFormOptionsAsync_CarGoWebViewModelsResenaViewModel_CarGoApplicationAbstractionsIUnitOfWork) START*/
+    /*PROTECTED REGION ID(ResenaController_method_LoadFormOptionsAsync_CarGoWebViewModelsResenaViewModel_CarGoApplicationAbstractionsIUnitOfWork) ENABLED START*/
     private async Task LoadFormOptionsAsync(CarGo.Web.ViewModels.ResenaViewModel model, CarGo.Application.Abstractions.IUnitOfWork unitOfWork)
     {
-
-        var options0 = (await unitOfWork.ViajeRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.Observaciones, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
-        var options1 = (await unitOfWork.UsuarioRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.NombreCompleto, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
-        model.ViajeOptions = options0.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        var viajes = await unitOfWork.ViajeRepository.ReadAllAsync();
+        model.ViajeOptions = viajes.Select(item =>
         {
-            Value = item.Value,
-            Text = item.Text
+            var origen = item.Origen?.Ciudad ?? "Origen";
+            var destino = item.Destino?.Ciudad ?? "Destino";
+            var fecha = item.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm");
+            var extra = !string.IsNullOrWhiteSpace(item.Observaciones) ? $" ({item.Observaciones})" : "";
+
+            return new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture),
+                Text = $"{origen} → {destino} · {fecha}{extra}"
+            };
         }).ToList();
+
+        var options1 = (await unitOfWork.UsuarioRepository.ReadAllAsync()).Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture), Text = Convert.ToString(item.NombreCompleto, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty }).ToList();
         model.AutorOptions = options1.Select(item => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
         {
             Value = item.Value,
             Text = item.Text
         }).ToList();
-
     }
     /*PROTECTED REGION END*/
 
