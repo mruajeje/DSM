@@ -55,6 +55,16 @@ public sealed class ReservaDetalleViewModel
     public EstadoPago? EstadoPago { get; set; }
     public int? PagoId { get; set; }
     public string? MotivoRechazo { get; set; }
+    public string? IdTransaccion { get; set; }
+    public DateTime? FechaPago { get; set; }
+
+    /// <summary>
+    /// True cuando se abre desde "Mis pagos" (Pago/Details): se ven los datos del pago
+    /// (ID de reserva, transacción, fecha del pago, total pagado o reembolsado).
+    /// </summary>
+    public bool VistaPago { get; set; }
+    /// <summary>A dónde lleva el botón "Volver".</summary>
+    public string VolverUrl { get; set; } = "/Reserva/Gestionar";
 
     public double PrecioTotal { get; set; }
     public EnumMoneda Moneda { get; set; } = EnumMoneda.EUR;

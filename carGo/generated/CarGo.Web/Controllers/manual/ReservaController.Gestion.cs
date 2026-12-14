@@ -110,9 +110,13 @@ public partial class ReservaController
 
         // La reserva ya no existe: si se borró desde su detalle, se vuelve a la lista
         var volver = Request.HasFormContentType ? Request.Form["volver"].ToString() : string.Empty;
-        return volver.Contains("/Details", StringComparison.OrdinalIgnoreCase)
-            ? RedirectToAction(nameof(Gestionar))
-            : VolverAPantallaDeOrigen();
+        if (volver.Contains("/Details", StringComparison.OrdinalIgnoreCase))
+        {
+            return volver.Contains("/Pago/", StringComparison.OrdinalIgnoreCase)
+                ? RedirectToAction("Gestionar", "Pago")
+                : RedirectToAction(nameof(Gestionar));
+        }
+        return VolverAPantallaDeOrigen();
     }
 
     // ───────────── Métodos auxiliares ─────────────
@@ -161,51 +165,11 @@ public partial class ReservaController
         // Solo la ve el pasajero, el conductor del viaje o un administrador
         if (!EsParteDeLaReserva(reserva, usuarioId)) return Forbid();
 
-        var viaje = reserva.Viaje;
-        var conductor = viaje.Conductor;
-        var resenas = await unitOfWork.ResenaRepository.ReadAllAsync();
-
-        var papel = reserva.Pasajero?.Id == usuarioId ? "pasajero"
-                  : conductor?.Id == usuarioId ? "conductor"
-                  : "admin";
-
-        var modelo = new ReservaDetalleViewModel
-        {
-            Id = reserva.Id,
-            ViajeId = viaje.Id,
-            OrigenCiudad = viaje.Origen?.Ciudad ?? string.Empty,
-            OrigenDireccion = viaje.Origen?.Direccion ?? string.Empty,
-            DestinoCiudad = viaje.Destino?.Ciudad ?? string.Empty,
-            DestinoDireccion = viaje.Destino?.Direccion ?? string.Empty,
-            OrigenLat = viaje.Origen?.Latitud ?? 0,
-            OrigenLng = viaje.Origen?.Longitud ?? 0,
-            DestinoLat = viaje.Destino?.Latitud ?? 0,
-            DestinoLng = viaje.Destino?.Longitud ?? 0,
-            PermiteMascotas = viaje.PermiteMascotas,
-            PermiteEquipaje = viaje.PermiteEquipaje,
-            PlazasReservadas = reserva.NumPlazasReservadas,
-            PlazasDisponibles = viaje.NumPlazasDisponibles,
-            FechaHoraSalida = viaje.FechaHoraSalida,
-            FechaSolicitud = reserva.FechaSolicitud,
-            EstadoViaje = viaje.Estado,
-            EstadoReserva = reserva.Estado,
-            EstadoPago = reserva.Pago?.Estado,
-            PagoId = reserva.Pago?.Id,
-            MotivoRechazo = reserva.MotivoRechazo,
-            // Si ya hay pago se enseña su importe; si no, precio por plaza x plazas
-            PrecioTotal = reserva.Pago?.Monto?.Cantidad ?? (viaje.Precio?.Cantidad ?? 0) * reserva.NumPlazasReservadas,
-            Moneda = reserva.Pago?.Monto?.Moneda ?? viaje.Precio?.Moneda ?? EnumMoneda.EUR,
-            ConductorNombre = conductor?.NombreCompleto ?? string.Empty,
-            ConductorAvatarUrl = PantallasMovilHelper.AvatarUrl(conductor),
-            ConductorValoracion = conductor is null ? null : PantallasMovilHelper.ValoracionConductor(resenas, conductor.Id),
-            PasajeroNombre = reserva.Pasajero?.NombreCompleto ?? string.Empty,
-            Pasajeros = viaje.Reservas
-                .Where(r => r.Estado == EstadoReserva.Aceptada && r.Pasajero is not null)
-                .Select(r => new PasajeroResumen(r.Pasajero.NombreCompleto, PantallasMovilHelper.AvatarUrl(r.Pasajero)))
-                .ToList(),
-            Papel = papel
-        };
-
+        var modelo = await ReservaDetalleFactory.CrearAsync(unitOfWork, reserva, usuarioId);
+        // Si se llega desde "Mis pagos" (?desde=pagos), "Volver" regresa allí
+        modelo.VolverUrl = Request.Query["desde"] == "pagos"
+            ? Url.Action("Gestionar", "Pago") ?? "/Pago/Gestionar"
+            : Url.Action(nameof(Gestionar)) ?? "/Reserva/Gestionar";
         return View("Detalle", modelo);
     }
 }

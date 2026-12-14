@@ -257,6 +257,80 @@ select.cr-campo, input.cr-campo { appearance: auto; cursor: auto; }
 /* Pins del mapa */
 .cr-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cr-plum, #4a2540); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
 
+
+/* ---------- Detalle: columna izquierda más grande y repartida hasta abajo ----------
+   La columna de la información se estira hasta el alto de la del mapa, y sus bloques
+   (etiquetas, plazas, fecha y estados, precio o motivo, personas) se reparten ese alto
+   con el mismo espacio entre ellos, así no queda hueco antes de "Volver". */
+.cr-card-grid { align-items: stretch; }
+.cr-card-grid > div:first-child { display: flex; flex-direction: column; }
+.cr-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+.cr-info > * { margin-top: 0; margin-bottom: 0; }
+.cr-card-sub { font-size: .88rem; margin-bottom: 1rem; }
+.cr-chips { margin-bottom: 0; }
+.cr-chip { font-size: 1.08rem; padding: .1rem .85rem; }
+.cr-dl { max-width: 28rem; gap: .8rem 1.5rem; }
+.cr-dl dt, .cr-fila-label { font-size: 1rem; }
+.cr-dl dd { font-size: 1.05rem; }
+.cr-bloque .cr-fila { margin: 0 0 .6rem; }
+.cr-bloque .cr-fila:last-child { margin-bottom: 0; }
+.cr-fila { font-size: 1.05rem; }
+.cr-fila .cr-fila-label { min-width: 9.5rem; }
+.cr-card .cr-estado { font-size: .85rem; min-width: 7rem; padding: .1rem .8rem; }
+.cr-motivo-label { margin-top: 0; }
+.cr-motivo { font-size: 1.02rem; max-width: 30rem; }
+.cr-precio { margin: 0; max-width: 30rem; padding-top: .5rem; }
+.cr-precio strong, .cr-precio .cr-importe { font-size: 1.2rem; }
+.cr-personas { max-width: 28rem; margin-top: 0; }
+.cr-personas .cr-fila-label { margin-bottom: .45rem; }
+.cr-page .cr-card .cargo-stars { font-size: 1.15rem; }
+.cr-nadie { font-size: .9rem; }
+.cr-ruta { font-size: .92rem; }
+.cr-tag { font-size: .85rem; }
+
+
+/* ===================== Mis pagos ===================== */
+/* Realizados y Reembolsados: dos tarjetas blancas con muesca, una al lado de la otra */
+.cr-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; align-items: start; }
+.cr-tarjeta { position: relative; background: #fff; border-radius: 2rem; padding: 1.2rem .8rem 1rem; }
+.cr-tarjeta::before {
+    content: ""; position: absolute; top: -.95rem; left: 50%; transform: translateX(-50%);
+    width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--cr-olive); clip-path: inset(.95rem 0 0 0);
+}
+.cr-tarjeta::after {
+    content: ""; position: absolute; top: .5rem; left: 50%; transform: translateX(-50%);
+    width: 1.1rem; height: .2rem; border-radius: 1rem; background: #fff;
+}
+.cr-tarjeta-title { color: var(--cr-olive-dark); font-size: 1.6rem; margin: 0 0 0 .3rem; }
+.cr-tarjeta-sub { color: var(--cr-plum); font-size: .82rem; font-weight: 700; margin: 0 0 .3rem .3rem; }
+/* Filas moradas con texto blanco */
+.cr-tabla--plum td { background: var(--cr-plum); color: #fff; }
+.cr-tabla--plum td:first-child { padding-left: 1.1rem; }
+.cr-btn--white { background: #fff; color: var(--cr-plum); }
+.cr-btn--white:hover { background: #efe9ee; color: var(--cr-plum); }
+.cr-tabla--plum .cr-btn:focus-visible { outline-color: #fff; }
+.cr-tabla--plum .cr-estado--plum { box-shadow: inset 0 0 0 2px #fff; }
+.cr-vacio--plum { background: #f3eff2; }
+/* Las tarjetas son estrechas: celdas y botones más compactos para que quepa todo */
+.cr-tarjeta .cr-tabla th { padding: .2rem .45rem 0; font-size: .85rem; }
+.cr-tarjeta .cr-tabla td { padding: .45rem .45rem; font-size: .88rem; }
+.cr-tarjeta .cr-tabla td:first-child { padding-left: .85rem; }
+.cr-tarjeta .cr-tabla td:last-child { padding-right: .45rem; }
+.cr-tarjeta .cr-estado { min-width: 0; padding: .05rem .55rem; }
+.cr-tarjeta .cr-btn { padding: .1rem .65rem; font-size: .92rem; }
+.cr-tarjeta .cr-acciones > * { margin-left: .15rem; }
+.cr-tarjeta .cr-tabla td:last-child { padding-right: .35rem; }
+
+/* Detalle en vista de pago */
+.cr-fila--doble { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
+.cr-fila--doble .cr-fila-label { min-width: 0; margin-right: .3rem; }
+.cr-datos-pago { border-top: 2px solid var(--cr-plum); padding-top: .7rem; max-width: 34rem; }
+.cr-transaccion { overflow-wrap: anywhere; }
+
+@media (max-width: 991.98px) {
+    .cr-duo { grid-template-columns: 1fr; gap: 2rem; }
+}
+
 /* ===================== Ventana "Rechazar" ===================== */
 .cr-modal .modal-content { border: 0; border-radius: 1.6rem; font-family: "Mukta", sans-serif; }
 .cr-modal .modal-title { font-family: "Alata", sans-serif; color: var(--cr-plum, #4a2540); }

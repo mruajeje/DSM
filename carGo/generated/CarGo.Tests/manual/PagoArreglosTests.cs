@@ -202,6 +202,42 @@ public sealed class PagoArreglosTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task AprobarReembolso_ReservaAceptada_LaCancelaYLiberaLaPlaza()
+    {
+        var pago = PagoCompletadoDeViaje(55, out var pasajero, out _);
+        pago.Estado = EstadoPago.ReembolsoSolicitado;
+        var reserva = pago.Reserva;
+        var viaje = reserva.Viaje;
+        reserva.NumPlazasReservadas = 2;
+        viaje.NumPlazasDisponibles = 1;
+        viaje.Pasajero.Add(pasajero);
+        pasajero.Viajespasajero.Add(viaje);
+
+        await CrearUseCase(pago, new PasarelaPagoSimulada()).ReembolsarPagoAsync(55);
+
+        Assert.Equal(EstadoPago.Reembolsado, pago.Estado);
+        Assert.Equal(EstadoReserva.Cancelada, reserva.Estado);
+        Assert.Equal(3, viaje.NumPlazasDisponibles);
+        Assert.DoesNotContain(pasajero, viaje.Pasajero);
+        Assert.DoesNotContain(viaje, pasajero.Viajespasajero);
+    }
+
+    [Fact]
+    public async Task Reembolsar_ReservaYaCancelada_NoDevuelvePlazasOtraVez()
+    {
+        var pago = PagoCompletadoDeViaje(56, out _, out _);
+        pago.Estado = EstadoPago.ReembolsoSolicitado;
+        pago.Reserva.Estado = EstadoReserva.Cancelada;   // la canceló el pasajero (ya devolvió las plazas)
+        pago.Reserva.NumPlazasReservadas = 2;
+        pago.Reserva.Viaje.NumPlazasDisponibles = 3;
+
+        await CrearUseCase(pago, new PasarelaPagoSimulada()).ReembolsarPagoAsync(56);
+
+        Assert.Equal(EstadoPago.Reembolsado, pago.Estado);
+        Assert.Equal(3, pago.Reserva.Viaje.NumPlazasDisponibles);
+    }
+
     private PagoUseCase CrearUseCase(Pago pago, IPasarelaPago pasarela)
     {
         var repo = new Mock<IPagoRepository>();
@@ -210,6 +246,10 @@ public sealed class PagoArreglosTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.PagoRepository).Returns(repo.Object);
         unitOfWork.Setup(u => u.NotificacionRepository).Returns(Notificaciones.Object);
+        // Al aprobar un reembolso también se cancela la reserva (reserva, viaje y pasajero)
+        unitOfWork.Setup(u => u.ReservaRepository).Returns(new Mock<IReservaRepository>().Object);
+        unitOfWork.Setup(u => u.ViajeRepository).Returns(new Mock<IViajeRepository>().Object);
+        unitOfWork.Setup(u => u.UsuarioRepository).Returns(new Mock<IUsuarioRepository>().Object);
 
         var utils = new Mock<IUnitOfWorkUtils>();
         utils.Setup(u => u.GetService<IPasarelaPago>()).Returns(pasarela);

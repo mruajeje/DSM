@@ -72,7 +72,7 @@
             if (Model.PagoId is int pagoId)
             {
                 <form asp-action="SolicitarReembolso" method="post" class="text-center mt-3"
-                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta; si lo acepta, tu reserva se cancelará.');">
                     <input type="hidden" name="p_oid" value="@pagoId" />
                     <input type="hidden" name="volver" value="pagar" />
                     <input type="hidden" name="reservaId" value="@Model.ReservaId" />

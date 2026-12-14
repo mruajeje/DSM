@@ -1,0 +1,154 @@
+@model CarGo.Web.ViewModels.PagoTablaModel
+@using CarGo.Domain.Enums
+@*
+    Lista de pagos de "Mis pagos" y "Buscar pagos". Columnas y botones según el tipo de lista:
+      - Pendientes:   Viaje, ID Reserva, Importe, Solicitada, Pago  -> Detalles, Pagar (si está aceptada), Cancelar
+      - Realizados:   ID Reserva, Solicitada, Pago                  -> Detalles
+      - Reembolsados: ID Reserva, Solicitada, Pago                  -> Detalles, Eliminar
+      - Cobros:       Viaje, Pasajero, ID Reserva, Importe, Pago    -> Ver, Aprobar/Rechazar reembolso
+      - Búsqueda:     Viaje, ID Reserva, Importe, Fecha del pago, Pago -> Detalles, Pagar
+    Todos los formularios envían "volver" para regresar a esta misma pantalla.
+*@
+@{
+    var tipo = Model.Tipo;
+    var corta = tipo is TipoListaPagos.Realizados or TipoListaPagos.Reembolsados;
+    // En las tarjetas blancas (Realizados/Reembolsados) las filas son moradas y "Detalles" es blanco
+    var claseVer = corta ? "cr-btn cr-btn--white" : "cr-btn cr-btn--plum";
+}
+
+@if (!Model.Filas.Any())
+{
+    <p class="cr-vacio @(corta ? "cr-vacio--plum" : "")">@Model.Vacio</p>
+}
+else
+{
+    <div class="cr-tabla-wrap">
+        <table class="cr-tabla @(corta ? "cr-tabla--plum" : "")">
+            <thead>
+                <tr>
+                    @if (!corta)
+                    {
+                        <th scope="col">Viaje</th>
+                    }
+                    @if (tipo == TipoListaPagos.Cobros)
+                    {
+                        <th scope="col">Pasajero</th>
+                    }
+                    <th scope="col">ID Reserva</th>
+                    @if (!corta)
+                    {
+                        <th scope="col">Importe</th>
+                    }
+                    @if (tipo == TipoListaPagos.Busqueda)
+                    {
+                        <th scope="col">Fecha del pago</th>
+                    }
+                    else if (tipo != TipoListaPagos.Cobros)
+                    {
+                        <th scope="col">Solicitada</th>
+                    }
+                    <th scope="col">Pago</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var f in Model.Filas)
+            {
+                var pildora = PildoraPago.De(f.EstadoPago, f.EstadoReserva);
+                var pagoPendiente = f.EstadoPago is null || f.EstadoPago == EstadoPago.Pendiente;
+                <tr>
+                    @if (!corta)
+                    {
+                        <td class="cr-viaje">@f.Ruta</td>
+                    }
+                    @if (tipo == TipoListaPagos.Cobros)
+                    {
+                        <td>@f.Pasajero</td>
+                    }
+                    <td>@f.ReservaId</td>
+                    @if (!corta)
+                    {
+                        <td class="cr-fecha">@f.ImporteTexto</td>
+                    }
+                    @if (tipo == TipoListaPagos.Busqueda)
+                    {
+                        <td class="cr-fecha">@(f.FechaPago?.ToString("dd/MM/yyyy") ?? "—")</td>
+                    }
+                    else if (tipo != TipoListaPagos.Cobros)
+                    {
+                        <td class="cr-fecha">@f.Solicitada.ToString("dd/MM/yyyy")</td>
+                    }
+                    <td>
+                        @if (pildora is not null)
+                        {
+                            <span class="cr-estado @pildora.Value.Clase">@pildora.Value.Texto</span>
+                        }
+                        else
+                        {
+                            <span aria-label="Sin pago">—</span>
+                        }
+                    </td>
+                    <td class="cr-acciones">
+                        @* Detalles: con pago -> detalle del pago; sin pago -> detalle de la reserva (y "Volver" regresa a Mis pagos) *@
+                        @if (f.PagoId is not null && tipo != TipoListaPagos.Pendientes)
+                        {
+                            <a asp-controller="Pago" asp-action="Details" asp-route-id="@f.PagoId" class="@claseVer">@(tipo == TipoListaPagos.Cobros ? "Ver" : "Detalles")</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Reserva" asp-action="Details" asp-route-id="@f.ReservaId" asp-route-desde="pagos" class="@claseVer">Detalles</a>
+                        }
+
+                        @* Pagar: el pasajero, cuando el conductor ya ha aceptado la reserva *@
+                        @if ((tipo == TipoListaPagos.Pendientes || tipo == TipoListaPagos.Busqueda)
+                             && f.SoyPasajero && pagoPendiente && f.EstadoReserva == EstadoReserva.Aceptada)
+                        {
+                            <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@f.ReservaId" class="cr-btn cr-btn--olive">Pagar</a>
+                        }
+
+                        @* Cancelar la reserva (aún sin pagar) *@
+                        @if (tipo == TipoListaPagos.Pendientes)
+                        {
+                            <form asp-controller="Reserva" asp-action="CancelarReserva" method="post"
+                                  onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
+                                <input type="hidden" name="p_oid" value="@f.ReservaId" />
+                                <input type="hidden" name="volver" value="@Model.Volver" />
+                                <button type="submit" class="cr-btn cr-btn--red">Cancelar</button>
+                            </form>
+                        }
+
+                        @* Eliminar: el pago ya se devolvió y la reserva está cancelada o rechazada *@
+                        @if (tipo == TipoListaPagos.Reembolsados && f.SoyPasajero
+                             && (f.EstadoReserva is EstadoReserva.Cancelada or EstadoReserva.Rechazada))
+                        {
+                            <form asp-controller="Reserva" asp-action="EliminarReserva" method="post"
+                                  onsubmit="return confirm('¿Quitar este pago y su reserva de tu lista? No se puede deshacer.');">
+                                <input type="hidden" name="p_oid" value="@f.ReservaId" />
+                                <input type="hidden" name="volver" value="@Model.Volver" />
+                                <button type="submit" class="cr-btn cr-btn--red">Eliminar</button>
+                            </form>
+                        }
+
+                        @* Conductor: decide sobre una solicitud de reembolso *@
+                        @if (tipo == TipoListaPagos.Cobros && f.SoyConductor && f.EstadoPago == EstadoPago.ReembolsoSolicitado && f.PagoId is not null)
+                        {
+                            <form asp-controller="Pago" asp-action="ReembolsarPago" method="post"
+                                  onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero y su reserva quedará cancelada.');">
+                                <input type="hidden" name="p_oid" value="@f.PagoId" />
+                                <input type="hidden" name="volver" value="@Model.Volver" />
+                                <button type="submit" class="cr-btn cr-btn--olive" aria-label="Aprobar reembolso">Aprobar</button>
+                            </form>
+                            <form asp-controller="Pago" asp-action="RechazarReembolso" method="post"
+                                  onsubmit="return confirm('¿Rechazar el reembolso? El pasajero no recuperará el dinero.');">
+                                <input type="hidden" name="p_oid" value="@f.PagoId" />
+                                <input type="hidden" name="volver" value="@Model.Volver" />
+                                <button type="submit" class="cr-btn cr-btn--red" aria-label="Rechazar reembolso">Rechazar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -50,13 +50,52 @@ public sealed partial class PagoUseCase
             // Guardar los cambios
             await _unitOfWork.PagoRepository.SaveAsync(pago);
 
+            // Si se devuelve el dinero, la reserva deja de valer: se cancela, se devuelven
+            // las plazas y el pasajero sale del viaje (igual que en CancelarReserva).
+            // Así un pago reembolsado siempre tiene su reserva cancelada.
+            var reserva = pago.Reserva;
+            var seCancelaLaReserva = reserva != null
+                && (reserva.Estado == EstadoReserva.Aceptada || reserva.Estado == EstadoReserva.Pendiente);
+            if (seCancelaLaReserva)
+            {
+                var viaje = reserva!.Viaje;
+                var pasajeroReserva = reserva.Pasajero;
+
+                if (reserva.Estado == EstadoReserva.Aceptada && viaje != null)
+                {
+                    viaje.NumPlazasDisponibles += reserva.NumPlazasReservadas;
+
+                    if (pasajeroReserva != null)
+                    {
+                        foreach (var usuario in viaje.Pasajero.Where(u => u.Id == pasajeroReserva.Id).ToList())
+                        {
+                            viaje.Pasajero.Remove(usuario);
+                        }
+
+                        // Este es el lado que NHibernate guarda en la tabla REL_UsuarioPasajero
+                        foreach (var viajePasajero in pasajeroReserva.Viajespasajero.Where(v => v.Id == viaje.Id).ToList())
+                        {
+                            pasajeroReserva.Viajespasajero.Remove(viajePasajero);
+                        }
+
+                        await _unitOfWork.UsuarioRepository.SaveAsync(pasajeroReserva);
+                    }
+
+                    await _unitOfWork.ViajeRepository.SaveAsync(viaje);
+                }
+
+                reserva.Estado = EstadoReserva.Cancelada;
+                await _unitOfWork.ReservaRepository.SaveAsync(reserva);
+            }
+
             // Avisar al pasajero de que se le ha devuelto el dinero
             if (pago.Reserva?.Pasajero is { } pasajero)
             {
                 var notificacion = new Notificacion
                 {
                     Titulo = "Pago reembolsado",
-                    Texto = $"Se te ha devuelto el pago del viaje de {pago.Reserva.Viaje?.Origen?.Ciudad} a {pago.Reserva.Viaje?.Destino?.Ciudad}.",
+                    Texto = $"Se te ha devuelto el pago del viaje de {pago.Reserva.Viaje?.Origen?.Ciudad} a {pago.Reserva.Viaje?.Destino?.Ciudad}."
+                            + (seCancelaLaReserva ? " Tu reserva queda cancelada y tu plaza se libera." : ""),
                     FechaHora = DateTime.Now,
                     UsuarioNotificado = pasajero,
                 };

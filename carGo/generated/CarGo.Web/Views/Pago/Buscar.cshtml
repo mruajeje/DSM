@@ -1,0 +1,67 @@
+@model CarGo.Web.ViewModels.PagoBuscarViewModel
+@using CarGo.Domain.Enums
+
+@{
+    ViewData["Title"] = "Buscar pagos";
+    string Texto(EstadoPago e) => e switch
+    {
+        EstadoPago.Completado => "Pagado",
+        EstadoPago.ReembolsoSolicitado => "Reembolso solicitado",
+        _ => e.ToString()
+    };
+}
+
+<link rel="stylesheet" href="~/css/cargo-reservas.css" asp-append-version="true" />
+
+@* Mismo diseño que "Buscar reservas" (desplegable y calendario de cargo-reservas.js). *@
+<div class="cr-page">
+    <div class="cr-head">
+        <div>
+            <a asp-action="Gestionar" class="cr-back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+                Mis Pagos
+            </a>
+            <h1 class="cr-title cr-title--plum">Buscar pagos</h1>
+            <p class="cr-sub">Filtra por estado y por fecha del pago. Si no indicas fechas, se busca en el último mes.</p>
+        </div>
+    </div>
+
+    <form method="get" asp-action="Buscar" class="cr-buscador" novalidate>
+        <div class="cr-campo-grupo">
+            <label for="crEstado" class="cr-label">Estado</label>
+            <select id="crEstado" name="estado" class="cr-campo" data-cr-select>
+                <option value="">Todos los estados</option>
+                @foreach (var estado in Enum.GetValues<EstadoPago>())
+                {
+                    <option value="@((int)estado)" selected="@(Model.Estado == estado)">@Texto(estado)</option>
+                }
+            </select>
+        </div>
+        <div class="cr-campo-grupo">
+            <label for="crDesde" class="cr-label">Desde</label>
+            <input id="crDesde" name="desde" type="date" class="cr-campo" data-cr-fecha value="@Model.Desde?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="cr-campo-grupo">
+            <label for="crHasta" class="cr-label">Hasta (incluido)</label>
+            <input id="crHasta" name="hasta" type="date" class="cr-campo" data-cr-fecha value="@Model.Hasta?.ToString("yyyy-MM-dd")" />
+        </div>
+        <button type="submit" class="cr-round" aria-label="Buscar" title="Buscar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        </button>
+    </form>
+
+    @if (Model.Buscado)
+    {
+        <section aria-labelledby="crResultados">
+            <h2 class="cr-resultados-title" id="crResultados">Resultados @Model.Resultados.Filas.Count</h2>
+            <div class="cr-panel">
+                <partial name="_TablaPagos" model="Model.Resultados" />
+            </div>
+        </section>
+        <hr class="cr-divider" />
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/cargo-reservas.js" asp-append-version="true"></script>
+}

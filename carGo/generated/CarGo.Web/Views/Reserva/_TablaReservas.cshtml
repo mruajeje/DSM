@@ -120,7 +120,7 @@ else
                         @if (papel == "pasajero" && r.Estado == EstadoReserva.Aceptada && PagoEn(r.Id, EstadoPago.Completado))
                         {
                             <form asp-controller="Pago" asp-action="SolicitarReembolso" method="post"
-                                  onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                                  onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta; si lo acepta, tu reserva se cancelará.');">
                                 <input type="hidden" name="p_oid" value="@Model.PagoId[r.Id]" />
                                 <input type="hidden" name="volver" value="@Model.Volver" />
                                 <button type="submit" class="cr-btn cr-btn--line">Pedir reembolso</button>
@@ -151,7 +151,7 @@ else
                         @if (papel == "conductor" && PagoEn(r.Id, EstadoPago.ReembolsoSolicitado))
                         {
                             <form asp-controller="Pago" asp-action="ReembolsarPago" method="post"
-                                  onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero.');">
+                                  onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero y su reserva quedará cancelada.');">
                                 <input type="hidden" name="p_oid" value="@Model.PagoId[r.Id]" />
                                 <input type="hidden" name="volver" value="@Model.Volver" />
                                 <button type="submit" class="cr-btn cr-btn--olive">Aprobar reembolso</button>

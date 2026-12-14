@@ -51,13 +51,8 @@ public partial class PagoController : Controller
     public async Task<IActionResult> Details(int id)
     {
     /*PROTECTED REGION ID(PagoController_Details_GET_body) ENABLED START*/
-        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
-
-        var entity = await _pagoService.ReadOIDAsync(id);
-        if (entity is null) return NotFound();
-        // Solo lo ve el pasajero, el conductor del viaje o un administrador
-        if (!PuedeVer(entity, usuarioId)) return Forbid();
-        return View(PagoAssembler.ToViewModel(entity));
+        // Pantalla de detalle propia (la misma que la de la reserva), ver PagoController.Gestion.cs
+        return await MostrarDetallePagoAsync(id);
     /*PROTECTED REGION END*/
     }
 

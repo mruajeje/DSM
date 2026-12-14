@@ -10,7 +10,16 @@
     var titulo = Model.EsRechazada && Model.Papel == "pasajero" ? "Ver motivo" : "Detalles";
     ViewData["Title"] = $"{titulo} · {Model.OrigenCiudad} - {Model.DestinoCiudad}";
     var simbolo = Model.Moneda == EnumMoneda.USD ? "$" : "€";
-    var volver = Url.Action("Details", new { id = Model.Id }) ?? "/Reserva/Gestionar";
+    // Dirección de esta misma pantalla: tras pulsar un botón se vuelve aquí.
+    // Se indica el controlador porque la vista también la usa PagoController (Pago/Details).
+    var volver = (Model.VistaPago && Model.PagoId is not null
+        ? Url.Action("Details", "Pago", new { id = Model.PagoId })
+        : Url.Action("Details", "Reserva", new { id = Model.Id })) ?? "/Reserva/Gestionar";
+    var reembolsado = Model.EstadoPago == EstadoPago.Reembolsado;
+    // Etiqueta del importe: en la vista de pago dice si está pagado o reembolsado
+    var etiquetaTotal = (Model.VistaPago && reembolsado) ? "Total reembolsado:"
+                      : (Model.VistaPago && (Model.EstadoPago is EstadoPago.Completado or EstadoPago.ReembolsoSolicitado)) ? "Total pagado:"
+                      : "Precio Total:";
     var esPasajero = Model.Papel == "pasajero";
     var esConductor = Model.Papel == "conductor";
     var reembolsoPedido = Model.EstadoPago == EstadoPago.ReembolsoSolicitado;
@@ -81,15 +90,31 @@
                         </span>
                     </div>
 
-                    <dl class="cr-dl">
-                        <div><dt>Plazas reservadas :</dt><dd>@Model.PlazasReservadas</dd></div>
-                        <div><dt>Plazas disponibles :</dt><dd>@Model.PlazasDisponibles</dd></div>
-                    </dl>
+                    @if (Model.VistaPago)
+                    {
+                        @* Vista de pago: plazas y fecha en una sola fila, como en el mockup *@
+                        <p class="cr-fila cr-fila--doble">
+                            <span><span class="cr-fila-label">Plazas reservadas :</span> @Model.PlazasReservadas</span>
+                            <span><span class="cr-fila-label">Fecha y hora :</span> @Model.FechaHoraSalida.ToString("dd/MM/yyyy") a las @Model.FechaHoraSalida.ToString("HH:mm")</span>
+                        </p>
+                    }
+                    else
+                    {
+                        <dl class="cr-dl">
+                            <div><dt>Plazas reservadas :</dt><dd>@Model.PlazasReservadas</dd></div>
+                            <div><dt>Plazas disponibles :</dt><dd>@Model.PlazasDisponibles</dd></div>
+                        </dl>
+                    }
 
-                    <p class="cr-fila">
-                        <span class="cr-fila-label">Fecha y hora :</span>
-                        <span>@Model.FechaHoraSalida.ToString("dd/MM/yyyy") a las @Model.FechaHoraSalida.ToString("HH:mm")</span>
-                    </p>
+                    @* Fecha y estados van juntos en un bloque; los bloques se reparten el alto de la columna *@
+                    <div class="cr-bloque">
+                    @if (!Model.VistaPago)
+                    {
+                        <p class="cr-fila">
+                            <span class="cr-fila-label">Fecha y hora :</span>
+                            <span>@Model.FechaHoraSalida.ToString("dd/MM/yyyy") a las @Model.FechaHoraSalida.ToString("HH:mm")</span>
+                        </p>
+                    }
 
                     <p class="cr-fila"><span class="cr-fila-label">Estado Viaje :</span><span class="cr-estado @ev.Clase">@ev.Texto</span></p>
                     <p class="cr-fila"><span class="cr-fila-label">Estado Reserva :</span><span class="cr-estado @er.Clase">@er.Texto</span></p>
@@ -97,9 +122,29 @@
                     {
                         <p class="cr-fila"><span class="cr-fila-label">Estado Pago :</span><span class="cr-estado @ep.Value.Clase">@ep.Value.Texto</span></p>
                     }
+                    </div>
+
+                    @if (Model.VistaPago && Model.PagoId is not null)
+                    {
+                        @* Datos del pago (mockups "Detalles de Pagos Realizados" y "Reembolsados") *@
+                        <div class="cr-bloque cr-datos-pago">
+                            <p class="cr-fila cr-fila--doble">
+                                <span><span class="cr-fila-label">ID Reserva:</span> @Model.Id</span>
+                                <span><span class="cr-fila-label">ID Transacción Pasarela:</span> <span class="cr-transaccion">@(string.IsNullOrWhiteSpace(Model.IdTransaccion) ? "—" : Model.IdTransaccion)</span></span>
+                            </p>
+                            @if (Model.FechaPago is not null && Model.EstadoPago != EstadoPago.Pendiente)
+                            {
+                                <p class="cr-fila">
+                                    <span class="cr-fila-label">Fecha del pago:</span>
+                                    <span>@Model.FechaPago.Value.ToString("dd/MM/yyyy") a las @Model.FechaPago.Value.ToString("HH:mm")</span>
+                                </p>
+                            }
+                        </div>
+                    }
 
                     @if (Model.EsRechazada)
                     {
+                        <div class="cr-bloque">
                         <span class="cr-fila-label cr-motivo-label" id="crMotivoTitulo">Motivo del rechazo:</span>
                         @if (string.IsNullOrWhiteSpace(Model.MotivoRechazo))
                         {
@@ -109,11 +154,12 @@
                         {
                             <p class="cr-motivo" aria-labelledby="crMotivoTitulo">@Model.MotivoRechazo</p>
                         }
+                        </div>
                     }
                     else
                     {
                         <div class="cr-precio">
-                            <strong>Precio Total:</strong>
+                            <strong>@etiquetaTotal</strong>
                             <span class="cr-importe">@(Model.PrecioTotal.ToString("0.00", new CultureInfo("es-ES")) + simbolo)</span>
                             @if (esPasajero && Model.EstadoReserva == EstadoReserva.Aceptada && Model.SinPagar)
                             {
@@ -122,10 +168,17 @@
                             @if (esPasajero && Model.EstadoReserva == EstadoReserva.Aceptada && pagado && Model.PagoId is not null)
                             {
                                 <form asp-controller="Pago" asp-action="SolicitarReembolso" method="post" class="d-inline"
-                                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta; si lo acepta, tu reserva se cancelará.');">
                                     <input type="hidden" name="p_oid" value="@Model.PagoId" />
                                     <input type="hidden" name="volver" value="@volver" />
-                                    <button type="submit" class="cr-btn cr-btn--line">Pedir reembolso</button>
+                                    @if (Model.VistaPago)
+                                    {
+                                        <button type="submit" class="cr-btn cr-btn--plum">Reembolsar</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="cr-btn cr-btn--line">Pedir reembolso</button>
+                                    }
                                 </form>
                             }
                         </div>
@@ -135,7 +188,7 @@
                         <div>
                             <span class="cr-fila-label">Conductor</span>
                             <div class="cr-persona" title="@Model.ConductorNombre">
-                                <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 30))" />
+                                <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 38))" />
                                 <partial name="_CargoEstrellas" model="Model.ConductorValoracion" />
                             </div>
                             <span class="visually-hidden">@Model.ConductorNombre</span>
@@ -148,7 +201,7 @@
                                     @foreach (var p in Model.Pasajeros)
                                     {
                                         <li title="@p.Nombre">
-                                            <partial name="_CargoAvatar" model="@(new CargoAvatarModel(p.AvatarUrl, 30))" />
+                                            <partial name="_CargoAvatar" model="@(new CargoAvatarModel(p.AvatarUrl, 38))" />
                                             <span class="visually-hidden">@p.Nombre</span>
                                         </li>
                                     }
@@ -187,14 +240,14 @@
         </div>
 
         <div class="cr-card-pie">
-            <a asp-action="Gestionar" class="cr-btn cr-btn--plum cr-btn--lg">Volver</a>
+            <a href="@Model.VolverUrl" class="cr-btn cr-btn--plum cr-btn--lg">Volver</a>
 
             <div class="cr-derecha">
                 @* ---------- Pasajero ---------- *@
-                @if (esPasajero && (Model.EstadoReserva == EstadoReserva.Pendiente
+                @if (!Model.VistaPago && esPasajero && (Model.EstadoReserva == EstadoReserva.Pendiente
                                     || (Model.EstadoReserva == EstadoReserva.Aceptada && !reembolsoPedido)))
                 {
-                    <form asp-action="CancelarReserva" method="post"
+                    <form asp-controller="Reserva" asp-action="CancelarReserva" method="post"
                           onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya la pagaste, se pedirá el reembolso al conductor.');">
                         <input type="hidden" name="p_oid" value="@Model.Id" />
                         <input type="hidden" name="volver" value="@volver" />
@@ -203,7 +256,7 @@
                 }
                 @if (puedeEliminar)
                 {
-                    <form asp-action="EliminarReserva" method="post"
+                    <form asp-controller="Reserva" asp-action="EliminarReserva" method="post"
                           onsubmit="return confirm('¿Quitar esta reserva de tu lista? No se puede deshacer.');">
                         <input type="hidden" name="p_oid" value="@Model.Id" />
                         <input type="hidden" name="volver" value="@volver" />
@@ -214,7 +267,7 @@
                 @* ---------- Conductor ---------- *@
                 @if (esConductor && Model.EstadoReserva == EstadoReserva.Pendiente)
                 {
-                    <form asp-action="AceptarPasajero" method="post">
+                    <form asp-controller="Reserva" asp-action="AceptarPasajero" method="post">
                         <input type="hidden" name="p_oid" value="@Model.Id" />
                         <input type="hidden" name="volver" value="@volver" />
                         <button type="submit" class="cr-btn cr-btn--olive cr-btn--lg">Aceptar</button>
@@ -225,7 +278,7 @@
                 @if (esConductor && reembolsoPedido && Model.PagoId is not null)
                 {
                     <form asp-controller="Pago" asp-action="ReembolsarPago" method="post"
-                          onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero.');">
+                          onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero y su reserva quedará cancelada.');">
                         <input type="hidden" name="p_oid" value="@Model.PagoId" />
                         <input type="hidden" name="volver" value="@volver" />
                         <button type="submit" class="cr-btn cr-btn--olive cr-btn--lg">Aprobar reembolso</button>
@@ -237,9 +290,9 @@
                         <button type="submit" class="cr-btn cr-btn--red cr-btn--lg">Rechazar reembolso</button>
                     </form>
                 }
-                @if (esConductor && Model.EstadoReserva == EstadoReserva.Aceptada && !reembolsoPedido)
+                @if (!Model.VistaPago && esConductor && Model.EstadoReserva == EstadoReserva.Aceptada && !reembolsoPedido)
                 {
-                    <form asp-action="CancelarReserva" method="post"
+                    <form asp-controller="Reserva" asp-action="CancelarReserva" method="post"
                           onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya estaba pagada, se devolverá el dinero al pasajero.');">
                         <input type="hidden" name="p_oid" value="@Model.Id" />
                         <input type="hidden" name="volver" value="@volver" />
@@ -250,7 +303,8 @@
         </div>
     </article>
 
-    <partial name="_ModalRechazo" />
+    @* Ruta completa: esta vista también se usa desde PagoController (Pago/Details) *@
+    <partial name="~/Views/Reserva/_ModalRechazo.cshtml" />
 </div>
 
 @section Scripts {
