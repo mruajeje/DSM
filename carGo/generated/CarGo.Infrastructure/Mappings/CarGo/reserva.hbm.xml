@@ -15,6 +15,9 @@
     <property name="FechaSolicitud" type="DateTime">
       <column name="fechaSolicitud" not-null="true"/>
     </property>
+    <property name="MotivoRechazo" type="String">
+      <column name="motivoRechazo" length="300"/>
+    </property>
     <many-to-one name="Viaje" class="Viaje">
       <column name="FK_Viaje_viaje" not-null="true"/>
     </many-to-one>

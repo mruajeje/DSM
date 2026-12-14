@@ -39,13 +39,13 @@ public static class SeedData
             Ensure(await usuarioService.ReadOIDAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var vehiculoService = new VehiculoService(unitOfWorkFactory);
-            var sampleVehiculo = await vehiculoService.NewAsync("Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", "Sample Vehiculo InformacionAdicional", sampleUsuario.Id);
+            var sampleVehiculo = await vehiculoService.NewAsync("Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", "Sample Vehiculo InformacionAdicional", false, false, sampleUsuario.Id);
             Ensure(sampleVehiculo.Propietario?.Equals(sampleUsuario) == true, "Vehiculo.new relates sampleVehiculo and sampleUsuario.");
             var sampleVehiculoReadBack = await vehiculoService.ReadOIDAsync(sampleVehiculo.Id);
             Ensure(sampleVehiculoReadBack is not null, "Vehiculo read by OID returns the generated entity.");
             var sampleVehiculoReadAll = await vehiculoService.ReadAllAsync();
             Ensure(sampleVehiculoReadAll.Count > 0, "Vehiculo read all returns generated data.");
-            await vehiculoService.ModifyAsync(sampleVehiculo.Id, "Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula");
+            await vehiculoService.ModifyAsync(sampleVehiculo.Id, "Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", false, false);
             Ensure(await vehiculoService.ReadOIDAsync(sampleVehiculo.Id) is not null, "Vehiculo modify keeps the entity readable.");
 
             var viajeService = new ViajeService(unitOfWorkFactory);
@@ -197,9 +197,9 @@ public static class SeedData
             var luis = await usuarioSvc.NewAsync("Luis Martinez", "luis@cargo.com", "Luis12345!", false, EstadoVerificacion.Verificado, string.Empty);
             var marta = await usuarioSvc.NewAsync("Marta Lopez", "marta@cargo.com", "Marta12345!", false, EstadoVerificacion.Pendiente, string.Empty);
 
-            var leon = await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Aire acondicionado y cargador USB", ana.Id);
-            var ibiza = await vehiculoSvc.NewAsync("Seat Ibiza", "0000-BCD", "Coche pequeño, ideal para ciudad", ana.Id);
-            var clio = await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Aire acondicionado", luis.Id);
+            var leon = await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Aire acondicionado y cargador USB", false, false, ana.Id);
+            var ibiza = await vehiculoSvc.NewAsync("Seat Ibiza", "0000-BCD", "Coche pequeño, ideal para ciudad", false, false, ana.Id);
+            var clio = await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Aire acondicionado", false, false, luis.Id);
 
             // Ficha técnica de los coches (plazas, maletas, año, km, revisiones...)
             await vehiculoSvc.ActualizarFichaAsync(leon.Id, 4, 3, true, 2019, 84500, "Gris", "Diésel", hoy0.AddMonths(-4), "Cambio de embrague (2023). Neumáticos nuevos (2025).");

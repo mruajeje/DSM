@@ -1,0 +1,33 @@
+@*
+    Ventana para rechazar una solicitud. La abren los botones "Rechazar" (data-bs-target="#crModalRechazo")
+    y cargo-reservas.js rellena la reserva, el nombre del pasajero y la pantalla a la que volver.
+    El motivo es opcional (máximo 300 caracteres) y lo verá el pasajero en "Ver motivo".
+*@
+<div class="modal fade cr-modal" id="crModalRechazo" tabindex="-1" aria-labelledby="crModalRechazoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-controller="Reserva" asp-action="RechazarPasajero" method="post" class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h4" id="crModalRechazoTitulo">Rechazar solicitud</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="p_oid" value="" />
+                <input type="hidden" name="p_conductor_oid" value="0" />
+                <input type="hidden" name="volver" value="" />
+                <label for="crMotivo" class="form-label fw-bold">Motivo del rechazo <span class="fw-normal text-body-secondary">(opcional)</span></label>
+                <textarea id="crMotivo" name="p_motivo" class="form-control" rows="4" maxlength="300"
+                          aria-describedby="crMotivoAyuda"></textarea>
+                <div id="crMotivoAyuda" class="form-text">El pasajero lo verá en su reserva. Máximo 300 caracteres.</div>
+                <div class="cr-sugerencias" aria-label="Motivos rápidos">
+                    <button type="button" class="cr-sugerencia" data-texto="actualmente ya no quedan plazas para el viaje. Siento las molestias.">Sin plazas</button>
+                    <button type="button" class="cr-sugerencia" data-texto="he cambiado los planes del viaje. Siento las molestias.">Cambio de planes</button>
+                    <button type="button" class="cr-sugerencia" data-texto="no puedo llevar el equipaje o la mascota que necesitas. Siento las molestias.">Equipaje o mascota</button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="cr-btn cr-btn--line" data-bs-dismiss="modal">Volver</button>
+                <button type="submit" class="cr-btn cr-btn--red">Rechazar</button>
+            </div>
+        </form>
+    </div>
+</div>

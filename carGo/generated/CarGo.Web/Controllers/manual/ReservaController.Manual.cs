@@ -50,7 +50,7 @@ public partial class ReservaController
             TempData["Error"] = "No se ha podido aceptar la reserva.";
         }
 
-        return RedirectToAction(nameof(Gestionar));
+        return VolverAPantallaDeOrigen();
     /*PROTECTED REGION END*/
     }
 
@@ -58,7 +58,7 @@ public partial class ReservaController
     [ValidateAntiForgeryToken]
     /*PROTECTED REGION ID(ReservaController_RechazarPasajero_POST_attributes) START*/
     /*PROTECTED REGION END*/
-    public async Task<IActionResult> RechazarPasajero(int p_oid, int p_conductor_oid)
+    public async Task<IActionResult> RechazarPasajero(int p_oid, int p_conductor_oid, string? p_motivo)
     {
     /*PROTECTED REGION ID(ReservaController_RechazarPasajero_POST_body) ENABLED START*/
 
@@ -69,7 +69,7 @@ public partial class ReservaController
 
         try
         {
-            await _reservaService.RechazarPasajeroAsync(p_oid, conductorId);
+            await _reservaService.RechazarPasajeroAsync(p_oid, conductorId, p_motivo);
             TempData["Exito"] = "Reserva rechazada.";
         }
         catch (ModelException ex)
@@ -82,7 +82,7 @@ public partial class ReservaController
             TempData["Error"] = "No se ha podido rechazar la reserva.";
         }
 
-        return RedirectToAction(nameof(Gestionar));
+        return VolverAPantallaDeOrigen();
     /*PROTECTED REGION END*/
     }
 
@@ -114,7 +114,7 @@ public partial class ReservaController
             TempData["Error"] = "No se ha podido cancelar la reserva.";
         }
 
-        return RedirectToAction(nameof(Gestionar));
+        return VolverAPantallaDeOrigen();
     /*PROTECTED REGION END*/
     }
 

@@ -121,7 +121,8 @@ public partial class VehiculoController : Controller
                 ? null
                 : model.InformacionAdicional.Trim();
 
-            var entity = await service.NewAsync(model.MarcaModelo, model.Matricula, model.InformacionAdicional!, model.PropietarioId.GetValueOrDefault());
+            // EsPrincipal empieza en false: si toca, MarcarPrincipalAsync lo marca más abajo (y desmarca los demás)
+            var entity = await service.NewAsync(model.MarcaModelo, model.Matricula, model.InformacionAdicional!, model.AceptaViajesLargos, false, model.PropietarioId.GetValueOrDefault());
             entity.Propietario = model.PropietarioId is int referencePropietario
                 ? await unitOfWork.UsuarioRepository.ReadAsync(referencePropietario) ?? throw new InvalidOperationException("El registro seleccionado de Usuario ya no existe.") : null!;
 
@@ -221,7 +222,8 @@ public partial class VehiculoController : Controller
             model.MarcaModelo = model.MarcaModelo.Trim();
             model.Matricula = model.Matricula.Trim().ToUpperInvariant();
 
-            await service.ModifyAsync(id, model.MarcaModelo, model.Matricula);
+            // EsPrincipal se deja como estaba: si se pide, MarcarPrincipalAsync lo cambia más abajo
+            await service.ModifyAsync(id, model.MarcaModelo, model.Matricula, model.AceptaViajesLargos, entity.EsPrincipal);
             entity.Propietario = model.PropietarioId is int referencePropietario
                 ? await unitOfWork.UsuarioRepository.ReadAsync(referencePropietario) ?? throw new InvalidOperationException("El registro seleccionado de Usuario ya no existe.") : null!;
             entity.InformacionAdicional = string.IsNullOrWhiteSpace(model.InformacionAdicional)

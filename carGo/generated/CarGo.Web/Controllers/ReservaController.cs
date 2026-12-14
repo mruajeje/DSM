@@ -57,13 +57,8 @@ public partial class ReservaController : Controller
     public async Task<IActionResult> Details(int id)
     {
     /*PROTECTED REGION ID(ReservaController_Details_GET_body) ENABLED START*/
-        if (!int.TryParse(User.Identity?.Name, out var usuarioId)) return Challenge();
-
-        var entity = await _reservaService.ReadOIDAsync(id);
-        if (entity is null) return NotFound();
-        // Solo la ve el pasajero, el conductor del viaje o un administrador
-        if (!EsParteDeLaReserva(entity, usuarioId)) return Forbid();
-        return View(ReservaAssembler.ToViewModel(entity));
+        // Pantalla de detalle propia (Views/Reserva/Detalle.cshtml), ver ReservaController.Gestion.cs
+        return await MostrarDetalleAsync(id);
     /*PROTECTED REGION END*/
     }
 

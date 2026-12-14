@@ -90,9 +90,9 @@ package "CarGo" {
     -fechaUltimaRevision: DateTime?
     -historialReparaciones: string?
     --
-    +new(p_marcaModelo: string, p_matricula: string, p_informacionAdicional: string, p_propietario_oid: long <<oid>>): Vehiculo <<New>>
+    +new(p_marcaModelo: string, p_matricula: string, p_informacionAdicional: string, p_aceptaViajesLargos: bool, p_esPrincipal: bool, p_propietario_oid: long <<oid>>): Vehiculo <<New>>
     +destroy(p_oid: long <<oid>>): void <<Destroy>>
-    +modify(p_oid: long <<oid>>, p_marcaModelo: string, p_matricula: string): void <<Modifier>>
+    +modify(p_oid: long <<oid>>, p_marcaModelo: string, p_matricula: string, p_aceptaViajesLargos: bool, p_esPrincipal: bool): void <<Modifier>>
     +readOID(p_oid: long <<oid>>): Vehiculo <<ReadOID>>
     +readAll(): Vehiculo[*] <<ReadAll>>
     +actualizarFoto(p_oid: long <<oid>>, p_foto: file): void <<Custom>>
@@ -135,6 +135,7 @@ package "CarGo" {
     -numPlazasReservadas: int
     -estado: EstadoReserva
     -fechaSolicitud: DateTime
+    -motivoRechazo: string?
     --
     +new(p_numPlazasReservadas: int, p_estado: EstadoReserva, p_fechaSolicitud: DateTime, p_viaje_oid: long <<oid>>, p_pasajero_oid: long <<oid>>): Reserva <<New>>
     +destroy(p_oid: long <<oid>>): void <<Destroy>>

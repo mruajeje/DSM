@@ -256,13 +256,13 @@ public sealed class ModelGeneratedTests
             Ensure(await usuarioService.ReadOIDAsync(sampleUsuario.Id) is not null, "Usuario modify keeps the entity readable.");
 
             var vehiculoService = new VehiculoService(unitOfWorkFactory);
-            var sampleVehiculo = await vehiculoService.NewAsync("Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", "Sample Vehiculo InformacionAdicional", sampleUsuario.Id);
+            var sampleVehiculo = await vehiculoService.NewAsync("Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", "Sample Vehiculo InformacionAdicional", false, false, sampleUsuario.Id);
             Ensure(sampleVehiculo.Propietario?.Equals(sampleUsuario) == true, "Vehiculo.new relates sampleVehiculo and sampleUsuario.");
             var sampleVehiculoReadBack = await vehiculoService.ReadOIDAsync(sampleVehiculo.Id);
             Ensure(sampleVehiculoReadBack is not null, "Vehiculo read by OID returns the generated entity.");
             var sampleVehiculoReadAll = await vehiculoService.ReadAllAsync();
             Ensure(sampleVehiculoReadAll.Count > 0, "Vehiculo read all returns generated data.");
-            await vehiculoService.ModifyAsync(sampleVehiculo.Id, "Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula");
+            await vehiculoService.ModifyAsync(sampleVehiculo.Id, "Sample Vehiculo MarcaModelo", "Sample Vehiculo Matricula", false, false);
             Ensure(await vehiculoService.ReadOIDAsync(sampleVehiculo.Id) is not null, "Vehiculo modify keeps the entity readable.");
 
             var viajeService = new ViajeService(unitOfWorkFactory);

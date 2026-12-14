@@ -231,6 +231,12 @@ public partial class PagoController
     {
         var volver = Request.HasFormContentType ? Request.Form["volver"].ToString() : string.Empty;
 
+        // Dirección de una pantalla de esta web (detalle de la reserva, resultados de búsqueda...)
+        if (volver.StartsWith('/') && Url.IsLocalUrl(volver))
+        {
+            return LocalRedirect(volver);
+        }
+
         if (volver == "reservas")
         {
             return RedirectToAction("Gestionar", "Reserva");

@@ -48,7 +48,7 @@ public sealed partial class VehiculoService : ServiceEntity<Vehiculo>
             ? await _unitOfWork.UsuarioRepository.ReadAsync(selectedPropietario) ?? throw new ModelException("Usuario not found for Vehiculo.Propietario.") : null!;
     }
 
-    public async Task<Vehiculo> NewAsync(string p_marcaModelo, string p_matricula, string p_informacionAdicional, int p_propietario_oid)
+    public async Task<Vehiculo> NewAsync(string p_marcaModelo, string p_matricula, string p_informacionAdicional, bool p_aceptaViajesLargos, bool p_esPrincipal, int p_propietario_oid)
     {
         Usuario propietarioEntity = await _unitOfWork.UsuarioRepository.ReadAsync(p_propietario_oid)
             ?? throw new ModelException("Usuario not found for Vehiculo.Propietario.");
@@ -58,6 +58,8 @@ public sealed partial class VehiculoService : ServiceEntity<Vehiculo>
             MarcaModelo = p_marcaModelo,
             Matricula = p_matricula,
             InformacionAdicional = p_informacionAdicional,
+            AceptaViajesLargos = p_aceptaViajesLargos,
+            EsPrincipal = p_esPrincipal,
             Propietario = propietarioEntity,
         };
 
@@ -72,12 +74,14 @@ public sealed partial class VehiculoService : ServiceEntity<Vehiculo>
         await _repository.DeleteAsync(entity);
     }
 
-    public async Task ModifyAsync(int p_oid, string p_marcaModelo, string p_matricula)
+    public async Task ModifyAsync(int p_oid, string p_marcaModelo, string p_matricula, bool p_aceptaViajesLargos, bool p_esPrincipal)
     {
         Vehiculo entity = await _repository.ReadAsync(p_oid)
             ?? throw new ModelException("Vehiculo not found.");
         entity.MarcaModelo = p_marcaModelo;
         entity.Matricula = p_matricula;
+        entity.AceptaViajesLargos = p_aceptaViajesLargos;
+        entity.EsPrincipal = p_esPrincipal;
         await _repository.SaveAsync(entity);
     }
 

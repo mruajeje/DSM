@@ -1,0 +1,259 @@
+@model CarGo.Web.ViewModels.ReservaDetalleViewModel
+@using CarGo.Domain.Enums
+@using System.Globalization
+@*
+    Detalle de una reserva (mockups "Detalles (R. Aceptadas)", "Detalles (R. Pendientes)" y "Ver motivo").
+    Vista propia: la genérica Details.cshtml de HARIA se queda como estaba.
+    Los botones cambian según el papel del usuario (pasajero, conductor o admin) y el estado.
+*@
+@{
+    var titulo = Model.EsRechazada && Model.Papel == "pasajero" ? "Ver motivo" : "Detalles";
+    ViewData["Title"] = $"{titulo} · {Model.OrigenCiudad} - {Model.DestinoCiudad}";
+    var simbolo = Model.Moneda == EnumMoneda.USD ? "$" : "€";
+    var volver = Url.Action("Details", new { id = Model.Id }) ?? "/Reserva/Gestionar";
+    var esPasajero = Model.Papel == "pasajero";
+    var esConductor = Model.Papel == "conductor";
+    var reembolsoPedido = Model.EstadoPago == EstadoPago.ReembolsoSolicitado;
+    var pagado = Model.EstadoPago == EstadoPago.Completado;
+
+    (string Texto, string Clase) PillViaje() => Model.EstadoViaje switch
+    {
+        EstadoViaje.Publicado => ("Publicado", "cr-estado--azul"),
+        EstadoViaje.EnCurso => ("En curso", "cr-estado--ok"),
+        EstadoViaje.Finalizado => ("Finalizado", "cr-estado--gris"),
+        _ => ("Cancelado", "cr-estado--mal")
+    };
+    (string Texto, string Clase) PillReserva() => Model.EstadoReserva switch
+    {
+        EstadoReserva.Pendiente => ("Pendiente", "cr-estado--pendiente"),
+        EstadoReserva.Aceptada => ("Aceptada", "cr-estado--aceptada"),
+        EstadoReserva.Rechazada => ("Rechazada", "cr-estado--rechazada"),
+        _ => ("Cancelada", "cr-estado--cancelada")
+    };
+    // Sin pago todavía: "Pendiente" mientras la reserva sigue viva; en rechazadas o canceladas no se muestra
+    (string Texto, string Clase)? PillPago() => Model.EstadoPago switch
+    {
+        EstadoPago.Pendiente => ("Pendiente", "cr-estado--pendiente"),
+        EstadoPago.Completado => ("Pagado", "cr-estado--ok"),
+        EstadoPago.ReembolsoSolicitado => ("Reembolso solicitado", "cr-estado--plum"),
+        EstadoPago.Reembolsado => ("Reembolsado", "cr-estado--azul"),
+        null when Model.EstadoReserva is EstadoReserva.Pendiente or EstadoReserva.Aceptada => ("Pendiente", "cr-estado--pendiente"),
+        _ => null
+    };
+
+    var ev = PillViaje();
+    var er = PillReserva();
+    var ep = PillPago();
+    var puedeEliminar = esPasajero && (Model.EstadoReserva is EstadoReserva.Rechazada or EstadoReserva.Cancelada)
+                        && !reembolsoPedido && !pagado;
+    string Coord(double v) => v.ToString(CultureInfo.InvariantCulture);
+}
+
+<link rel="stylesheet" href="~/css/cargo-reservas.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+<div class="cr-page">
+    <h1 class="cr-detalle-link">@titulo</h1>
+
+    <article class="cr-card" aria-labelledby="crTituloReserva">
+        <div class="cr-card-grid">
+            <div>
+                <h2 class="cr-card-title" id="crTituloReserva">@Model.OrigenCiudad - @Model.DestinoCiudad <small>Reserva</small></h2>
+                <p class="cr-card-sub">Consulta toda la información disponible sobre esta reserva.</p>
+
+                <div class="cr-info">
+                    <div class="cr-chips">
+                        <span class="cr-chip @(Model.PermiteMascotas ? "" : "cr-chip--no")">
+                            Mascotas
+                            <span class="visually-hidden">@(Model.PermiteMascotas ? "permitidas" : "no permitidas")</span>
+                            @if (Model.PermiteMascotas)
+                            {
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg>
+                            }
+                        </span>
+                        <span class="cr-chip @(Model.PermiteEquipaje ? "" : "cr-chip--no")">
+                            Equipaje
+                            <span class="visually-hidden">@(Model.PermiteEquipaje ? "permitido" : "no permitido")</span>
+                            @if (Model.PermiteEquipaje)
+                            {
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg>
+                            }
+                        </span>
+                    </div>
+
+                    <dl class="cr-dl">
+                        <div><dt>Plazas reservadas :</dt><dd>@Model.PlazasReservadas</dd></div>
+                        <div><dt>Plazas disponibles :</dt><dd>@Model.PlazasDisponibles</dd></div>
+                    </dl>
+
+                    <p class="cr-fila">
+                        <span class="cr-fila-label">Fecha y hora :</span>
+                        <span>@Model.FechaHoraSalida.ToString("dd/MM/yyyy") a las @Model.FechaHoraSalida.ToString("HH:mm")</span>
+                    </p>
+
+                    <p class="cr-fila"><span class="cr-fila-label">Estado Viaje :</span><span class="cr-estado @ev.Clase">@ev.Texto</span></p>
+                    <p class="cr-fila"><span class="cr-fila-label">Estado Reserva :</span><span class="cr-estado @er.Clase">@er.Texto</span></p>
+                    @if (ep is not null)
+                    {
+                        <p class="cr-fila"><span class="cr-fila-label">Estado Pago :</span><span class="cr-estado @ep.Value.Clase">@ep.Value.Texto</span></p>
+                    }
+
+                    @if (Model.EsRechazada)
+                    {
+                        <span class="cr-fila-label cr-motivo-label" id="crMotivoTitulo">Motivo del rechazo:</span>
+                        @if (string.IsNullOrWhiteSpace(Model.MotivoRechazo))
+                        {
+                            <p class="cr-motivo cr-motivo--vacio" aria-labelledby="crMotivoTitulo">El conductor no ha indicado ningún motivo.</p>
+                        }
+                        else
+                        {
+                            <p class="cr-motivo" aria-labelledby="crMotivoTitulo">@Model.MotivoRechazo</p>
+                        }
+                    }
+                    else
+                    {
+                        <div class="cr-precio">
+                            <strong>Precio Total:</strong>
+                            <span class="cr-importe">@(Model.PrecioTotal.ToString("0.00", new CultureInfo("es-ES")) + simbolo)</span>
+                            @if (esPasajero && Model.EstadoReserva == EstadoReserva.Aceptada && Model.SinPagar)
+                            {
+                                <a asp-controller="Pago" asp-action="Pagar" asp-route-reservaId="@Model.Id" class="cr-btn cr-btn--plum">Pagar ahora</a>
+                            }
+                            @if (esPasajero && Model.EstadoReserva == EstadoReserva.Aceptada && pagado && Model.PagoId is not null)
+                            {
+                                <form asp-controller="Pago" asp-action="SolicitarReembolso" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Quieres pedir al conductor que te devuelva el dinero? Él decidirá si lo acepta.');">
+                                    <input type="hidden" name="p_oid" value="@Model.PagoId" />
+                                    <input type="hidden" name="volver" value="@volver" />
+                                    <button type="submit" class="cr-btn cr-btn--line">Pedir reembolso</button>
+                                </form>
+                            }
+                        </div>
+                    }
+
+                    <div class="cr-personas">
+                        <div>
+                            <span class="cr-fila-label">Conductor</span>
+                            <div class="cr-persona" title="@Model.ConductorNombre">
+                                <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 30))" />
+                                <partial name="_CargoEstrellas" model="Model.ConductorValoracion" />
+                            </div>
+                            <span class="visually-hidden">@Model.ConductorNombre</span>
+                        </div>
+                        <div>
+                            <span class="cr-fila-label">Pasajeros</span>
+                            @if (Model.Pasajeros.Any())
+                            {
+                                <ul class="cr-avatares list-unstyled m-0">
+                                    @foreach (var p in Model.Pasajeros)
+                                    {
+                                        <li title="@p.Nombre">
+                                            <partial name="_CargoAvatar" model="@(new CargoAvatarModel(p.AvatarUrl, 30))" />
+                                            <span class="visually-hidden">@p.Nombre</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="cr-nadie m-0">Aún no hay pasajeros confirmados.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div id="crMapa" class="cr-mapa" role="img"
+                     aria-label="Mapa del recorrido de @Model.OrigenCiudad a @Model.DestinoCiudad"
+                     data-origen="@Coord(Model.OrigenLat),@Coord(Model.OrigenLng)"
+                     data-destino="@Coord(Model.DestinoLat),@Coord(Model.DestinoLng)"
+                     data-salida="@Model.FechaHoraSalida.ToString("yyyy-MM-ddTHH:mm")"></div>
+
+                <div class="cr-ruta">
+                    <p class="cr-ruta-fila">
+                        <span class="cr-tag">Dirección:</span>
+                        <span>@Model.OrigenDireccion, @Model.OrigenCiudad → @Model.DestinoDireccion, @Model.DestinoCiudad</span>
+                    </p>
+                    <p class="cr-ruta-fila">
+                        <span class="cr-tag">Salida:</span><span class="cr-tag-valor">@Model.FechaHoraSalida.ToString("HH:mm")</span>
+                        <span class="cr-tag ms-3">Llegada:</span><span class="cr-tag-valor" id="crLlegada">--:--</span>
+                    </p>
+                    <p class="cr-ruta-fila">
+                        <span class="cr-tag">Tiempo estimado de trayecto:</span><span class="cr-tag-valor" id="crDuracion">—</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cr-card-pie">
+            <a asp-action="Gestionar" class="cr-btn cr-btn--plum cr-btn--lg">Volver</a>
+
+            <div class="cr-derecha">
+                @* ---------- Pasajero ---------- *@
+                @if (esPasajero && (Model.EstadoReserva == EstadoReserva.Pendiente
+                                    || (Model.EstadoReserva == EstadoReserva.Aceptada && !reembolsoPedido)))
+                {
+                    <form asp-action="CancelarReserva" method="post"
+                          onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya la pagaste, se pedirá el reembolso al conductor.');">
+                        <input type="hidden" name="p_oid" value="@Model.Id" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--red cr-btn--lg">Cancelar reserva</button>
+                    </form>
+                }
+                @if (puedeEliminar)
+                {
+                    <form asp-action="EliminarReserva" method="post"
+                          onsubmit="return confirm('¿Quitar esta reserva de tu lista? No se puede deshacer.');">
+                        <input type="hidden" name="p_oid" value="@Model.Id" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--red cr-btn--lg">Eliminar</button>
+                    </form>
+                }
+
+                @* ---------- Conductor ---------- *@
+                @if (esConductor && Model.EstadoReserva == EstadoReserva.Pendiente)
+                {
+                    <form asp-action="AceptarPasajero" method="post">
+                        <input type="hidden" name="p_oid" value="@Model.Id" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--olive cr-btn--lg">Aceptar</button>
+                    </form>
+                    <button type="button" class="cr-btn cr-btn--red cr-btn--lg" data-bs-toggle="modal" data-bs-target="#crModalRechazo"
+                            data-reserva="@Model.Id" data-pasajero="@Model.PasajeroNombre" data-volver="@volver">Rechazar</button>
+                }
+                @if (esConductor && reembolsoPedido && Model.PagoId is not null)
+                {
+                    <form asp-controller="Pago" asp-action="ReembolsarPago" method="post"
+                          onsubmit="return confirm('¿Aprobar el reembolso? Se devolverá el dinero al pasajero.');">
+                        <input type="hidden" name="p_oid" value="@Model.PagoId" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--olive cr-btn--lg">Aprobar reembolso</button>
+                    </form>
+                    <form asp-controller="Pago" asp-action="RechazarReembolso" method="post"
+                          onsubmit="return confirm('¿Rechazar el reembolso? El pasajero no recuperará el dinero.');">
+                        <input type="hidden" name="p_oid" value="@Model.PagoId" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--red cr-btn--lg">Rechazar reembolso</button>
+                    </form>
+                }
+                @if (esConductor && Model.EstadoReserva == EstadoReserva.Aceptada && !reembolsoPedido)
+                {
+                    <form asp-action="CancelarReserva" method="post"
+                          onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva? Si ya estaba pagada, se devolverá el dinero al pasajero.');">
+                        <input type="hidden" name="p_oid" value="@Model.Id" />
+                        <input type="hidden" name="volver" value="@volver" />
+                        <button type="submit" class="cr-btn cr-btn--red cr-btn--lg">Cancelar reserva</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </article>
+
+    <partial name="_ModalRechazo" />
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="~/js/cargo-reservas.js" asp-append-version="true"></script>
+}

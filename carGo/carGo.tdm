@@ -93,9 +93,9 @@ ConceptualModel CarGo {
         }
         
         operations {
-            public new::New (p_marcaModelo : String, p_matricula : String, p_informacionAdicional : String, p_propietario_oid : OID -> Usuario) : Object->Vehiculo;
+            public new::New (p_marcaModelo : String, p_matricula : String, p_informacionAdicional : String, p_aceptaViajesLargos : Boolean, p_esPrincipal : Boolean, p_propietario_oid : OID -> Usuario) : Object->Vehiculo;
             public destroy::Destroy (p_oid : OID -> Vehiculo) : Void;
-            public modify::Modifier (p_oid : OID -> Vehiculo, p_marcaModelo : String, p_matricula : String) : Void;
+            public modify::Modifier (p_oid : OID -> Vehiculo, p_marcaModelo : String, p_matricula : String, p_aceptaViajesLargos : Boolean, p_esPrincipal : Boolean) : Void;
             public readOID::ReadOID (p_oid : OID -> Vehiculo) : Object->Vehiculo;
             public readAll::ReadAll () : List<Object->Vehiculo>;
             public actualizarFoto::Custom (p_oid : OID -> Vehiculo, p_foto : File) : Void;
@@ -171,6 +171,7 @@ ConceptualModel CarGo {
             private numPlazasReservadas : Integer (1, 1);
             private estado : EstadoReserva (1, 1);
             private fechaSolicitud : TimeStamp (1, 1);
+            private motivoRechazo : String (0, 1);
         }
         
         operations {
@@ -180,7 +181,7 @@ ConceptualModel CarGo {
             public readOID::ReadOID (p_oid : OID -> Reserva) : Object->Reserva;
             public readAll::ReadAll () : List<Object->Reserva>;
             public aceptarPasajero::Custom (p_oid : OID -> Reserva, p_conductor_oid : OID -> Usuario) : Void;
-            public rechazarPasajero::Custom (p_oid : OID -> Reserva, p_conductor_oid : OID -> Usuario) : Void;
+            public rechazarPasajero::Custom (p_oid : OID -> Reserva, p_conductor_oid : OID -> Usuario, p_motivo : String) : Void;
             public cancelarReserva::CustomTransaction (p_oid : OID -> Reserva, p_usuario_oid : OID -> Usuario) : Void;
 
             public readFilterByEstadoYFecha :: ReadFilter (p_estado : EstadoReserva, p_desde : TimeStamp, p_hasta : TimeStamp) : List<Object -> Reserva>

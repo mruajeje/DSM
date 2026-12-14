@@ -11,7 +11,11 @@ namespace CarGo.Application.Services;
 
 public sealed partial class ReservaService
 {
-    public async Task RechazarPasajeroAsync(int p_oid, int p_conductor_oid)
+    /// <summary>Longitud máxima del motivo de rechazo (igual que la columna motivoRechazo).</summary>
+    public const int MaxMotivoRechazo = 300;
+
+    /// <param name="p_motivo">Texto opcional que el conductor escribe para el pasajero.</param>
+    public async Task RechazarPasajeroAsync(int p_oid, int p_conductor_oid, string? p_motivo = null)
     {
         /*PROTECTED REGION ID(CarGo.Application.Services_Reserva_rechazarPasajero) ENABLED START*/
         await _unitOfWork.BeginTransactionAsync("ReservaService.RechazarPasajeroAsync");
@@ -35,7 +39,15 @@ public sealed partial class ReservaService
                 throw new ModelException($"No se puede rechazar una reserva que se encuentra en estado {reserva.Estado}.");
             }
 
+            // El motivo es opcional: vacío o solo espacios se guarda como null
+            var motivo = string.IsNullOrWhiteSpace(p_motivo) ? null : p_motivo.Trim();
+            if (motivo != null && motivo.Length > MaxMotivoRechazo)
+            {
+                throw new ModelException($"El motivo no puede tener más de {MaxMotivoRechazo} caracteres.");
+            }
+
             reserva.Estado = EstadoReserva.Rechazada;
+            reserva.MotivoRechazo = motivo;
 
             await _unitOfWork.ReservaRepository.SaveAsync(reserva);
 
@@ -45,7 +57,8 @@ public sealed partial class ReservaService
                 var notificacion = new Notificacion
                 {
                     Titulo = "Reserva rechazada",
-                    Texto = $"El conductor ha rechazado tu solicitud de reserva para el viaje de {reserva.Viaje.Origen?.Ciudad} a {reserva.Viaje.Destino?.Ciudad}.",
+                    Texto = $"El conductor ha rechazado tu solicitud de reserva para el viaje de {reserva.Viaje.Origen?.Ciudad} a {reserva.Viaje.Destino?.Ciudad}."
+                            + (motivo != null ? $" Motivo: {motivo}" : ""),
                     FechaHora = DateTime.Now,
                     UsuarioNotificado = reserva.Pasajero,
                 };

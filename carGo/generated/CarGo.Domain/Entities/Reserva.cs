@@ -10,6 +10,7 @@ public partial class Reserva
     public virtual int NumPlazasReservadas { get; set; }
     public virtual EstadoReserva Estado { get; set; }
     public virtual DateTime FechaSolicitud { get; set; }
+    public virtual string? MotivoRechazo { get; set; }
     public virtual Viaje Viaje { get; set; } = null!;
     public virtual Usuario Pasajero { get; set; } = null!;
     public virtual Pago? Pago { get; set; }

@@ -1,0 +1,282 @@
+/* ==========================================================================
+   CarGo · Reservas (mockups "Mis Reservas", "Formulario de búsqueda",
+   "Resultados de búsqueda", "Detalles" y "Ver motivo").
+   Fondo verde a pantalla completa, barra superior blanca redondeada,
+   paneles verde claro con filas blancas en forma de píldora.
+   Todo va dentro de .cr-page para no afectar al resto de pantallas.
+   Tipografías de la guía de estilo: Alata (títulos) y Mukta (texto).
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Alata&family=Mukta:wght@400;600;700;800&display=swap");
+
+.cr-page {
+    --cr-olive: var(--cargo-olive, #9ab14c);
+    --cr-olive-dark: var(--cargo-olive-dark, #82983b);
+    --cr-soft: #d7ddb3;
+    --cr-plum: #4a2540;
+    --cr-plum-dark: var(--cargo-plum-dark, #2a1526);
+    --cr-red: #d41c1c;
+    --cr-red-dark: #a91515;
+    --cr-yellow: #f6d64a;
+    --cr-green: #3f9a45;
+    --cr-blue: #5b8fd9;
+    --cr-gray: #8a8a8a;
+    --cr-orange: #f39c34;
+    --cr-radius: 2rem;
+    max-width: 1000px;
+    margin-inline: auto;
+    padding-bottom: 1rem;
+    font-family: "Mukta", system-ui, sans-serif;
+    color: #1a1a1a;
+}
+.cr-page h1, .cr-page h2, .cr-page h3 { font-family: "Alata", "Mukta", sans-serif; font-weight: 400; }
+
+/* ---------- Página: fondo verde, barra blanca redondeada, campana morada, sin pie ---------- */
+body:has(.cr-page) { background: var(--cargo-olive, #9ab14c) !important; overflow-x: hidden; }
+body:has(.cr-page) footer { display: none; }
+body:has(.cr-page) main.container { max-width: 1140px; padding-top: 1rem !important; }
+body:has(.cr-page) main > .alert { max-width: 1000px; margin-inline: auto; border-radius: 1rem; }
+body:has(.cr-page) header.cargo-topbar { background: transparent !important; border: 0 !important; padding-top: 1rem; }
+body:has(.cr-page) header.cargo-topbar > .container {
+    background: #fff; border-radius: 999px; padding: .3rem .45rem .3rem 1.4rem !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+@media (max-width: 1199.98px) {
+    body:has(.cr-page) header.cargo-topbar > .container { width: calc(100% - 1.5rem); }
+}
+body:has(.cr-page) .cargo-brand { font-family: "Alata", sans-serif; font-size: 1.45rem; color: var(--cargo-plum, #3d2138); }
+body:has(.cr-page) header .cargo-icon-btn { background: var(--cargo-plum, #3d2138); color: #fff; width: 2.3rem; height: 2.3rem; }
+body:has(.cr-page) header .cargo-icon-btn:hover { filter: brightness(1.2); }
+
+/* ---------- Cabecera de página ---------- */
+.cr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 1rem; }
+.cr-title { font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.1; margin: 0 0 .35rem; color: #fff; }
+.cr-title--plum { color: var(--cr-plum); }
+/* Subtítulo sobre fondo blanco, como el texto "resaltado" del mockup */
+.cr-sub {
+    display: inline-block; margin: 0; padding: 0 .3rem;
+    background: #fff; color: var(--cr-plum); font-size: .8rem; font-weight: 700; line-height: 1.5;
+}
+.cr-back {
+    display: inline-flex; align-items: center; gap: .3rem; margin-bottom: .4rem;
+    color: #fff; font-weight: 700; text-decoration: none; font-size: .95rem;
+}
+.cr-back:hover { color: #fff; text-decoration: underline; }
+
+/* Botón redondo morado (lupa) */
+.cr-round {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 0;
+    background: var(--cr-plum); color: #fff; text-decoration: none; cursor: pointer;
+}
+.cr-round:hover { background: var(--cr-plum-dark); color: #fff; }
+
+/* ---------- Paneles verde claro ---------- */
+.cr-panel { background: var(--cr-soft); border-radius: var(--cr-radius); padding: 1rem 1.25rem 1.1rem; margin-bottom: 1rem; }
+/* Título blanco del mockup; la sombra suave lo hace legible sobre el verde claro */
+.cr-panel-title { color: #fff; font-size: 1.6rem; margin: 0 0 .15rem; text-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.cr-panel .cr-sub { margin-bottom: .4rem; }
+.cr-divider { border: 0; border-top: 2px solid rgba(255, 255, 255, .85); opacity: 1; margin: 1.4rem 1rem; }
+.cr-vacio { margin: .4rem 0 0; padding: .9rem 1.1rem; background: #fff; border-radius: 1.2rem; color: #555; }
+
+/* ---------- Tabla con filas en píldora ---------- */
+.cr-tabla-wrap { overflow-x: auto; }
+.cr-tabla { width: 100%; border-collapse: separate; border-spacing: 0 .55rem; margin: 0; }
+.cr-tabla th {
+    color: var(--cr-plum); font-size: .92rem; font-weight: 800; text-align: left;
+    padding: .2rem .9rem 0; white-space: nowrap;
+}
+.cr-tabla td { background: #fff; padding: .55rem .9rem; vertical-align: middle; font-size: .92rem; }
+.cr-tabla td:first-child { border-radius: 1.2rem 0 0 1.2rem; padding-left: 1.4rem; }
+.cr-tabla td:last-child { border-radius: 0 1.2rem 1.2rem 0; padding-right: .7rem; }
+.cr-tabla .cr-viaje { font-weight: 700; color: var(--cr-plum); white-space: nowrap; }
+.cr-tabla .cr-fecha { white-space: nowrap; }
+.cr-tabla .cr-acciones { text-align: right; white-space: nowrap; }
+.cr-tabla .cr-acciones > * { margin-left: .3rem; }
+.cr-tabla .cr-acciones form { display: inline; }
+.cr-pago-texto { display: block; font-size: .72rem; color: #555; margin-top: .15rem; }
+
+/* ---------- Píldoras de estado ---------- */
+.cr-estado {
+    display: inline-block; min-width: 5.5rem; padding: .05rem .7rem; border-radius: 999px;
+    font-size: .74rem; font-weight: 700; text-align: center; line-height: 1.5; white-space: nowrap;
+}
+.cr-estado--pendiente { background: var(--cr-yellow); color: #3b2d00; }
+.cr-estado--aceptada, .cr-estado--ok { background: var(--cr-green); color: #fff; }
+.cr-estado--rechazada, .cr-estado--mal { background: var(--cr-red); color: #fff; }
+.cr-estado--cancelada { background: var(--cr-orange); color: #2b1800; }
+.cr-estado--gris { background: var(--cr-gray); color: #fff; }
+.cr-estado--plum { background: var(--cr-plum); color: #fff; }
+.cr-estado--azul { background: var(--cr-blue); color: #fff; }
+.cr-estado--aviso { background: var(--cr-orange); color: #2b1800; }
+
+/* ---------- Botones en píldora ---------- */
+.cr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    min-height: 2.1rem; padding: .15rem .95rem; border-radius: 999px; border: 0;
+    font-family: "Mukta", sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.1;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.cr-btn--plum { background: var(--cr-plum); color: #fff; }
+.cr-btn--plum:hover { background: var(--cr-plum-dark); color: #fff; }
+.cr-btn--red { background: var(--cr-red); color: #fff; }
+.cr-btn--red:hover { background: var(--cr-red-dark); color: #fff; }
+.cr-btn--olive { background: var(--cr-olive); color: #fff; }
+.cr-btn--olive:hover { background: var(--cr-olive-dark); color: #fff; }
+.cr-btn--line { background: #fff; color: var(--cr-plum); box-shadow: inset 0 0 0 2px var(--cr-plum); }
+.cr-btn--line:hover { background: #f3f0f2; color: var(--cr-plum); }
+.cr-btn--lg { min-height: 2.5rem; padding: .25rem 1.3rem; font-size: 1.15rem; }
+.cr-btn:focus-visible, .cr-round:focus-visible, .cr-back:focus-visible,
+.cr-campo:focus-visible, .cr-dia:focus-visible, .cr-opcion:focus-visible, .cr-cal-nav:focus-visible {
+    outline: 3px solid var(--cr-plum); outline-offset: 2px;
+}
+.cr-page .cr-panel .cr-btn:focus-visible { outline-color: #fff; box-shadow: 0 0 0 5px var(--cr-plum); }
+
+/* ===================== Buscar reservas ===================== */
+.cr-buscador {
+    display: grid; grid-template-columns: minmax(180px, 1fr) minmax(190px, 1.15fr) minmax(190px, 1.15fr) auto;
+    gap: .9rem; align-items: end;
+    background: var(--cr-soft); border-radius: 3rem; padding: 1.1rem 1.6rem 1.2rem; max-width: 830px;
+}
+.cr-buscador .cr-round { margin-bottom: .1rem; }
+.cr-campo-grupo { position: relative; min-width: 0; }
+.cr-label { display: block; color: var(--cr-plum); font-weight: 800; font-size: .9rem; margin: 0 0 .3rem .2rem; }
+.cr-campo {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    width: 100%; min-height: 2.35rem; padding: .25rem 1rem; border-radius: 999px;
+    border: 3px solid #fff; background: #fff; color: var(--cr-plum);
+    font-family: "Mukta", sans-serif; font-weight: 700; font-size: .95rem; text-align: left; cursor: pointer;
+}
+.cr-campo[aria-expanded="true"] { border-color: var(--cr-olive); }
+.cr-campo .cr-campo-vacio { color: #6d6d6d; font-weight: 600; }
+/* Versión sin JavaScript: campos nativos con el mismo aspecto */
+select.cr-campo, input.cr-campo { appearance: auto; cursor: auto; }
+.cr-error { display: block; color: var(--cr-red-dark); background: #fff; border-radius: .5rem; padding: 0 .4rem; margin-top: .3rem; font-size: .8rem; font-weight: 700; }
+
+/* Desplegable de estados */
+.cr-lista {
+    position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; right: 0;
+    background: #fff; border-radius: 1.1rem; padding: .35rem; margin: 0; list-style: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+}
+.cr-opcion {
+    display: block; margin: .25rem 0; padding: .1rem .9rem; border-radius: 999px;
+    border: 2px solid var(--cr-plum); color: var(--cr-plum); font-weight: 700; font-size: .9rem; cursor: pointer;
+}
+.cr-opcion:hover, .cr-opcion.is-activa { background: #efe9ee; }
+.cr-opcion[aria-selected="true"] { background: var(--cr-plum); color: #fff; }
+
+/* Calendario */
+.cr-cal {
+    position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; width: 15rem;
+    background: #fff; border-radius: 1.1rem; padding: .7rem .8rem .8rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18); color: var(--cr-plum);
+}
+.cr-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.cr-cal-mes { font-weight: 800; font-size: .9rem; }
+.cr-cal-nav {
+    width: 1.8rem; height: 1.8rem; border: 0; border-radius: 50%; background: transparent;
+    color: var(--cr-plum); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cr-cal-nav:hover { background: #efe9ee; }
+.cr-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; text-align: center; }
+.cr-cal-dow { font-weight: 800; font-size: .8rem; padding-bottom: .1rem; }
+.cr-dia {
+    width: 1.75rem; height: 1.75rem; margin: 0 auto; border: 0; border-radius: 50%;
+    background: var(--cr-plum); color: #fff; font-size: .75rem; font-weight: 700; cursor: pointer; padding: 0;
+}
+.cr-dia:hover { background: var(--cr-plum-dark); }
+.cr-dia.is-hoy { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--cr-olive); }
+.cr-dia[aria-pressed="true"] { background: var(--cr-olive); color: #fff; }
+.cr-cal-pie { display: flex; justify-content: space-between; margin-top: .6rem; }
+.cr-cal-pie .cr-btn { min-height: 1.8rem; font-size: .85rem; padding: .1rem .85rem; }
+
+.cr-resultados-title { color: #fff; font-size: 1.6rem; margin: 1.6rem 0 .5rem 2rem; }
+
+/* ===================== Detalles de la reserva ===================== */
+.cr-detalle-link {
+    display: inline-block; color: #fff; font-family: "Alata", sans-serif; font-size: 1.35rem;
+    text-decoration: underline; text-underline-offset: .25rem; margin: 1.2rem 0 .7rem 2.2rem;
+}
+.cr-card { position: relative; background: #fff; border-radius: 2.4rem; padding: 1.6rem 2rem 1.4rem; }
+/* "Muesca" verde con la rayita blanca, arriba en el centro */
+.cr-card::before {
+    content: ""; position: absolute; top: -.95rem; left: 50%; transform: translateX(-50%);
+    width: 2.8rem; height: 2.8rem; border-radius: 50%; background: var(--cr-olive);
+    clip-path: inset(.95rem 0 0 0);
+}
+.cr-card::after {
+    content: ""; position: absolute; top: .55rem; left: 50%; transform: translateX(-50%);
+    width: 1.2rem; height: .22rem; border-radius: 1rem; background: #fff;
+}
+.cr-card-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; }
+.cr-card-title { font-size: clamp(1.6rem, 3vw, 2.1rem); color: var(--cr-plum); margin: 0; line-height: 1.15; }
+.cr-card-title small { font-family: "Mukta", sans-serif; font-size: 1rem; font-weight: 700; padding-left: .5rem; border-left: 2px solid var(--cr-plum); margin-left: .3rem; }
+.cr-card-sub { color: var(--cr-olive-dark); font-size: .8rem; margin: .2rem 0 .8rem; }
+.cr-info { border-left: 2px solid var(--cr-plum); padding-left: 1.1rem; }
+.cr-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+.cr-chip {
+    display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .7rem; border-radius: 999px;
+    background: var(--cr-olive); color: #fff; font-weight: 700; font-size: .95rem;
+}
+.cr-chip--no { background: #e4e4e4; color: #555; text-decoration: line-through; }
+.cr-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.5rem; margin: 0 0 .9rem; max-width: 22rem; }
+.cr-dl dt, .cr-fila-label { color: var(--cr-plum); font-size: .82rem; font-weight: 800; }
+.cr-dl dd { margin: 0; font-size: .9rem; }
+.cr-fila { display: flex; align-items: center; gap: .7rem; margin: .45rem 0; font-size: .88rem; }
+.cr-fila .cr-fila-label { min-width: 7.5rem; }
+.cr-motivo-label { display: block; margin: .8rem 0 .3rem; }
+.cr-motivo {
+    background: #e6e6e6; border-radius: 1rem; padding: .6rem 1rem; font-size: .9rem; max-width: 24rem;
+    white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+}
+.cr-motivo--vacio { color: #555; font-style: italic; }
+.cr-precio {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    margin: .9rem 0 .5rem; padding-top: .35rem; border-top: 2px solid var(--cr-plum); max-width: 26rem;
+}
+.cr-precio strong { color: var(--cr-plum); font-size: 1rem; flex: 1; }
+.cr-precio .cr-importe { font-size: 1rem; }
+.cr-personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; max-width: 24rem; margin-top: .9rem; }
+.cr-personas .cr-fila-label { display: block; margin-bottom: .35rem; }
+.cr-persona { display: flex; align-items: center; gap: .4rem; font-size: .8rem; }
+.cr-avatares { display: flex; gap: .3rem; flex-wrap: wrap; }
+.cr-page .cargo-avatar-circle { background: #e6e6e6; color: var(--cr-plum); }
+.cr-page .cargo-stars { color: #f0c419; font-size: .95rem; }
+.cr-nadie { font-size: .75rem; color: #444; font-style: italic; }
+
+.cr-mapa { width: 100%; aspect-ratio: 1 / .95; border-radius: 1.6rem; overflow: hidden; background: #e8eadf; }
+.cr-ruta { margin-top: .9rem; font-size: .82rem; }
+.cr-ruta-fila { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .45rem 0; }
+.cr-tag { background: var(--cr-olive); color: #fff; font-weight: 800; font-size: .78rem; padding: 0 .35rem; }
+.cr-tag-valor { background: #ececec; padding: 0 .4rem; min-width: 3.5rem; }
+
+.cr-card-pie { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1.3rem; }
+.cr-card-pie .cr-derecha { display: flex; gap: .5rem; flex-wrap: wrap; }
+.cr-card-pie form { display: inline; }
+
+/* Pins del mapa */
+.cr-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cr-plum, #4a2540); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+
+/* ===================== Ventana "Rechazar" ===================== */
+.cr-modal .modal-content { border: 0; border-radius: 1.6rem; font-family: "Mukta", sans-serif; }
+.cr-modal .modal-title { font-family: "Alata", sans-serif; color: var(--cr-plum, #4a2540); }
+.cr-modal textarea { border-radius: 1rem; background: #f1f1f1; border: 2px solid transparent; }
+.cr-modal textarea:focus { border-color: var(--cr-plum, #4a2540); box-shadow: none; background: #fff; }
+.cr-modal .cr-sugerencias { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .5rem; }
+.cr-modal .cr-sugerencia {
+    border: 2px solid #4a2540; color: #4a2540; background: #fff; border-radius: 999px;
+    font-size: .78rem; font-weight: 700; padding: 0 .6rem;
+}
+.cr-modal .cr-sugerencia:hover { background: #efe9ee; }
+
+/* ===================== Pantallas pequeñas ===================== */
+@media (max-width: 767.98px) {
+    .cr-head { flex-direction: row; align-items: flex-start; }
+    .cr-buscador { grid-template-columns: 1fr; border-radius: 1.8rem; padding: 1rem 1.1rem; }
+    .cr-buscador .cr-round { justify-self: end; }
+    .cr-card { padding: 1.4rem 1.1rem 1.2rem; border-radius: 1.8rem; }
+    .cr-card-grid { grid-template-columns: 1fr; gap: 1.3rem; }
+    .cr-detalle-link { margin-left: .6rem; }
+    .cr-resultados-title { margin-left: .6rem; }
+    .cr-panel { padding: .9rem .8rem 1rem; border-radius: 1.6rem; }
+}
