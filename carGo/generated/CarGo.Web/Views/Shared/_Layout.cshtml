@@ -17,8 +17,6 @@
     string Activo(params string[] controladores) =>
         controladores.Contains(ctrl, StringComparer.OrdinalIgnoreCase) ? "active" : "";
     var autenticado = User.Identity?.IsAuthenticated == true;
-    var esConductor = User.IsInRole("Conductor");
-    var esAdmin = User.IsInRole("Admin");
 }
     <header class="cargo-topbar border-bottom bg-body">
         <div class="container d-flex align-items-center justify-content-between py-2">
@@ -75,33 +73,22 @@
                 <button type="button" class="cargo-dock-item @Activo("Usuario", "Vehiculo", "Reserva", "Pago", "Resena", "Notificacion")" data-bs-toggle="dropdown" data-bs-offset="0,14" aria-expanded="false">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Perfil</span>
                 </button>
+                @* Menu del perfil (segun el mockup). Reservas y Pagos llevan a su pantalla de gestion,
+                   que ya tiene el listado, el boton Buscar y las acciones; por eso no salen aparte. *@
                 <ul class="dropdown-menu dropdown-menu-end cargo-dock-menu">
-                    <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity!.Name">Mi perfil</a></li>
-                    <li><a class="dropdown-item" asp-controller="Viaje" asp-action="MisViajes">Mis viajes</a></li>
-                    <li><a class="dropdown-item" asp-controller="Vehiculo" asp-action="Index">Vehículos</a></li>
+                    <li><a class="dropdown-item cargo-dock-menu-principal" asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity!.Name">Mi Perfil</a></li>
+                    <li><a class="dropdown-item" asp-controller="Viaje" asp-action="MisViajes">Mis Viajes</a></li>
+                    <li><a class="dropdown-item" asp-controller="Vehiculo" asp-action="Index">Mis Vehículos</a></li>
                     <li><hr class="dropdown-divider" /></li>
-                    <li><h6 class="dropdown-header">Reservas</h6></li>
-                    <li><a class="dropdown-item" asp-controller="Reserva" asp-action="Index">Listado</a></li>
-                    <li><a class="dropdown-item" asp-controller="Reserva" asp-action="Buscar">Buscar reservas</a></li>
-                    @if (esConductor || esAdmin)
-                    {
-                        <li><a class="dropdown-item" asp-controller="Reserva" asp-action="Gestionar">Gestionar reservas</a></li>
-                    }
-                    <li><hr class="dropdown-divider" /></li>
-                    <li><h6 class="dropdown-header">Pagos</h6></li>
-                    <li><a class="dropdown-item" asp-controller="Pago" asp-action="Index">Listado</a></li>
-                    <li><a class="dropdown-item" asp-controller="Pago" asp-action="Gestionar">Gestionar pagos</a></li>
+                    <li><a class="dropdown-item" asp-controller="Reserva" asp-action="Gestionar">Mis Reservas</a></li>
+                    <li><a class="dropdown-item" asp-controller="Pago" asp-action="Gestionar">Mis Pagos</a></li>
                     <li><hr class="dropdown-divider" /></li>
                     <li><a class="dropdown-item" asp-controller="Resena" asp-action="Index">Reseñas</a></li>
                     <li><a class="dropdown-item" asp-controller="Notificacion" asp-action="Index">Notificaciones</a></li>
-                    @if (esAdmin)
-                    {
-                        <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Index">Usuarios</a></li>
-                    }
                     <li><hr class="dropdown-divider" /></li>
                     <li>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
-                            <button type="submit" class="dropdown-item text-danger">Cerrar sesión</button>
+                            <button type="submit" class="dropdown-item cargo-dock-menu-salir">Cerrar Sesión</button>
                         </form>
                     </li>
                 </ul>

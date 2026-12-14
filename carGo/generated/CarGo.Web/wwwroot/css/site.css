@@ -530,3 +530,22 @@ body:has(.cargo-profile-page) footer a {
     padding: 1.25rem 1.5rem;
     font-weight: 600;
 }
+
+/* Menu desplegable del perfil (mockup "Menu"): tarjeta blanca, texto ciruela, salir en rojo */
+.cargo-dock-menu {
+    min-width: 9.5rem; padding: .7rem 0;
+    border: 0; border-radius: 1rem;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
+}
+.cargo-dock-menu .dropdown-item {
+    padding: .15rem 1.2rem;
+    color: var(--cargo-plum);
+    font-size: 1rem;
+}
+.cargo-dock-menu .dropdown-item:hover,
+.cargo-dock-menu .dropdown-item:focus { background-color: var(--cargo-bg); color: var(--cargo-plum-dark); }
+.cargo-dock-menu .cargo-dock-menu-principal { font-weight: 700; }
+.cargo-dock-menu .dropdown-divider { margin: .6rem 0; border-top-color: #e6e6e6; opacity: 1; }
+.cargo-dock-menu .cargo-dock-menu-salir { color: var(--cargo-danger); }
+.cargo-dock-menu .cargo-dock-menu-salir:hover,
+.cargo-dock-menu .cargo-dock-menu-salir:focus { color: var(--cargo-danger); }
