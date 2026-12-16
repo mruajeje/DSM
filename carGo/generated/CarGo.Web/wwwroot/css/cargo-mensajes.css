@@ -180,7 +180,7 @@ body:has(.cm-page) header .cargo-icon-btn:hover { filter: brightness(1.2); }
 }
 .cm-escribir-input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-family: "Courier New", monospace; font-size: .9rem; padding: .3rem .25rem;
+    font-family: "Mukta", system-ui, sans-serif; font-size: 1rem; padding: .3rem .25rem;
 }
 .cm-escribir-input::placeholder { color: #8a8a8a; }
 .cm-escribir:focus-within { box-shadow: 0 0 0 3px rgba(74, 37, 64, .35); }

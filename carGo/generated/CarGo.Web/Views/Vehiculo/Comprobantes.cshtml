@@ -8,7 +8,7 @@
 
 <div class="cg-page cg-page--wide">
     <div class="cg-head">
-        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <partial name="_Volver" model="@string.Empty" />
         <div class="cg-head-text">
             <h1 class="cg-head-title">Comprobantes de matrícula</h1>
             <p class="cg-head-sub">Comprueba que la matrícula y el titular del documento coinciden con el coche registrado.</p>

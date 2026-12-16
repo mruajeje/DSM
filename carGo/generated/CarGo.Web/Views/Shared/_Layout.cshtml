@@ -184,6 +184,21 @@
         </nav>
 
         <script>
+            // Flechas de "volver": si se viene de otra página de CarGo se vuelve a ella; si no
+            // (enlace directo, o la página anterior es esta misma tras enviar un formulario),
+            // se sigue el enlace de respaldo que lleva la flecha.
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest('a[data-volver]');
+                if (!a) return;
+                try {
+                    var ref = document.referrer ? new URL(document.referrer) : null;
+                    var mismaWeb = ref && ref.origin === location.origin;
+                    var otraPagina = ref && (ref.pathname + ref.search) !== (location.pathname + location.search);
+                    var esLogin = ref && /\/Account\/Login/i.test(ref.pathname);
+                    if (mismaWeb && otraPagina && !esLogin && history.length > 1) { e.preventDefault(); history.back(); }
+                } catch (err) { }
+            });
+
             // Menú lateral del ordenador: se abre con las tres rayitas y se cierra con el botón
             // de su cabecera (o con Esc). Se recuerda abierto/cerrado entre páginas.
             (function () {

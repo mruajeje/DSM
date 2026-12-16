@@ -1,0 +1,18 @@
+@model string?
+@*
+    Flecha redonda para volver (la misma en todas las pantallas).
+    - Si se ha llegado desde otra página de CarGo, vuelve a ella (como el botón "atrás").
+    - Si no (enlace directo, pestaña nueva, después de enviar un formulario a la misma
+      página...), va a la dirección de respaldo: la que se pasa como modelo o, si no se
+      pasa ninguna, el perfil del usuario (o la página principal si no ha iniciado sesión).
+*@
+@{
+    var respaldo = Model;
+    if (string.IsNullOrWhiteSpace(respaldo))
+    {
+        respaldo = User.Identity?.IsAuthenticated == true
+            ? Url.Action("Details", "Usuario", new { id = User.Identity!.Name })
+            : Url.Action("Index", "Home");
+    }
+}
+<a href="@respaldo" class="cg-back" data-volver aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>

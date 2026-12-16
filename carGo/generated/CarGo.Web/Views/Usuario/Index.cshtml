@@ -86,9 +86,7 @@
     <!-- Cabecera superior con botón volver al perfil Admin -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div class="d-flex align-items-center gap-3">
-            <a asp-action="Details" asp-route-id="@User.Identity?.Name" class="btn btn-cargo-plum btn-sm px-3">
-                &larr; Panel Admin
-            </a>
+            <partial name="_Volver" model="@string.Empty" />
             <div>
                 <h1 class="h3 fw-bold text-white mb-0">
                     @(filtroActivo == "bloqueados" ? "Usuarios bloqueados" :

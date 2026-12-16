@@ -32,8 +32,9 @@
     --cg-surface-2: #F8FAF2;
     --cg-line: #E4EAD5;
     --cg-line-strong: #CBD5B3;
-    --cg-ink: #252B1D;
-    --cg-muted: #5E6754;
+    /* Colores de texto de la guía de estilo: negro para lo principal, gris para lo secundario */
+    --cg-ink: #1A1A1A;
+    --cg-muted: #757575;
 
     /* Morado: solo para lo que tiene que destacar (botones principales, títulos, detalles) */
     --cg-plum: #4A2C43;
@@ -190,7 +191,7 @@ html body .bg-cargo-olive, html body .cargo-header-olive {
 html body .bg-cargo-plum { background-color: var(--cg-plum) !important; color: #fff !important; }
 html body .cargo-header-plum { background-color: var(--cg-green-50) !important; color: var(--cg-green-800) !important; border-bottom: 1px solid var(--cg-line); }
 html body .cargo-header-plum * { color: var(--cg-green-800) !important; }
-html body .cargo-header-plum h1, html body .cargo-header-plum .h1, html body .cargo-header-plum .h2 { color: var(--cg-plum) !important; }
+html body .cargo-header-plum h1, html body .cargo-header-plum .h1, html body .cargo-header-plum .h2 { color: var(--cg-ink) !important; }
 html body .bg-cargo-gray { background-color: #ECE9E2 !important; color: var(--cg-muted) !important; }
 html body .cargo-pill-olive, html body .cargo-input-pill {
     background-color: var(--cg-olive-50) !important; color: var(--cg-olive-800) !important; border: 1px solid var(--cg-olive-100) !important;
@@ -225,7 +226,7 @@ html body .cargo-full-green .card, html body .cargo-full-green article { border-
 /* Títulos que estaban en blanco sobre el fondo verde: ahora en morado */
 html body main h1.text-white, html body main h2.text-white, html body main .h3.text-white,
 html body main p.text-white-50, html body main .text-white.fw-semibold:not(.btn):not(.badge) {
-    color: var(--cg-plum) !important; text-shadow: none !important;
+    color: var(--cg-ink) !important; text-shadow: none !important;
 }
 html body main p.text-white-50 { color: var(--cg-muted) !important; }
 
@@ -362,7 +363,8 @@ html body .cargo-panel-sage, html body .cargo-panel-white, html body .cargo-pane
     background-color: var(--cg-surface) !important; color: var(--cg-ink) !important;
     border: 1px solid var(--cg-line); box-shadow: var(--cg-shadow);
 }
-html body .cargo-panel-plum h2, html body .cargo-panel-plum h3, html body .cargo-panel-plum .h5, html body .cargo-panel-plum .small { color: var(--cg-plum) !important; }
+html body .cargo-panel-plum h2, html body .cargo-panel-plum h3, html body .cargo-panel-plum .h5 { color: var(--cg-ink) !important; }
+html body .cargo-panel-plum .small { color: var(--cg-muted) !important; }
 html body .cargo-panel-notch { background-color: var(--cg-paper) !important; }
 html body .cargo-pill-row { background-color: var(--cg-surface-2) !important; border: 1px solid var(--cg-line); }
 html body .cargo-pill-row-dark { background-color: var(--cg-plum-50) !important; color: var(--cg-ink) !important; }
@@ -395,7 +397,7 @@ html body .cargo-right-plum-panel {
     color: var(--cg-ink) !important; text-shadow: none !important;
 }
 :is(.cargo-admin-board, main div.rounded-4[style*="--cargo-plum"], main div.rounded-4[style*="--cargo-olive"], .cargo-notif-create-card, .cargo-notif-detail-card, .cargo-resena-detail-card, .cargo-right-plum-panel) :is(h1, h2) {
-    color: var(--cg-plum) !important;
+    color: var(--cg-ink) !important;
 }
 :is(.cargo-admin-board, main div.rounded-4[style*="--cargo-plum"], main div.rounded-4[style*="--cargo-olive"], .cargo-notif-create-card, .cargo-notif-detail-card, .cargo-resena-detail-card, .cargo-right-plum-panel) .btn.text-white:not([style*="background"]):not(.btn-cargo-plum) {
     color: var(--cg-plum) !important; border-color: var(--cg-line-strong) !important; background: var(--cg-surface) !important;
@@ -798,3 +800,208 @@ html.cg-side-open .cg-topbar > .cg-logo { display: none; }
     html body:has(.cg-reservar) main > .alert { max-width: 1032px; }
     .cg-reservar .cargo-notice { text-align: left; font-weight: 500; padding: .85rem 1.1rem; }
 }
+
+
+/* ==========================================================================
+   TIPOGRAFÍA (guía de estilo de CarGo). Va al final para mandar sobre lo anterior.
+   - Alata: títulos H1/H2/H3, precios y botones importantes. Negro #1A1A1A sobre
+     fondo claro; blanco sobre botones o fondos oscuros. Alata solo tiene un grosor,
+     por eso siempre font-weight 400 (si no, el navegador la "engorda" y se deforma).
+     H1 28-32px · H2 22-24px · H3 18-20px.
+   - Mukta: todo lo demás (descripciones, reseñas, formularios, fechas, horas).
+     Texto normal 15-16px en negro; texto secundario 13-14px en gris #757575.
+   ========================================================================== */
+:root { --cg-font-body: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif; --cg-font-title: "Alata", "Mukta", system-ui, sans-serif; }
+
+html body.cargo-has-dock { font-family: var(--cg-font-body) !important; font-size: 16px; color: var(--cg-ink) !important; }
+@media (max-width: 575.98px) { html body.cargo-has-dock { font-size: 15px; } }
+
+/* Títulos */
+html body.cargo-has-dock h1, html body.cargo-has-dock .h1,
+html body.cargo-has-dock h2, html body.cargo-has-dock .h2,
+html body.cargo-has-dock h3, html body.cargo-has-dock .h3 {
+    font-family: var(--cg-font-title) !important; font-weight: 400 !important;
+    color: var(--cg-ink) !important; line-height: 1.2; letter-spacing: 0;
+}
+html body.cargo-has-dock h1, html body.cargo-has-dock .h1 { font-size: 30px !important; }
+html body.cargo-has-dock h2, html body.cargo-has-dock .h2 { font-size: 23px !important; }
+html body.cargo-has-dock h3, html body.cargo-has-dock .h3 { font-size: 19px !important; }
+/* Si un título lleva una clase de tamaño de Bootstrap (p. ej. <h1 class="h3">), manda su nivel real */
+html body.cargo-has-dock h1[class] { font-size: 30px !important; }
+html body.cargo-has-dock h2[class] { font-size: 23px !important; }
+html body.cargo-has-dock h3[class] { font-size: 19px !important; }
+@media (max-width: 575.98px) {
+    html body.cargo-has-dock h1[class] { font-size: 28px !important; }
+    html body.cargo-has-dock h2[class] { font-size: 22px !important; }
+    html body.cargo-has-dock h3[class] { font-size: 18px !important; }
+    html body.cargo-has-dock h1, html body.cargo-has-dock .h1 { font-size: 28px !important; }
+    html body.cargo-has-dock h2, html body.cargo-has-dock .h2 { font-size: 22px !important; }
+    html body.cargo-has-dock h3, html body.cargo-has-dock .h3 { font-size: 18px !important; }
+}
+/* H4-H6 no son títulos de apartado: van en Mukta (negrita) */
+html body.cargo-has-dock h4, html body.cargo-has-dock h5, html body.cargo-has-dock h6,
+html body.cargo-has-dock .h4, html body.cargo-has-dock .h5, html body.cargo-has-dock .h6 {
+    font-family: var(--cg-font-body) !important; font-weight: 700; color: var(--cg-ink) !important;
+}
+/* Clases propias que hacían de título con otra letra o color */
+html body.cargo-has-dock .cg-perfil-h2, html body.cargo-has-dock .cg-reservar-title,
+html body.cargo-has-dock .cg-title, html body.cargo-has-dock .cm-reserva-titulo,
+html body.cargo-has-dock .cargo-title-box, html body.cargo-has-dock .cr-card-title {
+    font-family: var(--cg-font-title) !important; font-weight: 400 !important; color: var(--cg-ink) !important;
+}
+
+/* Precios: Alata */
+html body.cargo-has-dock .cargo-summary-price, html body.cargo-has-dock .cg-result-price,
+html body.cargo-has-dock .cr-precio, html body.cargo-has-dock .cargo-post-thumb > span,
+html body.cargo-has-dock .cg-price {
+    font-family: var(--cg-font-title) !important; font-weight: 400 !important;
+}
+
+/* Botones importantes: Alata, blanco sobre morado */
+html body.cargo-has-dock .cg-btn--plum, html body.cargo-has-dock .btn-cargo-plum,
+html body.cargo-has-dock .btn-cargo-plum-rect, html body.cargo-has-dock .btn-cargo-purple,
+html body.cargo-has-dock .cargo-pill-plum, html body.cargo-has-dock .cr-btn--plum,
+html body.cargo-has-dock .cg-pill-btn-plum, html body.cargo-has-dock .cg-side-new {
+    font-family: var(--cg-font-title) !important; font-weight: 400 !important; letter-spacing: .01em;
+}
+
+/* Formularios: Mukta 16px (además en móvil evita que el iPhone haga zoom al escribir) */
+html body.cargo-has-dock input, html body.cargo-has-dock textarea, html body.cargo-has-dock select,
+html body.cargo-has-dock .form-control, html body.cargo-has-dock .form-select {
+    font-family: var(--cg-font-body) !important; font-size: 16px;
+}
+html body.cargo-has-dock ::placeholder { color: var(--cg-muted); opacity: 1; }
+
+/* Texto secundario: gris #757575, 13-14px */
+html body.cargo-has-dock .text-muted, html body.cargo-has-dock .text-secondary,
+html body.cargo-has-dock .text-body-secondary, html body.cargo-has-dock .form-text {
+    color: var(--cg-muted) !important;
+}
+html body.cargo-has-dock small, html body.cargo-has-dock .small, html body.cargo-has-dock .form-text { font-size: 14px; }
+
+/* ==========================================================================
+   Mensajes: la barra para escribir se ve siempre como un campo de texto
+   (borde, fondo propio y separada de la conversación), no solo al pulsarla.
+   ========================================================================== */
+html body .cm-escribir {
+    margin: 0 !important; padding: .75rem 1rem .9rem !important; border-radius: 0 !important;
+    background: var(--cg-surface) !important; border-top: 1px solid var(--cg-line);
+    display: flex; align-items: center; gap: .5rem;
+}
+html body .cm-escribir-input {
+    flex: 1; min-height: 2.9rem; padding: .45rem 1.1rem !important;
+    background: var(--cg-green-50) !important; color: var(--cg-ink);
+    border: 1.5px solid var(--cg-line-strong) !important; border-radius: 999px !important;
+    font-family: var(--cg-font-body) !important; font-size: 16px !important;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+html body .cm-escribir-input:hover { border-color: var(--cg-green-400) !important; }
+html body .cm-escribir-input:focus {
+    outline: none; background: var(--cg-surface) !important;
+    border-color: var(--cg-plum) !important; box-shadow: 0 0 0 3px var(--cg-plum-50);
+}
+html body .cm-escribir:focus-within { box-shadow: none !important; }
+html body .cm-enviar { width: 2.9rem !important; height: 2.9rem !important; }
+html body .cm-chat-titulo { font-size: 16px; }
+html body .cm-chat-sub, html body .cm-msg-autor { font-size: 13px; }
+html body .cm-msg--otro .cm-msg-hora { color: var(--cg-muted) !important; }
+html body .cm-msg-hora { font-size: 13px !important; }
+html body .cm-burbuja { font-size: 15px !important; }
+
+/* ==========================================================================
+   Coche con plazas (Viaje/Details), estilo ilustración suave: carrocería blanca,
+   cristales azulados, interior verde muy claro y un asiento por plaza con la foto
+   de quien lo ha reservado. Delante: conductor (con volante) + 1; detrás filas de hasta 3.
+   ========================================================================== */
+.cg-coche { margin: 0 auto; width: fit-content; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: .5rem 0; }
+.cg-coche-body {
+    position: relative; isolation: isolate; width: 268px; padding: 92px 24px 78px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAFBF6 100%);
+    border: 2px solid var(--cg-line-strong); border-radius: 84px 84px 64px 64px / 96px 96px 64px 64px;
+    box-shadow: 0 18px 36px rgba(65, 80, 25, .14), inset 0 -6px 0 rgba(65, 80, 25, .04);
+}
+/* Ruedas que asoman por los lados */
+.cg-rueda { position: absolute; z-index: -1; width: 16px; height: 46px; border-radius: 8px; background: #3B3F45; }
+.cg-rueda--di, .cg-rueda--ti { left: -9px; } .cg-rueda--dd, .cg-rueda--td { right: -9px; }
+.cg-rueda--di, .cg-rueda--dd { top: 118px; } .cg-rueda--ti, .cg-rueda--td { bottom: 54px; }
+/* Retrovisores */
+.cg-coche-espejo { position: absolute; top: 74px; width: 18px; height: 12px; border-radius: 8px; background: #fff; border: 2px solid var(--cg-line-strong); }
+.cg-coche-espejo--i { left: -16px; } .cg-coche-espejo--d { right: -16px; }
+/* Faros y pilotos */
+.cg-coche-faro { position: absolute; top: 12px; width: 34px; height: 12px; border-radius: 50%; background: #FFF1B8; box-shadow: 0 0 10px rgba(255, 214, 92, .7); }
+.cg-coche-faro--i { left: 34px; } .cg-coche-faro--d { right: 34px; }
+.cg-coche-piloto { position: absolute; bottom: 8px; width: 30px; height: 7px; border-radius: 4px; background: #F08A8A; }
+.cg-coche-piloto--i { left: 30px; } .cg-coche-piloto--d { right: 30px; }
+/* Cristales */
+.cg-coche-luna {
+    position: absolute; left: 30px; right: 30px; top: 38px; height: 40px;
+    background: linear-gradient(170deg, #E6EEF4 0%, #C9D7E2 100%);
+    border-radius: 60% 60% 12px 12px / 90% 90% 12px 12px;
+}
+.cg-coche-luna::after { content: ""; position: absolute; left: 18%; top: 30%; width: 28%; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .8); transform: rotate(-8deg); }
+.cg-coche-luna--tras { top: auto; bottom: 28px; height: 30px; border-radius: 12px 12px 60% 60% / 12px 12px 90% 90%; }
+.cg-coche-luna--tras::after { display: none; }
+/* Interior */
+.cg-coche-habitaculo {
+    background: var(--cg-green-50); border: 1px solid var(--cg-line); border-radius: 26px;
+    padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 10px;
+}
+.cg-coche-fila { display: flex; justify-content: space-around; gap: 6px; }
+.cg-coche-fila + .cg-coche-fila { border-top: 1px dashed var(--cg-line-strong); padding-top: 10px; }
+
+/* Asiento: respaldo redondeado + foto encima + nombre debajo */
+.cg-asiento {
+    position: relative; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 0 6px; border-radius: 18px 18px 14px 14px; background: #fff;
+    box-shadow: 0 1px 0 var(--cg-line), 0 4px 10px rgba(65, 80, 25, .08);
+}
+.cg-asiento::before { /* respaldo */
+    content: ""; position: absolute; top: -5px; left: 14px; right: 14px; height: 8px; border-radius: 6px 6px 2px 2px; background: var(--cg-green-100);
+}
+.cg-asiento--conductor::before { background: var(--cg-green-300); }
+.cg-asiento--ocupado::before { background: var(--cg-plum-50); }
+.cg-asiento--libre { background: transparent; box-shadow: none; border: 1.5px dashed var(--cg-line-strong); }
+.cg-asiento--libre::before { background: var(--cg-line); }
+.cg-asiento-nombre { font-size: 12px; line-height: 1.1; color: var(--cg-ink); font-weight: 600; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-asiento--libre .cg-asiento-nombre { color: var(--cg-muted); font-weight: 400; }
+/* Volante delante del conductor */
+.cg-volante { display: none; position: absolute; top: -26px; left: 50%; width: 26px; height: 14px; margin-left: -13px; border: 3px solid #5B6068; border-bottom: 0; border-radius: 14px 14px 0 0; }
+
+.cg-seat {
+    position: relative; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+    border: 2.5px solid var(--cg-plum); background: var(--cg-plum-50); color: var(--cg-plum);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+button.cg-seat { cursor: pointer; }
+button.cg-seat:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(74, 44, 67, .2); }
+button.cg-seat:focus-visible { outline: 3px solid var(--cg-focus); outline-offset: 2px; }
+.cg-seat img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.cg-seat-ini { font-family: var(--cg-font-title); font-size: 16px; line-height: 1; }
+.cg-asiento--conductor .cg-seat { border-color: var(--cg-green-400); background: var(--cg-green-50); color: var(--cg-green-800); }
+.cg-seat--libre { border: 0; background: var(--cg-surface-2); color: var(--cg-line-strong); }
+.cg-seat-mas {
+    position: absolute; right: -7px; bottom: -3px; min-width: 22px; height: 18px; padding: 0 4px;
+    border-radius: 999px; background: var(--cg-plum); color: #fff; font-size: 10px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff;
+}
+/* Con 3 asientos en una fila, asientos algo más estrechos */
+.cg-coche-fila:has(> :nth-child(3)) .cg-asiento { width: 62px; }
+
+.cg-coche-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; font-size: 14px; color: var(--cg-muted); margin: 0; }
+.cg-ley-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .65rem; border-radius: 999px; background: var(--cg-surface); border: 1px solid var(--cg-line); }
+.cg-ley { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.cg-ley--conductor { background: var(--cg-green-50); border: 2.5px solid var(--cg-green-400); }
+.cg-ley--ocupada { background: var(--cg-plum-50); border: 2.5px solid var(--cg-plum); }
+.cg-ley--libre { border: 1.5px dashed #A9ADA3; }
+
+/* Cabeceras con flecha de volver */
+.cg-head-volver { display: flex; align-items: center; gap: .8rem; }
+.cg-back-bar { margin: 0 0 .75rem; }
+
+/* Foto y estrellas en la ficha que se abre al pulsar un asiento */
+.cg-modal-avatar { overflow: hidden; }
+.cg-modal-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.cg-modal-estrellas { color: #D9DCCF; letter-spacing: .05em; }
+.cg-modal-estrellas .is-on { color: #E7B416; }
+.cg-hint-plazas { margin: .15rem .5rem .4rem; font-size: 14px; color: var(--cg-muted); }

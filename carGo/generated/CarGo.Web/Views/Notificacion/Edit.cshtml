@@ -1,4 +1,4 @@
-@* HARIA-WEB GENERATED sha256:d49b06202393625065b1f34cf31fca54d80ed2c9f3d87ded26ec18efdfb4f145 *@
+﻿@* HARIA-WEB GENERATED sha256:d49b06202393625065b1f34cf31fca54d80ed2c9f3d87ded26ec18efdfb4f145 *@
 @model CarGo.Web.ViewModels.NotificacionViewModel
 
 @{
@@ -7,10 +7,11 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8 col-xl-7">
+        <div class="cg-back-bar"><partial name="_Volver" model="@Url.Action("Index", "Notificacion")" /></div>
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-body p-4">
                 <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">Editar</span>
-                <h1 class="h3 mb-1">Notificacion</h1>
+                <h1 class="h3 mb-1">Notificación</h1>
                 <p class="text-body-secondary mb-0">Completa los campos y guarda los cambios.</p>
             </div>
             <form asp-action="Edit" method="post">

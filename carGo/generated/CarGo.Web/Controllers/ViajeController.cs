@@ -136,6 +136,17 @@ public ViajeController(
             entity.NumPlazasDisponibles > 0 &&
             entity.Conductor?.Id != usuarioActualId;
 
+        // Plazas del coche con la foto de quien ya ha reservado cada una
+        ViewData["Plazas"] = CarGo.Web.ViewModels.PlazasCocheViewModel.Crear(entity);
+
+        // Valoración real del conductor para su ficha
+        if (entity.Conductor is not null &&
+            HttpContext.RequestServices.GetService(typeof(ResenaService)) is ResenaService resenaService)
+        {
+            ViewData["ValoracionConductor"] = CarGo.Web.ViewModels.PantallasMovilHelper
+                .ValoracionConductor(await resenaService.ReadAllAsync(), entity.Conductor.Id);
+        }
+
         return View(ViajeAssembler.ToViewModel(entity));
         /*PROTECTED REGION END*/
     

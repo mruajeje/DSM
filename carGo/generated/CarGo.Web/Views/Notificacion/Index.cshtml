@@ -149,9 +149,12 @@
 <div class="cargo-notif-page">
     <!-- Cabecera superior -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <div>
+        <div class="cg-head-volver">
+            <partial name="_Volver" model="@string.Empty" />
+            <div>
             <h1 class="h3 fw-bold text-white mb-0">Centro de notificaciones</h1>
             <p class="small text-white-50 mb-0">Avisos de tus viajes y tablón de novedades CarGo · Campus UA</p>
+            </div>
         </div>
 
         @if (esAdmin)

@@ -9,7 +9,7 @@
 
     @* Cabecera: en móvil flecha + píldora; en escritorio título grande + botón *@
     <div class="cg-head">
-        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <partial name="_Volver" model="@string.Empty" />
         <div class="cg-head-text">
             <h1 class="cg-head-title">@(esAdmin ? "Vehículos" : "Mis coches")</h1>
             <p class="cg-head-sub">@(esAdmin ? "Todos los vehículos registrados en CarGo." : "Los coches con los que publicas tus viajes. El principal es el que ven tus pasajeros.")</p>

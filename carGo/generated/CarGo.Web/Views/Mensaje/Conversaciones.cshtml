@@ -34,7 +34,10 @@
 <div class="cm-page @(Model.ChatElegido ? "cm-page--chat-abierto" : "")">
 
     <div class="cm-top">
-        <h1 class="cm-title">Chats</h1>
+        <div class="cg-head-volver">
+            <partial name="_Volver" model="@string.Empty" />
+            <h1 class="cm-title">Chats</h1>
+        </div>
         <nav class="cm-filtros" aria-label="Filtrar chats">
             <a asp-action="Conversaciones" asp-route-filtro="todos" asp-route-viajeId="@chatAbierto"
                class="cm-filtro @(Model.Filtro == "todos" ? "is-activo" : "")">Todos</a>

@@ -1,0 +1,103 @@
+@model CarGo.Web.ViewModels.PlazasCocheViewModel
+@*
+    Coche visto desde arriba con todas sus plazas. Delante van el conductor (con el volante)
+    y un pasajero; detrás, el resto de plazas en filas de hasta 3. Cada asiento ocupado lleva
+    la foto de perfil de quien lo ha reservado (o sus iniciales) y su nombre debajo.
+*@
+@{
+    var filas = Model.FilasTraseras();
+    var copiloto = Model.Pasajeros.FirstOrDefault();
+}
+
+@functions {
+    private static string TextoPerfil(CarGo.Web.ViewModels.AsientoViewModel a) =>
+        a.PlazasReservadas > 1
+            ? $"Viaja con {a.PlazasReservadas - 1} acompañante(s): ha reservado {a.PlazasReservadas} plazas."
+            : "Ha reservado 1 plaza en este viaje.";
+
+    private static string NombreCorto(CarGo.Web.ViewModels.AsientoViewModel a) =>
+        a.Libre ? "Libre" : a.Acompanante ? "+1" : (a.Nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? a.Nombre);
+}
+
+@{
+    void Cara(CarGo.Web.ViewModels.AsientoViewModel a)
+    {
+        if (a.AvatarUrl is not null) { <img src="@a.AvatarUrl" alt="" /> }
+        else { <span class="cg-seat-ini" aria-hidden="true">@a.Iniciales</span> }
+        if (a.Acompanante) { <span class="cg-seat-mas" aria-hidden="true">+1</span> }
+    }
+
+    void Asiento(CarGo.Web.ViewModels.AsientoViewModel a, string rol)
+    {
+        var tipo = a.Libre ? "libre" : rol == "Conductor" ? "conductor" : "ocupado";
+        <div class="cg-asiento cg-asiento--@tipo">
+            @if (rol == "Conductor")
+            {
+                <span class="cg-volante" aria-hidden="true"></span>
+            }
+            @if (a.Libre)
+            {
+                <span class="cg-seat cg-seat--libre" title="Plaza libre">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12"/></svg>
+                    <span class="visually-hidden">Plaza libre</span>
+                </span>
+            }
+            else
+            {
+                var etiqueta = a.Acompanante ? $"Acompañante de {a.Nombre}" : $"{rol}: {a.Nombre}";
+                if (Model.ConPerfil)
+                {
+                    <button type="button" class="cg-seat" title="@etiqueta" aria-label="Ver perfil. @etiqueta"
+                            data-bs-toggle="modal" data-bs-target="#modalPerfilPasajero"
+                            data-rol="@rol" data-usuario-id="@a.UsuarioId" data-nombre="@a.Nombre" data-avatar="@a.AvatarUrl"
+                            data-equipaje="@Model.PermiteEquipaje.ToString().ToLowerInvariant()"
+                            data-mascotas="@Model.PermiteMascotas.ToString().ToLowerInvariant()"
+                            data-observaciones="@(rol == "Conductor" ? "Conductor del viaje." : TextoPerfil(a))">
+                        @{ Cara(a); }
+                    </button>
+                }
+                else
+                {
+                    <span class="cg-seat" title="@etiqueta">@{ Cara(a); }<span class="visually-hidden">@etiqueta</span></span>
+                }
+            }
+            <span class="cg-asiento-nombre" aria-hidden="true">@NombreCorto(a)</span>
+        </div>
+    }
+}
+
+<figure class="cg-coche" aria-label="Plazas del coche: @Model.Ocupadas ocupadas y @Model.Libres libres, además del conductor">
+    <div class="cg-coche-body">
+        <span class="cg-rueda cg-rueda--di" aria-hidden="true"></span>
+        <span class="cg-rueda cg-rueda--dd" aria-hidden="true"></span>
+        <span class="cg-rueda cg-rueda--ti" aria-hidden="true"></span>
+        <span class="cg-rueda cg-rueda--td" aria-hidden="true"></span>
+        <span class="cg-coche-espejo cg-coche-espejo--i" aria-hidden="true"></span>
+        <span class="cg-coche-espejo cg-coche-espejo--d" aria-hidden="true"></span>
+        <span class="cg-coche-faro cg-coche-faro--i" aria-hidden="true"></span>
+        <span class="cg-coche-faro cg-coche-faro--d" aria-hidden="true"></span>
+        <span class="cg-coche-luna" aria-hidden="true"></span>
+
+        <div class="cg-coche-habitaculo">
+            <div class="cg-coche-fila">
+                @{ Asiento(Model.Conductor, "Conductor"); }
+                @if (copiloto is not null) { Asiento(copiloto, "Pasajero"); }
+            </div>
+            @foreach (var fila in filas)
+            {
+                <div class="cg-coche-fila">
+                    @foreach (var a in fila) { Asiento(a, "Pasajero"); }
+                </div>
+            }
+        </div>
+
+        <span class="cg-coche-luna cg-coche-luna--tras" aria-hidden="true"></span>
+        <span class="cg-coche-piloto cg-coche-piloto--i" aria-hidden="true"></span>
+        <span class="cg-coche-piloto cg-coche-piloto--d" aria-hidden="true"></span>
+    </div>
+    <figcaption class="cg-coche-leyenda">
+        <span class="cg-ley-chip"><span class="cg-ley cg-ley--conductor" aria-hidden="true"></span>Conductor</span>
+        <span class="cg-ley-chip"><span class="cg-ley cg-ley--ocupada" aria-hidden="true"></span>@Model.Ocupadas ocupada@(Model.Ocupadas == 1 ? "" : "s")</span>
+        <span class="cg-ley-chip"><span class="cg-ley cg-ley--libre" aria-hidden="true"></span>@Model.Libres libre@(Model.Libres == 1 ? "" : "s")</span>
+    </figcaption>
+</figure>

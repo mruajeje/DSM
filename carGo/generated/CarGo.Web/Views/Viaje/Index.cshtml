@@ -35,7 +35,7 @@
 
 <div class="cg-page cg-page--explore">
     <div class="cg-head">
-        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <partial name="_Volver" model="@Url.Action("Index", "Home")" />
         <div class="cg-head-text">
             <h1 class="cg-head-title">Buscar viaje</h1>
             <p class="cg-head-sub">Elige de dónde sales, a dónde vas y cuándo. Los resultados salen en la lista y en el mapa.</p>
