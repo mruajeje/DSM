@@ -170,12 +170,7 @@ public partial class UsuarioController
         if (usuario == null)
             return NotFound();
 
-        var carpeta = Path.Combine(
-            Directory.GetCurrentDirectory(),
-            "wwwroot",
-            "uploads",
-            "usuarios"
-        );
+        var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "uploads", "usuarios");
 
         Directory.CreateDirectory(carpeta);
 

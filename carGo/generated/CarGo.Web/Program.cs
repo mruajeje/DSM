@@ -67,8 +67,16 @@ app.UseAuthentication();
 // HARIA-WEB: SECURITY MIDDLEWARE END
 app.UseAuthorization();
 
+var uploadsRoot = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsRoot);
+
 app.UseStaticFiles();
- 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsRoot),
+    RequestPath = "/uploads"
+});
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(

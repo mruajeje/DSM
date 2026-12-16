@@ -1,9 +1,10 @@
 // HARIA-WEB MVC managed controller
-/*PROTECTED REGION ID(UsuarioController_usings) START*/
+/*PROTECTED REGION ID(UsuarioController_usings) ENABLED START*/
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using CarGo.Domain.Entities;
 using CarGo.Application.Services;
+using CarGo.Application.Abstractions;
 using CarGo.Web.Assemblers;
 using CarGo.Web.Utils.Security;
 
@@ -18,15 +19,12 @@ namespace CarGo.Web.Controllers;
 /*PROTECTED REGION END*/
 public partial class UsuarioController : Controller
 {
-    /*PROTECTED REGION ID(UsuarioController_dependencies) START*/
+    /*PROTECTED REGION ID(UsuarioController_dependencies) ENABLED START*/
     private readonly UsuarioService _usuarioService;
     private readonly ILogger<UsuarioController> _logger;
     public UsuarioController(UsuarioService usuarioService, ILogger<UsuarioController>? logger = null)
     {
         _usuarioService = usuarioService;
-
-
-
         _logger = logger ?? global::Microsoft.Extensions.Logging.Abstractions.NullLogger<UsuarioController>.Instance;
     }
     /*PROTECTED REGION END*/
@@ -230,9 +228,13 @@ public partial class UsuarioController : Controller
             ModelState.Remove(nameof(model.EstadoVerificacion));
         }
 
-        ModelState.Remove(nameof(model.Telefono)); // Campo fuera del contrato Edit de Application.
-        ModelState.Remove(nameof(model.Dni)); // Campo fuera del contrato Edit de Application.
+        ModelState.Remove(nameof(model.Telefono));
+        ModelState.Remove(nameof(model.Dni));
+        ModelState.Remove(nameof(model.Foto));
+        ModelState.Remove(nameof(model.Password));
+
         if (!ModelState.IsValid) return View(model);
+
         var stored = await _usuarioService.ReadOIDAsync(id);
         if (stored is null) return NotFound();
 
@@ -243,15 +245,35 @@ public partial class UsuarioController : Controller
         try
         {
             // Contraseña opcional: si viene vacía se conserva la actual
-            await _usuarioService.ModifyAsync(id, model.NombreCompleto, model.Email, (string.IsNullOrEmpty(model.Password) ? stored.Password : model.Password), esAdmin, estado, stored.Foto ?? string.Empty);
+            await _usuarioService.ModifyAsync(
+                id,
+                model.NombreCompleto.Trim(),
+                model.Email.Trim(),
+                string.IsNullOrWhiteSpace(model.Password) ? stored.Password : model.Password,
+                esAdmin,
+                estado,
+                stored.Foto ?? string.Empty);
+
+            // Actualizamos el teléfono mediante IUnitOfWorkFactory
+            if (HttpContext.RequestServices.GetService(typeof(IUnitOfWorkFactory)) is IUnitOfWorkFactory uowFactory)
+            {
+                await using var uow = uowFactory.Create();
+                var updated = (await uow.UsuarioRepository.ReadAllAsync()).FirstOrDefault(u => u.Id == id);
+                if (updated is not null)
+                {
+                    updated.Telefono = string.IsNullOrWhiteSpace(model.Telefono) ? null : model.Telefono.Trim();
+                    await uow.UsuarioRepository.SaveAsync(updated);
+                }
+            }
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             _logger.LogError(error, "Could not update the record.");
-            ModelState.AddModelError(string.Empty, "No se ha podido guardar el registro. Inténtalo de nuevo.");
+            ModelState.AddModelError(string.Empty, "No se ha podido guardar el registro: " + error.Message);
             return View(model);
         }
-        return esAdminLogueado ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Details), new { id });
+
+        return RedirectToAction(nameof(Details), new { id });
     /*PROTECTED REGION END*/
     }
 
@@ -277,11 +299,97 @@ public partial class UsuarioController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-    /*PROTECTED REGION ID(UsuarioController_DeleteConfirmed_POST_body) START*/
+    /*PROTECTED REGION ID(UsuarioController_DeleteConfirmed_POST_body) ENABLED START*/
 
-        if (!ModelState.IsValid) return View("Delete", new CarGo.Web.ViewModels.UsuarioViewModel());
-        await _usuarioService.DestroyAsync(id);
-        return RedirectToAction(nameof(Index));
+        // Evitar que el administrador borre su propia sesión activa
+        if (int.TryParse(User.Identity?.Name, out var adminId) && adminId == id)
+        {
+            TempData["MensajeError"] = "No puedes eliminar tu propia cuenta de administrador.";
+            return RedirectToAction(nameof(Buscar));
+        }
+
+        try
+        {
+            // 1. Notificaciones del usuario
+            if (HttpContext.RequestServices.GetService(typeof(NotificacionService)) is NotificacionService notifService)
+            {
+                var notifs = (await notifService.ReadAllAsync())
+                    .Where(n => n.UsuarioNotificado?.Id == id).ToList();
+                foreach (var n in notifs)
+                    await notifService.DestroyAsync(n.Id);
+            }
+
+            // Obtenemos los viajes del usuario como conductor para limpiar todas sus relaciones hijas
+            List<Viaje> viajesUsuario = new();
+            HashSet<int> viajesIds = new();
+            if (HttpContext.RequestServices.GetService(typeof(ViajeService)) is ViajeService viajeService)
+            {
+                viajesUsuario = (await viajeService.ReadAllAsync())
+                    .Where(v => v.Conductor?.Id == id).ToList();
+                viajesIds = viajesUsuario.Select(v => v.Id).ToHashSet();
+
+                // 2. Mensajes enviados por el usuario o pertenecientes a sus viajes
+                if (HttpContext.RequestServices.GetService(typeof(MensajeService)) is MensajeService msgService)
+                {
+                    var msgs = (await msgService.ReadAllAsync())
+                        .Where(m => m.Remitente?.Id == id || (m.Viaje != null && viajesIds.Contains(m.Viaje.Id))).ToList();
+                    foreach (var m in msgs)
+                        await msgService.DestroyAsync(m.Id);
+                }
+
+                // 3. Reseñas escritas por el usuario o sobre sus viajes
+                if (HttpContext.RequestServices.GetService(typeof(ResenaService)) is ResenaService resenaService)
+                {
+                    var resenas = (await resenaService.ReadAllAsync())
+                        .Where(r => r.Autor?.Id == id || (r.Viaje != null && viajesIds.Contains(r.Viaje.Id))).ToList();
+                    foreach (var r in resenas)
+                        await resenaService.DestroyAsync(r.Id);
+                }
+
+                // 4. Pagos y Reservas del usuario o de sus viajes
+                if (HttpContext.RequestServices.GetService(typeof(ReservaService)) is ReservaService reservaService)
+                {
+                    var reservas = (await reservaService.ReadAllAsync())
+                        .Where(r => r.Pasajero?.Id == id || (r.Viaje != null && viajesIds.Contains(r.Viaje.Id))).ToList();
+                    var reservasIds = reservas.Select(r => r.Id).ToHashSet();
+
+                    if (HttpContext.RequestServices.GetService(typeof(PagoService)) is PagoService pagoService)
+                    {
+                        var pagos = (await pagoService.ReadAllAsync())
+                            .Where(p => p.Reserva != null && reservasIds.Contains(p.Reserva.Id)).ToList();
+                        foreach (var p in pagos)
+                            await pagoService.DestroyAsync(p.Id);
+                    }
+
+                    foreach (var r in reservas)
+                        await reservaService.DestroyAsync(r.Id);
+                }
+
+                // 5. Viajes del usuario
+                foreach (var v in viajesUsuario)
+                    await viajeService.DestroyAsync(v.Id);
+            }
+
+            // 6. Vehículos del usuario
+            if (HttpContext.RequestServices.GetService(typeof(VehiculoService)) is VehiculoService vehiculoService)
+            {
+                var vehiculos = (await vehiculoService.ReadAllAsync())
+                    .Where(vh => vh.Propietario?.Id == id).ToList();
+                foreach (var vh in vehiculos)
+                    await vehiculoService.DestroyAsync(vh.Id);
+            }
+
+            // 7. Finalmente eliminamos el usuario
+            await _usuarioService.DestroyAsync(id);
+            TempData["MensajeExito"] = "Usuario eliminado correctamente.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al eliminar el usuario {UserId}", id);
+            TempData["MensajeError"] = "No se pudo eliminar el usuario: " + ex.Message;
+        }
+
+        return RedirectToAction(nameof(Buscar));
     /*PROTECTED REGION END*/
     }
 

@@ -1,63 +1,106 @@
 ﻿@{
     ViewData["Title"] = "Ayuda";
+    var userId = User.Identity?.Name;
 }
 
-<div class="row justify-content-center cargo-profile-page">
-    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
-        <div class="cg-back-bar"><partial name="_Volver" model="@string.Empty" /></div>
-        <div class="card cargo-card shadow-sm">
+<div class="row justify-content-center cargo-profile-page py-4">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-7">
+        <div class="cg-back-bar mb-3"><partial name="_Volver" model="@string.Empty" /></div>
+
+        <div class="card cargo-card shadow-sm border-0 rounded-4 overflow-hidden">
             <div class="card-header cargo-header-plum p-4 text-center">
                 <h1 class="h4 fw-bold mb-1">Centro de ayuda</h1>
-                <p class="small mb-0 opacity-75">Preguntas frecuentes sobre CarGo</p>
+                <p class="small mb-0 opacity-75">Guía rápida y preguntas frecuentes sobre CarGo</p>
             </div>
 
             <div class="card-body p-4 text-dark">
-                <div class="accordion" id="accordionAyuda">
-                    <div class="accordion-item">
+                <div class="accordion accordion-flush" id="accordionAyuda">
+
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
                         <h2 class="accordion-header">
                             <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
-                                ¿Cómo publico un viaje como conductor?
+                                1. ¿Cómo publico un viaje como conductor?
                             </button>
                         </h2>
                         <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionAyuda">
-                            <div class="accordion-body small">
-                                Primero registra tu vehículo en <strong>Perfil &rarr; Mis coches</strong>. Después pulsa el botón central <strong>"+"</strong> de la barra inferior para indicar origen, destino, fecha y plazas disponibles.
+                            <div class="accordion-body small text-muted">
+                                Primero registra tu vehículo en <strong>Mi perfil &rarr; Mis coches</strong> y adjunta su comprobante de matrícula. Una vez tengas un coche registrado, entra en <strong>Publicar viaje</strong> desde el menú superior para indicar ciudad y dirección de origen y destino, fecha y hora de salida, número de plazas disponibles y precio por plaza.
                             </div>
                         </div>
                     </div>
 
-                    <div class="accordion-item">
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
-                                ¿Cómo reservo plaza en un viaje?
+                                2. ¿Cómo busco y reservo plaza en un viaje?
                             </button>
                         </h2>
                         <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
-                            <div class="accordion-body small">
-                                Accede a <strong>Inicio</strong> o <strong>Viajes</strong> en el menú inferior, filtra por ciudad de origen y destino, y solicita tu reserva dentro del detalle del trayecto.
+                            <div class="accordion-body small text-muted">
+                                Accede a <strong>Buscar viajes</strong> desde la barra superior o desde la página de inicio, filtra por origen, destino o fecha, y entra en el trayecto que te interese. Dentro del detalle podrás elegir cuántas plazas necesitas y confirmar tu reserva.
                             </div>
                         </div>
                     </div>
 
-                    <div class="accordion-item">
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
-                                ¿Cómo verifico mi cuenta o cambio mi foto?
+                                3. ¿Cómo funcionan los pagos y las cancelaciones?
                             </button>
                         </h2>
                         <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
-                            <div class="accordion-body small">
-                                Entra en tu <strong>Perfil</strong> y pulsa sobre <strong>Accesibilidad</strong> para subir una foto de perfil o introducir tu DNI para la verificación de identidad.
+                            <div class="accordion-body small text-muted">
+                                Al reservar un trayecto se genera el pago correspondiente a las plazas seleccionadas a través de nuestra pasarela segura. Puedes consultar el estado de tus trayectos y reservas en cualquier momento desde <strong>Mis viajes</strong>.
                             </div>
                         </div>
                     </div>
+
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                                4. ¿Cómo verifico mi DNI, cambio mi foto o edito mi teléfono?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
+                            <div class="accordion-body small text-muted">
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-1"><strong>Foto de perfil:</strong> entra en <strong>Mi perfil</strong> y pulsa el icono de la cámara situado sobre tu avatar para seleccionar y guardar una imagen nueva.</li>
+                                    <li class="mb-1"><strong>Verificación de DNI:</strong> en la sección <strong>Datos de la cuenta</strong> de tu perfil, introduce tu DNI y pulsa <em>Verificar</em>. Quedará en estado <em>Pendiente</em> hasta que un administrador lo valide.</li>
+                                    <li><strong>Nombre, correo, teléfono o contraseña:</strong> pulsa en <strong>Ajustes &rarr; Editar perfil</strong> dentro de tu cuenta.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
+                                5. ¿Cómo funcionan las valoraciones y el chat con otros usuarios?
+                            </button>
+                        </h2>
+                        <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#accordionAyuda">
+                            <div class="accordion-body small text-muted">
+                                Tras compartir un trayecto puedes dejar una puntuación y comentario desde <strong>Mis reseñas</strong> o desde el detalle del viaje. Además, cada viaje cuenta con su propio espacio de mensajes y avisos en <strong>Notificaciones</strong> para coordinar el punto de encuentro.
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
             <div class="card-footer bg-white border-0 p-4 pt-0">
-                <a asp-controller="Usuario" asp-action="Details" asp-route-id="@User.Identity?.Name" class="btn cargo-pill-olive w-100">
-                    Volver a mi perfil
-                </a>
+                @if (!string.IsNullOrEmpty(userId))
+                {
+                    <a asp-controller="Usuario" asp-action="Details" asp-route-id="@userId" class="btn cargo-pill-olive w-100">
+                        Volver a mi perfil
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn cargo-pill-olive w-100">
+                        Volver al inicio
+                    </a>
+                }
             </div>
         </div>
     </div>

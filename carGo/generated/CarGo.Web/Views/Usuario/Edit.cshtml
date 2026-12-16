@@ -39,6 +39,12 @@
                         <div class="form-text">Déjalo vacío si no quieres cambiar tu contraseña actual.</div>
                     </div>
 
+                    <div class="mb-3">
+                        <label asp-for="Telefono" class="form-label fw-semibold">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" type="tel" maxlength="15" placeholder="600 123 456" />
+                        <span asp-validation-for="Telefono" class="text-danger small"></span>
+                    </div>
+
                     @if (esAdmin)
                     {
                         <hr class="my-3" />

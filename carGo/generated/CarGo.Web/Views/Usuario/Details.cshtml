@@ -1,4 +1,5 @@
 ﻿@model CarGo.Web.ViewModels.UsuarioViewModel
+@using CarGo.Domain.Enums
 
 @{
     ViewData["Title"] = "Mi perfil";
@@ -7,11 +8,15 @@
     // Estrellas con medias: 4,5 -> cuatro llenas y media
     var mediosPuntos = (int)Math.Round((valoracion ?? 0) * 2, MidpointRounding.AwayFromZero);
     var esp = new System.Globalization.CultureInfo("es-ES");
-    var dniVerificado = !string.IsNullOrWhiteSpace(Model.Dni);
+
+    var tieneDni = !string.IsNullOrWhiteSpace(Model.Dni);
+    var dniVerificado = Model.EstadoVerificacion == EstadoVerificacion.Verificado;
+    var dniPendiente = tieneDni && Model.EstadoVerificacion == EstadoVerificacion.Pendiente;
+
     var esAdmin = User.IsInRole("Admin");
     var esPropietario = User.Identity?.Name == Model.Id.ToString();
 
-    var carpetaUsuario = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "wwwroot", "uploads", "usuarios");
+    var carpetaUsuario = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "uploads", "usuarios");
     string? urlAvatar = null;
     if (System.IO.Directory.Exists(carpetaUsuario))
     {
@@ -22,6 +27,19 @@
         }
     }
 }
+
+<style>
+    .cg-chip--pending {
+        background-color: #fef3c7;
+        color: #92400e;
+        border: 1px solid #f59e0b;
+    }
+    .cg-chip--danger {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #ef4444;
+    }
+</style>
 
 @* Perfil en dos columnas: a la izquierda la foto, la valoración y los ajustes;
    a la derecha las opciones (mis viajes, reseñas, coches...) y los datos de la cuenta.
@@ -63,9 +81,13 @@
                     {
                         <span class="cg-chip cg-chip--ok">@await Html.PartialAsync("_CgIcono", "check") DNI verificado</span>
                     }
+                    else if (dniPendiente)
+                    {
+                        <span class="cg-chip cg-chip--pending">DNI pendiente</span>
+                    }
                     else
                     {
-                        <span class="cg-chip cg-chip--light">DNI sin verificar</span>
+                        <span class="cg-chip cg-chip--danger">DNI No Verificado</span>
                     }
                 </p>
 
@@ -178,7 +200,12 @@
                 <dl class="cg-perfil-datos">
                     <div><dt>Email</dt><dd>@Model.Email</dd></div>
                     <div><dt>Teléfono</dt><dd>@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No indicado" : Model.Telefono)</dd></div>
-                    <div><dt>Verificación</dt><dd>@Model.EstadoVerificacion</dd></div>
+                    <div>
+                        <dt>Verificación</dt>
+                        <dd>
+                            @(dniVerificado ? "Verificado" : dniPendiente ? $"Pendiente ({Model.Dni})" : "No verificado")
+                        </dd>
+                    </div>
                 </dl>
 
                 @if (esPropietario && !dniVerificado)
@@ -186,10 +213,12 @@
                     <form asp-controller="Usuario" asp-action="VerificarDni" method="post" class="cg-perfil-dni">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="p_oid" value="@Model.Id" />
-                        <label for="p_dni">Verifica tu DNI para dar más confianza a otros usuarios</label>
+                        <label for="p_dni">
+                            @(dniPendiente ? "Tu DNI está pendiente de revisión por un administrador (puedes corregirlo si te equivocaste):" : "Verifica tu DNI para dar más confianza a otros usuarios")
+                        </label>
                         <div class="cg-perfil-dni-row">
-                            <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" autocomplete="off" required />
-                            <button type="submit" class="cg-btn cg-btn--plum">Verificar</button>
+                            <input id="p_dni" name="p_dni" value="@Model.Dni" class="form-control" maxlength="9" placeholder="12345678Z" autocomplete="off" required />
+                            <button type="submit" class="cg-btn cg-btn--plum">@(dniPendiente ? "Actualizar DNI" : "Verificar")</button>
                         </div>
                     </form>
                 }
