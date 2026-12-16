@@ -189,9 +189,11 @@
                             <span class="cr-fila-label">Conductor</span>
                             <div class="cr-persona" title="@Model.ConductorNombre">
                                 <partial name="_CargoAvatar" model="@(new CargoAvatarModel(Model.ConductorAvatarUrl, 38))" />
-                                <partial name="_CargoEstrellas" model="Model.ConductorValoracion" />
+                                <span class="cr-persona-texto">
+                                    <strong class="cr-persona-nombre">@Model.ConductorNombre</strong>
+                                    <partial name="_CargoEstrellas" model="Model.ConductorValoracion" />
+                                </span>
                             </div>
-                            <span class="visually-hidden">@Model.ConductorNombre</span>
                         </div>
                         <div>
                             <span class="cr-fila-label">Pasajeros</span>

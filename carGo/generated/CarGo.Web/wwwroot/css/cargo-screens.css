@@ -170,3 +170,6 @@ body:has(.cargo-screen) main > .alert { max-width: 440px; margin-inline: auto; b
 @media (prefers-reduced-motion: reduce) {
     .cargo-conv-card { transition: none; }
 }
+
+/* Nota al lado de las estrellas ("4,5" o "Sin valoraciones") */
+.cargo-stars-nota { margin-left: .35rem; font-size: .8rem; color: #757575; font-weight: 400; white-space: nowrap; }

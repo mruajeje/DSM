@@ -1,5 +1,6 @@
 @model double?
-@* Cinco estrellas con la valoración media. Sin valoraciones: estrellas vacías. *@
+@* Cinco estrellas con la valoración media y la nota al lado.
+   Sin valoraciones: estrellas vacías y el texto "Sin valoraciones" para que se entienda. *@
 @{
     var llenas = (int)Math.Round(Model ?? 0, MidpointRounding.AwayFromZero);
     var etiqueta = Model is null ? "Sin valoraciones" : $"Valoración {Model:0.0} de 5";
@@ -10,3 +11,4 @@
         <span class="@(i <= llenas ? "cargo-star-filled" : "cargo-star-empty")" aria-hidden="true">&#9733;</span>
     }
 </span>
+<span class="cargo-stars-nota">@(Model is null ? "Sin valoraciones" : Model.Value.ToString("0.0", new System.Globalization.CultureInfo("es-ES")))</span>

@@ -354,3 +354,7 @@ select.cr-campo, input.cr-campo { appearance: auto; cursor: auto; }
     .cr-resultados-title { margin-left: .6rem; }
     .cr-panel { padding: .9rem .8rem 1rem; border-radius: 1.6rem; }
 }
+
+/* Conductor en el detalle de la reserva: nombre encima de las estrellas */
+.cr-persona-texto { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.cr-persona-nombre { font-size: .95rem; color: #1A1A1A; overflow-wrap: anywhere; }
