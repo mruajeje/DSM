@@ -49,64 +49,53 @@ else
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            background-color: #ffffff;
-            color: #3d2138;
-            border: 2px solid #3d2138;
+            background-color: var(--cg-surface, #fff);
+            color: var(--cg-plum, #4A2C43);
+            border: 1px solid var(--cg-line, #E8E4DB);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-            transition: transform 0.15s ease;
+            box-shadow: var(--cg-shadow);
+            transition: background-color 0.15s ease;
         }
 
         .cargo-circle-action:hover {
-            transform: scale(1.06);
-            color: #3d2138;
+            background-color: var(--cg-plum-50, #F4EEF2);
+            color: var(--cg-plum, #4A2C43);
         }
 
         .cargo-post-card {
             background-color: #ffffff;
-            border: 2px solid #3d2138;
-            border-radius: 22px;
+            border: 1px solid var(--cg-line, #E8E4DB);
+            border-radius: var(--cg-radius, 18px);
             padding: 16px;
             height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 6px 16px rgba(61, 33, 56, 0.14);
-            transition: transform 0.15s ease;
+            box-shadow: var(--cg-shadow);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .cargo-post-card:hover {
-            transform: translateY(-3px);
+            border-color: var(--cg-line-strong, #D6D0C4);
+            box-shadow: 0 2px 4px rgba(43, 37, 48, .05), 0 12px 28px rgba(43, 37, 48, .09);
         }
 
         .cargo-post-thumb {
             width: 118px;
             height: 86px;
-            background-color: #b5b5b5;
-            border-radius: 16px;
+            background-color: var(--cg-olive-50, #F0F3E4);
+            border-radius: 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: #ffffff;
+            color: var(--cg-olive-800, #4A5719);
             flex-shrink: 0;
         }
 
-        .cargo-fav-btn {
-            background: transparent;
-            border: none;
-            color: #3d2138;
-            padding: 4px;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .cargo-fav-btn.active svg {
-            fill: #3d2138;
-        }
     </style>
 
     <div class="cargo-full-green">
@@ -194,11 +183,6 @@ else
                                         <span class="fw-bold" style="font-size: 0.8rem;">@item.PrecioCantidad.ToString("0.00") @item.PrecioMoneda</span>
                                     </a>
 
-                                    <button type="button" class="cargo-fav-btn" onclick="this.classList.toggle('active')" title="Guardar en favoritos">
-                                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                        </svg>
-                                    </button>
                                 </div>
 
                                 <a asp-controller="Viaje" asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark d-block mt-auto">

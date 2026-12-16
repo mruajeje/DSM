@@ -1,4 +1,4 @@
-@model CarGo.Web.ViewModels.ViajeViewModel
+﻿@model CarGo.Web.ViewModels.ViajeViewModel
 @using System.Globalization
 
 @{
@@ -355,14 +355,35 @@
 
             const puntos = [];
 
-            if (origen[0] !== 0 || origen[1] !== 0) {
-                L.marker(origen).addTo(map).bindPopup("<b>Origen:</b> @Html.Raw(Model.OrigenCiudad)");
+            // Mismos marcadores que en el detalle de una reserva
+            const pin = L.divIcon({
+                className: '', iconSize: [34, 34], iconAnchor: [17, 17],
+                html: '<span class="cr-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>'
+            });
+            const hayOrigen = origen[0] !== 0 || origen[1] !== 0;
+            const hayDestino = destino[0] !== 0 || destino[1] !== 0;
+
+            if (hayOrigen) {
+                L.marker(origen, { icon: pin, title: 'Salida' }).addTo(map).bindPopup("<b>Origen:</b> @Html.Raw(Model.OrigenCiudad)");
                 puntos.push(origen);
             }
 
-            if (destino[0] !== 0 || destino[1] !== 0) {
-                L.marker(destino).addTo(map).bindPopup("<b>Destino:</b> @Html.Raw(Model.DestinoCiudad)");
+            if (hayDestino) {
+                L.marker(destino, { icon: pin, title: 'Llegada' }).addTo(map).bindPopup("<b>Destino:</b> @Html.Raw(Model.DestinoCiudad)");
                 puntos.push(destino);
+            }
+
+            // Ruta por carretera entre salida y llegada (OSRM), igual que en "Detalles de la reserva".
+            // Si no responde, se dibuja una línea recta discontinua.
+            if (hayOrigen && hayDestino) {
+                fetch('https://router.project-osrm.org/route/v1/driving/' + origen[1] + ',' + origen[0] + ';' + destino[1] + ',' + destino[0] + '?overview=full&geometries=geojson')
+                    .then(r => r.json())
+                    .then(j => {
+                        if (!j.routes || !j.routes.length) throw new Error('sin ruta');
+                        const ruta = j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                        L.polyline(ruta, { color: '#4A2C43', weight: 4, dashArray: '10 8' }).addTo(map);
+                    })
+                    .catch(() => L.polyline([origen, destino], { color: '#4A2C43', weight: 4, dashArray: '10 8' }).addTo(map));
             }
 
             if (tieneActual) {
@@ -376,7 +397,6 @@
             }
 
             if (puntos.length >= 2) {
-                L.polyline(puntos, { color: '#3b82f6', weight: 5, opacity: 0.85 }).addTo(map);
                 map.fitBounds(L.latLngBounds(puntos), { padding: [70, 210] });
             } else if (puntos.length === 1) {
                 map.setView(puntos[0], 14);
@@ -498,17 +518,30 @@ else
                 <!-- Columna derecha: Datos y botones inferiores -->
                 <div class="col-12 col-md-7">
                     <div class="d-grid gap-3">
-                        <div class="cargo-pill-olive">
-                            Origen: @Model.OrigenCiudad (@Model.OrigenDireccion)
-                        </div>
-
-                        <div class="cargo-pill-olive">
-                            Destino: @Model.DestinoCiudad (@Model.DestinoDireccion)
-                        </div>
-
-                        <div class="cargo-pill-olive">
-                            Fecha de inicio: @Model.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm")
-                        </div>
+                        @* Datos del viaje como información (no como botones) *@
+                        <dl class="cg-trip-facts">
+                            <div class="cg-fact">
+                                <dt><span class="cg-fact-dot cg-fact-dot--o" aria-hidden="true"></span>Salida</dt>
+                                <dd><strong>@Model.OrigenCiudad</strong><span>@Model.OrigenDireccion</span></dd>
+                            </div>
+                            <div class="cg-fact-line" aria-hidden="true"></div>
+                            <div class="cg-fact">
+                                <dt><span class="cg-fact-dot cg-fact-dot--d" aria-hidden="true"></span>Llegada</dt>
+                                <dd><strong>@Model.DestinoCiudad</strong><span>@Model.DestinoDireccion</span></dd>
+                            </div>
+                            <div class="cg-fact cg-fact--row">
+                                <dt>@await Html.PartialAsync("_CgIcono", "calendario") Fecha de inicio</dt>
+                                <dd><strong>@(System.Globalization.CultureInfo.GetCultureInfo("es-ES").TextInfo.ToTitleCase(Model.FechaHoraSalida.ToString("dddd", System.Globalization.CultureInfo.GetCultureInfo("es-ES")))) @Model.FechaHoraSalida.ToString("dd/MM/yyyy")</strong><span>@Model.FechaHoraSalida.ToString("HH:mm") h</span></dd>
+                            </div>
+                            <div class="cg-fact cg-fact--row">
+                                <dt>@await Html.PartialAsync("_CgIcono", "coche") Plazas libres</dt>
+                                <dd><strong>@Model.NumPlazasDisponibles</strong></dd>
+                            </div>
+                            <div class="cg-fact cg-fact--row">
+                                <dt>@await Html.PartialAsync("_CgIcono", "maleta") Precio por plaza</dt>
+                                <dd><strong>@($"{Model.PrecioCantidad:0.00}") @(Model.PrecioMoneda == CarGo.Domain.Enums.EnumMoneda.USD ? "$" : "€")</strong></dd>
+                            </div>
+                        </dl>
 
                         @if (antesDeEmpezar)
                         {

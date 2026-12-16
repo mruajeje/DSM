@@ -74,7 +74,7 @@
             <div class="cg-search-buttons">
                 <button type="button" class="cg-btn cg-btn--white cg-btn--sm" data-bs-toggle="collapse" data-bs-target="#cgMasFiltros"
                         aria-expanded="@(hayFiltrosExtra ? "true" : "false")" aria-controls="cgMasFiltros">Más filtros</button>
-                <button type="submit" class="cg-btn cg-btn--olive">@await Html.PartialAsync("_CgIcono", "lupa") Buscar viaje</button>
+                <button type="submit" class="cg-btn cg-btn--plum">@await Html.PartialAsync("_CgIcono", "lupa") Buscar viaje</button>
             </div>
 
             <div class="collapse cg-more @(hayFiltrosExtra ? "show" : "")" id="cgMasFiltros">
@@ -170,8 +170,8 @@
             <div class="cg-map-card">
                 <div id="cgMapaExplorar" class="cg-map cg-map--explore"></div>
                 <div class="cg-map-legend" aria-hidden="true">
-                    <span><span class="cg-dot cg-dot--o">O</span> Origen</span>
-                    <span><span class="cg-dot cg-dot--d">D</span> Destino</span>
+                    <span><span class="cg-dot cg-dot--o">O</span> Salida</span>
+                    <span><span class="cg-dot cg-dot--d">D</span> Destino (al elegir un viaje)</span>
                 </div>
             </div>
         </section>

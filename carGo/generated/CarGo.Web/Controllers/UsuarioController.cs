@@ -55,6 +55,17 @@ public partial class UsuarioController : Controller
 
         var entity = await _usuarioService.ReadOIDAsync(id);
         if (entity is null) return NotFound();
+
+        // Valoración media como conductor: se recalcula en cada visita, así que cambia con cada reseña nueva
+        if (HttpContext.RequestServices.GetService(typeof(ResenaService)) is ResenaService resenaService)
+        {
+            var resenas = (await resenaService.ReadAllAsync()).ToList();
+            ViewData["Valoracion"] = CarGo.Web.ViewModels.PantallasMovilHelper.ValoracionConductor(resenas, id);
+            ViewData["NumResenas"] = resenas.Count(r => r.Viaje?.Conductor?.Id == id
+                && r.Autor?.Id != id
+                && r.Estado != EstadoResena.Rechazada
+                && r.Estado != EstadoResena.Oculta);
+        }
         return View(UsuarioAssembler.ToViewModel(entity));
     /*PROTECTED REGION END*/
     }

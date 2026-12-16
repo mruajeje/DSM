@@ -1,6 +1,7 @@
 // CarGo · pantalla "Viajes": lista de resultados + mapa enlazados.
-// - Los puntos que caen en el mismo sitio se juntan en un solo marcador con un número.
-// - Al pasar por una tarjeta (o pulsar "Ver en el mapa") se resalta su ruta y se atenúan las demás.
+// - De normal solo se ven los puntos de salida (los que caen en el mismo sitio se juntan con un número).
+// - Al pasar por una tarjeta, o al pulsarla / pulsar el punto, se dibuja la ruta por carretera
+//   (OSRM) hasta el destino. Si OSRM no responde, se dibuja una línea discontinua de respaldo.
 // - En móvil, el selector Lista / Mapa cambia lo que se ve.
 (function () {
     var viajes = window.cargoViajes || [];
@@ -55,65 +56,98 @@
         return null;
     }
 
-    // ---------- Capas de cada viaje ----------
-    var rutas = {};          // id -> polilínea
-    var puntos = [];         // todos los puntos (para encuadrar)
-    var lugares = {};        // "lat,lon" -> { pos, tipo, viajes: [] }
+    // ---------- Datos de cada viaje ----------
+    var coords = {};         // id -> { o: [lat,lon], d: [lat,lon] }
+    var puntos = [];         // puntos de salida (para encuadrar)
+    var lugares = {};        // "lat,lon" -> { pos, viajes: [] }
 
     function clave(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }
 
-    function anyadirLugar(p, tipo, v) {
-        var k = clave(p) + '|' + tipo;
-        if (!lugares[k]) lugares[k] = { pos: p, tipo: tipo, viajes: [] };
+    function anyadirSalida(p, v) {
+        var k = clave(p);
+        if (!lugares[k]) lugares[k] = { pos: p, viajes: [] };
         lugares[k].viajes.push(v);
     }
 
-    function iconoLugar(lugar) {
-        var n = lugar.viajes.length;
-        var letra = lugar.tipo === 'o' ? 'O' : 'D';
-        var html = '<span class="cg-dot ' + (lugar.tipo === 'o' ? 'cg-dot--o' : 'cg-dot--d') + '">' + letra + '</span>'
-            + (n > 1 ? '<span class="cg-dot-count">' + n + '</span>' : '');
+    function iconoSalida(n) {
+        var html = '<span class="cg-dot cg-dot--o">O</span>' + (n > 1 ? '<span class="cg-dot-count">' + n + '</span>' : '');
         return L.divIcon({ html: html, className: 'cg-map-marker', iconSize: [30, 30], iconAnchor: [15, 15] });
     }
+    var ICONO_DESTINO = L.divIcon({ html: '<span class="cg-dot cg-dot--d">D</span>', className: 'cg-map-marker', iconSize: [30, 30], iconAnchor: [15, 15] });
 
     function escapar(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
 
     function popupLugar(lugar) {
-        var titulo = lugar.tipo === 'o' ? 'Salen de aquí' : 'Llegan aquí';
-        return '<div class="cg-popup"><strong>' + titulo + ' (' + lugar.viajes.length + ')</strong><ul>' +
+        return '<div class="cg-popup"><strong>Salen de aquí (' + lugar.viajes.length + ')</strong><ul>' +
             lugar.viajes.map(function (v) {
                 return '<li><a href="/Viaje/Details/' + v.id + '">' + escapar(v.origen) + ' → ' + escapar(v.destino) + '</a>' +
-                    '<span>' + escapar(v.fecha) + ' · ' + escapar(v.precio) + ' · ' + v.plazas + ' plazas</span></li>';
+                    '<span>' + escapar(v.fecha) + ' · ' + escapar(v.precio) + ' · ' + v.plazas + ' plazas</span>' +
+                    '<button type="button" class="cg-popup-ruta" data-ruta="' + v.id + '">Ver recorrido</button></li>';
             }).join('') + '</ul></div>';
-    }
-
-    var ESTILO_NORMAL = { color: '#3d2138', weight: 3, opacity: .55, dashArray: '6 6' };
-    var ESTILO_TENUE = { color: '#3d2138', weight: 2, opacity: .12, dashArray: '6 6' };
-    var ESTILO_ACTIVO = { color: '#3a7bd5', weight: 6, opacity: .95, dashArray: null };
-
-    var activo = null;
-    function resaltar(id) {
-        activo = id;
-        Object.keys(rutas).forEach(function (k) {
-            var r = rutas[k];
-            if (id == null) r.setStyle(ESTILO_NORMAL);
-            else if (String(k) === String(id)) { r.setStyle(ESTILO_ACTIVO); r.bringToFront(); }
-            else r.setStyle(ESTILO_TENUE);
-        });
-        document.querySelectorAll('.cg-result').forEach(function (li) {
-            li.classList.toggle('is-active', id != null && li.dataset.viaje === String(id));
-        });
     }
 
     function encuadrar() {
         if (puntos.length) mapa.fitBounds(L.latLngBounds(puntos), { padding: [40, 40], maxZoom: 11 });
     }
 
-    function enfocar(id) {
-        var r = rutas[id];
-        if (!r) return;
-        resaltar(id);
-        mapa.fitBounds(r.getBounds(), { padding: [60, 60], maxZoom: 12 });
+    // ---------- Ruta por carretera (se pide una vez por viaje y se guarda) ----------
+    var rutasCache = {};     // id -> Promise<[[lat,lon],...] | null>
+    function pedirRuta(id) {
+        if (rutasCache[id]) return rutasCache[id];
+        var c = coords[id];
+        var url = 'https://router.project-osrm.org/route/v1/driving/' +
+            c.o[1] + ',' + c.o[0] + ';' + c.d[1] + ',' + c.d[0] + '?overview=full&geometries=geojson';
+        rutasCache[id] = fetch(url)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+                if (j && j.routes && j.routes.length) {
+                    return j.routes[0].geometry.coordinates.map(function (p) { return [p[1], p[0]]; });
+                }
+                return null;
+            })
+            .catch(function () { return null; });
+        return rutasCache[id];
+    }
+
+    var capaRuta = L.layerGroup().addTo(mapa);
+    var mostrado = null;     // id del viaje cuya ruta se ve
+    var fijado = null;       // id que el usuario ha pulsado (no se quita al sacar el ratón)
+
+    function marcarTarjeta(id) {
+        document.querySelectorAll('.cg-result').forEach(function (li) {
+            li.classList.toggle('is-active', id != null && li.dataset.viaje === String(id));
+        });
+    }
+
+    function mostrarRuta(id, encuadrarRuta) {
+        id = id == null ? null : String(id);
+        marcarTarjeta(id);
+        if (id === mostrado && !encuadrarRuta) return;
+        mostrado = id;
+        capaRuta.clearLayers();
+        if (id == null || !coords[id]) return;
+        var c = coords[id];
+        L.marker(c.d, { icon: ICONO_DESTINO, title: 'Destino', interactive: false }).addTo(capaRuta);
+        // Mientras llega la ruta, una línea muy suave para que se vea a dónde va
+        var provisional = L.polyline([c.o, c.d], { color: '#4A2C43', weight: 2, opacity: .25, dashArray: '4 6' }).addTo(capaRuta);
+        pedirRuta(id).then(function (camino) {
+            if (mostrado !== id) return;           // el usuario ya ha pasado a otro viaje
+            capaRuta.removeLayer(provisional);
+            var linea = camino
+                ? [L.polyline(camino, { color: '#ffffff', weight: 8, opacity: .9 }), L.polyline(camino, { color: '#4A2C43', weight: 4.5, opacity: .95 })]
+                : [L.polyline([c.o, c.d], { color: '#4A2C43', weight: 3, opacity: .8, dashArray: '8 8' })];
+            linea.forEach(function (l) { l.addTo(capaRuta); });
+            if (encuadrarRuta) mapa.fitBounds(L.latLngBounds(camino || [c.o, c.d]), { padding: [60, 60], maxZoom: 12 });
+        });
+    }
+
+    function fijar(id, encuadrarRuta) {
+        fijado = id == null ? null : String(id);
+        mostrarRuta(fijado, encuadrarRuta);
+        if (fijado) {
+            var li = document.querySelector('.cg-result[data-viaje="' + fijado + '"]');
+            if (li) li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
     // ---------- Cargar los viajes en el mapa ----------
@@ -122,44 +156,46 @@
             var v = viajes[i];
             var o = (v.oLat || v.oLon) ? [v.oLat, v.oLon] : await geocodificar(v.origen);
             var d = (v.dLat || v.dLon) ? [v.dLat, v.dLon] : await geocodificar(v.destino);
-            if (o) { anyadirLugar(o, 'o', v); puntos.push(o); }
-            if (d) { anyadirLugar(d, 'd', v); puntos.push(d); }
-            if (o && d) {
-                rutas[v.id] = L.polyline([o, d], ESTILO_NORMAL).addTo(mapa);
-                (function (id) {
-                    rutas[id].on('click', function () {
-                        resaltar(id);
-                        var li = document.querySelector('.cg-result[data-viaje="' + id + '"]');
-                        if (li) { li.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-                    });
-                })(v.id);
-            }
+            if (o) { anyadirSalida(o, v); puntos.push(o); }
+            if (o && d) coords[String(v.id)] = { o: o, d: d };
         }
         Object.keys(lugares).forEach(function (k) {
             var lugar = lugares[k];
-            L.marker(lugar.pos, { icon: iconoLugar(lugar), title: (lugar.tipo === 'o' ? 'Origen' : 'Destino') + ' de ' + lugar.viajes.length + ' viaje(s)' })
+            var m = L.marker(lugar.pos, { icon: iconoSalida(lugar.viajes.length), title: 'Salida de ' + lugar.viajes.length + ' viaje(s)' })
                 .addTo(mapa)
                 .bindPopup(popupLugar(lugar));
+            // Si de ese punto sale un único viaje, al pulsarlo ya se ve su recorrido
+            if (lugar.viajes.length === 1) m.on('click', function () { fijar(lugar.viajes[0].id, false); });
         });
         encuadrar();
-        if (activo != null) resaltar(activo);
+        if (fijado != null) mostrarRuta(fijado, false);
     }
     cargar();
+
+    // Botón "Ver recorrido" dentro del globo de un punto con varios viajes
+    mapa.getContainer().addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-ruta]');
+        if (b) { mapa.closePopup(); fijar(b.dataset.ruta, true); }
+    });
 
     // ---------- Enlazar tarjetas y mapa ----------
     document.querySelectorAll('.cg-result').forEach(function (li) {
         var id = li.dataset.viaje;
-        li.addEventListener('mouseenter', function () { resaltar(id); });
-        li.addEventListener('focusin', function () { resaltar(id); });
+        li.addEventListener('mouseenter', function () { mostrarRuta(id, false); });
+        li.addEventListener('focusin', function () { mostrarRuta(id, false); });
+        li.addEventListener('click', function (e) {
+            if (e.target.closest('a, button, form')) return;   // los enlaces siguen funcionando
+            fijar(id, true);
+        });
     });
     var lista = document.querySelector('.cg-result-list');
-    if (lista) lista.addEventListener('mouseleave', function () { resaltar(null); });
+    if (lista) lista.addEventListener('mouseleave', function () { mostrarRuta(fijado, false); });
 
     document.querySelectorAll('[data-ver-mapa]').forEach(function (b) {
         b.addEventListener('click', function () {
             var id = b.dataset.verMapa;
             if (window.matchMedia('(max-width: 991.98px)').matches) cambiarVista('mapa');
-            setTimeout(function () { enfocar(id); }, 80);
+            setTimeout(function () { fijar(id, true); }, 80);
         });
     });
 })();

@@ -257,9 +257,36 @@
                                 <label asp-for="ViajeId" class="form-label small fw-bold mb-1" style="color: var(--cargo-plum);">
                                     Viaje realizado :
                                 </label>
-                                <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select cargo-select-desktop" required>
-                                    <option value="">Selecciona el viaje a valorar...</option>
-                                </select>
+                                @{
+                                    var viajeElegido = Model.ViajeId is int vid
+                                        ? Model.ViajeOptions.FirstOrDefault(o => o.Value == vid.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                                        : null;
+                                }
+                                @if (viajeElegido is not null)
+                                {
+                                    @* El viaje ya viene elegido: se muestra como dato, no como desplegable *@
+                                    <input type="hidden" asp-for="ViajeId" />
+                                    <div class="cg-resena-viaje">
+                                        <span class="cg-resena-viaje-ico" aria-hidden="true">@await Html.PartialAsync("_CgIcono", "coche")</span>
+                                        <span>@viajeElegido.Text</span>
+                                    </div>
+                                    @if (Model.ViajeOptions.Count > 1)
+                                    {
+                                        <a asp-action="Create" class="small fw-semibold d-inline-block mt-1" style="color: var(--cargo-plum);">Valorar otro de mis viajes</a>
+                                    }
+                                }
+                                else if (Model.ViajeOptions.Count == 0)
+                                {
+                                    <div class="cg-resena-viaje cg-resena-viaje--vacio">
+                                        Todavía no tienes viajes terminados para valorar. Cuando acabe un viaje en el que hayas ido de pasajero, podrás valorarlo aquí.
+                                    </div>
+                                }
+                                else
+                                {
+                                    <select asp-for="ViajeId" asp-items="Model.ViajeOptions" class="form-select cargo-select-desktop" required>
+                                        <option value="">Elige uno de tus viajes…</option>
+                                    </select>
+                                }
                                 <span asp-validation-for="ViajeId" class="text-danger small fw-semibold d-block mt-1"></span>
                             </div>
 

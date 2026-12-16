@@ -117,6 +117,7 @@ public partial class ViajeController
             model.CochePlazas = coche.NumPlazas;
             model.CocheMaletas = coche.NumMaletas;
             model.CocheAnyo = coche.AnyoFabricacion;
+            model.CocheEstadoComprobante = CarGo.Application.Services.VehiculoService.EstadoComprobante(coche);
         }
 
         return View(model);

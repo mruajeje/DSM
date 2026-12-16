@@ -48,6 +48,18 @@
     <property name="HistorialReparaciones" type="String">
       <column name="historialReparaciones"/>
     </property>
+    <property name="ComprobanteMatricula" type="String">
+      <column name="comprobanteMatricula"/>
+    </property>
+    <property name="FechaSubidaComprobante" type="DateTime">
+      <column name="fechaSubidaComprobante"/>
+    </property>
+    <property name="FechaVerificacionComprobante" type="DateTime">
+      <column name="fechaVerificacionComprobante"/>
+    </property>
+    <property name="MotivoRechazoComprobante" type="String">
+      <column name="motivoRechazoComprobante"/>
+    </property>
     <many-to-one name="Propietario" class="Usuario">
       <column name="FK_Usuario_propietario" not-null="true"/>
     </many-to-one>

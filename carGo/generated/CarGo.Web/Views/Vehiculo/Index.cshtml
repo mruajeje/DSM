@@ -54,7 +54,8 @@
                 <h2 class="cg-car-name" id="coche-@item.Id">
                     <a asp-action="Details" asp-route-id="@item.Id">@(item.MarcaModelo + (string.IsNullOrWhiteSpace(item.Color) ? "" : $" • {item.Color}"))</a>
                 </h2>
-                <div class="text-center"><span class="cg-plate"><span>@item.Matricula</span></span></div>
+                <div class="text-center"><span class="cg-plate"><span>@item.MatriculaFormateada</span></span></div>
+                <div class="cg-verified"><partial name="_EstadoMatricula" model="item.EstadoComprobante" /></div>
 
                 <div class="cg-car-stage">
                     @if (item.FotoUrl != null)
@@ -108,9 +109,9 @@
         }
 
         @* Tarjeta "+ Añadir vehículo" del mockup *@
-        <a asp-action="Create" class="cg-panel cg-add-card">
-            <span class="cg-notch" aria-hidden="true"></span>
-            + Añadir vehículo
+        <a asp-action="Create" class="cg-add-card">
+            <span aria-hidden="true">+</span>
+            Añadir vehículo
         </a>
     </div>
 

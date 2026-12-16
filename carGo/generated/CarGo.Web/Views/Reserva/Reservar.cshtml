@@ -12,13 +12,16 @@
     var total = (Model.PrecioPlaza * Model.Plazas).ToString("N2", es);
 }
 
-<div class="cargo-screen cargo-screen--olive cargo-screen--immersive cargo-flow">
+<div class="cargo-screen cargo-screen--olive cargo-screen--immersive cargo-flow cg-reservar">
 
     <div class="cargo-flow-top">
         <a asp-controller="Viaje" asp-action="Details" asp-route-id="@Model.ViajeId" class="cargo-back-btn" aria-label="Volver al viaje">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
         </a>
     </div>
+
+    <div class="cg-reservar-grid">
+    <div class="cg-reservar-main">
 
     @* Resumen del trayecto *@
     <section class="cargo-white-card" aria-labelledby="tituloTrayecto">
@@ -90,9 +93,18 @@
         <svg class="cargo-driver-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
     </a>
 
+    </div>
+
     <div class="cargo-flow-spacer"></div>
 
+    @* En ordenador esta columna queda a la derecha, fija al hacer scroll *@
+    <aside class="cg-reservar-side" aria-labelledby="tituloTuReserva">
     <form asp-controller="Reserva" asp-action="SolicitarReserva" method="post" id="formReservar">
+        <h2 id="tituloTuReserva" class="cg-reservar-title">Tu reserva</h2>
+        <dl class="cg-reservar-lines">
+            <div><dt>Precio por plaza</dt><dd>@Model.PrecioPlaza.ToString("N2", es) @simbolo</dd></div>
+            <div><dt>Plazas libres</dt><dd>@Model.PlazasDisponibles</dd></div>
+        </dl>
         <input type="hidden" name="viajeId" value="@Model.ViajeId" />
         <input type="hidden" name="numPlazas" id="numPlazas" value="@Model.Plazas" />
 
@@ -110,7 +122,10 @@
             <a asp-controller="Viaje" asp-action="Details" asp-route-id="@Model.ViajeId" class="cargo-btn-white">Volver</a>
             <button type="submit" class="cargo-pill-plum" id="btnSolicitar">Solicitar reserva</button>
         </div>
+        <p class="cg-reservar-foot">No se te cobra nada hasta que el conductor acepte.</p>
     </form>
+    </aside>
+    </div>
 </div>
 
 @section Scripts {

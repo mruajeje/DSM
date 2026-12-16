@@ -20,6 +20,10 @@ public partial class Vehiculo
     public virtual string? Combustible { get; set; }
     public virtual DateTime? FechaUltimaRevision { get; set; }
     public virtual string? HistorialReparaciones { get; set; }
+    public virtual string? ComprobanteMatricula { get; set; }
+    public virtual DateTime? FechaSubidaComprobante { get; set; }
+    public virtual DateTime? FechaVerificacionComprobante { get; set; }
+    public virtual string? MotivoRechazoComprobante { get; set; }
     public virtual Usuario Propietario { get; set; } = null!;
 
     private bool HasDefaultIdentity() => EqualityComparer<int>.Default.Equals(Id, default);

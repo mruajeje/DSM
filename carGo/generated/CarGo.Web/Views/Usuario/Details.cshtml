@@ -1,7 +1,13 @@
-@model CarGo.Web.ViewModels.UsuarioViewModel
+﻿@model CarGo.Web.ViewModels.UsuarioViewModel
 
 @{
     ViewData["Title"] = "Mi perfil";
+    var valoracion = ViewData["Valoracion"] as double?;
+    var numResenas = ViewData["NumResenas"] as int? ?? 0;
+    // Estrellas con medias: 4,5 -> cuatro llenas y media
+    var mediosPuntos = (int)Math.Round((valoracion ?? 0) * 2, MidpointRounding.AwayFromZero);
+    var esp = new System.Globalization.CultureInfo("es-ES");
+    var dniVerificado = !string.IsNullOrWhiteSpace(Model.Dni);
     var esAdmin = User.IsInRole("Admin");
     var esPropietario = User.Identity?.Name == Model.Id.ToString();
 
@@ -17,264 +23,177 @@
     }
 }
 
-<style>
-    .cargo-admin-seal {
-        width: 44px;
-        height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: #6f2cf3;
-        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
-    }
-</style>
+@* Perfil en dos columnas: a la izquierda la foto, la valoración y los ajustes;
+   a la derecha las opciones (mis viajes, reseñas, coches...) y los datos de la cuenta.
+   En móvil las dos columnas quedan una debajo de otra. *@
+<div class="cg-perfil">
+    <div class="cg-perfil-grid">
 
-<div class="row justify-content-center cargo-profile-page">
-    <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-        <div class="cargo-profile-wrapper">
-
-            @if (esAdmin && esPropietario)
-            {
-                <!-- VISTA ADMIN (Mockup Pantalla 1) -->
-                <div id="vistaAdmin">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <button type="button" class="btn btn-sm btn-cargo-outline border-white text-white" onclick="cambiarVistaPerfil('perfil')">
-                            Perfil usuario
-                        </button>
-                        <button type="button" class="btn btn-cargo-plum btn-sm px-3 gap-2" onclick="cambiarVistaPerfil('ajustes')">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <circle cx="12" cy="12" r="3" />
-                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                            </svg>
-                            <span>Ajustes</span>
-                        </button>
-                    </div>
-
-                    <!-- Avatar grande centrado + sello morado de verificación a la derecha -->
-                    <div class="d-flex align-items-center justify-content-center gap-3 my-3">
-                        @if (urlAvatar != null)
-                        {
-                            <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle cargo-avatar-lg shadow-sm" />
-                        }
-                        else
-                        {
-                            <div class="rounded-circle cargo-avatar-lg d-flex align-items-center justify-content-center shadow-sm">
-                                <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <circle cx="12" cy="8" r="4" />
-                                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                                </svg>
-                            </div>
-                        }
-
-                        <span class="cargo-admin-seal" title="Administrador verificado" aria-label="Administrador verificado">
-                            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12 1.8l2.5 1.6 3-.3 1.4 2.6 2.6 1.4-.3 3 1.6 2.5-1.6 2.5.3 3-2.6 1.4-1.4 2.6-3-.3L12 22.2l-2.5-1.6-3 .3-1.4-2.6-2.6-1.4.3-3L1.2 12l1.6-2.5-.3-3 2.6-1.4 1.4-2.6 3 .3L12 1.8zm-1.2 13.7l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6z" />
-                            </svg>
-                        </span>
-                    </div>
-
-                    <p class="text-center fw-bold mb-3">@Model.NombreCompleto · Administrador</p>
-
-                    <hr class="cargo-divider" />
-
-                    <!-- 4 botones píldora verde oliva del Panel de Administrador -->
-                        <div class="d-grid">
-                        <a asp-controller="Usuario" asp-action="Buscar" asp-route-filtro="bloqueados" class="btn cargo-pill-olive justify-content-start px-4 my-2">
-                            Usuarios bloqueados
-                        </a>
-
-                        <hr class="cargo-divider" />
-                        <a asp-controller="Usuario" asp-action="Buscar" asp-route-filtro="dnis" class="btn cargo-pill-olive justify-content-start px-4 my-2">
-                            Verificación DNIs
-                        </a>
-
-                        <hr class="cargo-divider" />
-                        <a asp-controller="Resena" asp-action="Gestionar" class="btn cargo-pill-olive justify-content-start px-4 my-2">
-                            Reseñas bloqueadas
-                        </a>
-
-                        <hr class="cargo-divider" />
-                        <button type="button" class="btn cargo-pill-olive justify-content-start px-4 my-2" data-bs-toggle="collapse" data-bs-target="#collapseAdminDb" aria-expanded="false">
-                            Gestionar base de datos
-                        </button>
-
-                        <div class="collapse mb-2" id="collapseAdminDb">
-                            <div class="card card-body text-dark small">
-                                <p class="fw-bold mb-2" style="color: var(--cargo-plum);">Tablas y gestión del sistema</p>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <a asp-controller="Usuario" asp-action="Index" class="btn btn-sm btn-cargo-plum">Usuarios</a>
-                                    <a asp-controller="Viaje" asp-action="Index" class="btn btn-sm btn-cargo-plum">Viajes</a>
-                                    <a asp-controller="Reserva" asp-action="Gestionar" class="btn btn-sm btn-cargo-plum">Reservas</a>
-                                    <a asp-controller="Pago" asp-action="Gestionar" class="btn btn-sm btn-cargo-plum">Pagos</a>
-                                    <a asp-controller="Vehiculo" asp-action="Index" class="btn btn-sm btn-cargo-plum">Vehículos</a>
-                                    <a asp-controller="Notificacion" asp-action="Index" class="btn btn-sm btn-cargo-plum">Notificaciones</a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="cargo-divider" />
-                    </div>
-                </div>
-            }
-
-            <!-- VISTA 1: PÁGINA PERFIL ESTÁNDAR -->
-            <div id="vistaPerfil" class="@(esAdmin && esPropietario ? "d-none" : "")">
-                @if (esAdmin && esPropietario)
-                {
-                    <div class="text-start mb-2">
-                        <button type="button" class="btn btn-sm btn-cargo-outline border-white text-white" onclick="cambiarVistaPerfil('admin')">
-                            &larr; Volver al panel Admin
-                        </button>
-                    </div>
-                }
-
-                <!-- Cabecera: Avatar izquierda + Nombre y botón Ajustes derecha -->
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="flex-shrink-0">
-                        @if (urlAvatar != null)
-                        {
-                            <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle cargo-avatar-md shadow-sm" />
-                        }
-                        else
-                        {
-                            <div class="rounded-circle cargo-avatar-md d-flex align-items-center justify-content-center shadow-sm">
-                                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <circle cx="12" cy="8" r="4" />
-                                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-                                </svg>
-                            </div>
-                        }
-                    </div>
-
-                    <div class="flex-grow-1 text-truncate">
-                        <h1 class="h5 fw-bold mb-2 text-white text-truncate">@Model.NombreCompleto</h1>
-                        @if (esPropietario || esAdmin)
-                        {
-                            <button type="button" class="btn btn-cargo-plum btn-sm px-3 gap-2" onclick="cambiarVistaPerfil('ajustes')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="3" />
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                                </svg>
-                                <span>Ajustes</span>
-                            </button>
-                        }
-                    </div>
-                </div>
-
-                <hr class="cargo-divider" />
-
-                <div class="d-grid">
-                    <button type="button" class="btn cargo-pill-olive justify-content-start px-4 my-2" data-bs-toggle="collapse" data-bs-target="#collapseDatosUsuario" aria-expanded="false">
-                        Accesibilidad
-                    </button>
-
-                    <div class="collapse mb-2" id="collapseDatosUsuario">
-                        <div class="card card-body text-dark small">
-                            <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
-                            <p class="mb-1"><strong>Teléfono:</strong> @(Model.Telefono ?? "No indicado")</p>
-                            <p class="mb-2"><strong>Verificación:</strong> @Model.EstadoVerificacion</p>
-
-                            @if (esPropietario || esAdmin)
-                            {
-                                <form asp-controller="Usuario"
-                                    asp-action="ActualizarFoto"
-                                    method="post"
-                                    enctype="multipart/form-data"
-                                    class="mt-2">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@Model.Id" />
-                                    <label for="Foto" class="form-label fw-semibold">Cambiar foto de perfil</label>
-                                    <div class="input-group input-group-sm">
-                                        <input type="file" id="Foto" name="Foto" accept=".jpg,.jpeg,.png,.webp" class="form-control" required />
-                                        <button type="submit" class="btn btn-cargo-plum btn-sm">Subir</button>
-                                    </div>
-                                </form>
-                            }
-
-                            @if (esPropietario && string.IsNullOrWhiteSpace(Model.Dni))
-                            {
-                                <form asp-controller="Usuario" asp-action="VerificarDni" method="post" class="mt-3">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="p_oid" value="@Model.Id" />
-                                    <label for="p_dni" class="form-label fw-semibold">Verificar mi DNI</label>
-                                    <div class="input-group input-group-sm">
-                                        <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" required />
-                                        <button type="submit" class="btn cargo-pill-olive btn-sm">Verificar</button>
-                                    </div>
-                                </form>
-                            }
-                        </div>
-                    </div>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Viaje" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis viajes</a>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Resena" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis reseñas</a>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Vehiculo" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Mis coches</a>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Notificacion" asp-action="Index" class="btn cargo-pill-olive justify-content-start px-4 my-2">Notificaciones</a>
-
-                    <hr class="cargo-divider" />
-                </div>
-            </div>
-
-            <!-- VISTA 2: AJUSTES -->
-            <div id="vistaAjustes" class="d-none text-center">
-                <div class="text-start mb-2">
-                    <button type="button" class="btn btn-sm btn-cargo-outline border-white text-white" onclick="cambiarVistaPerfil('@(esAdmin && esPropietario ? "admin" : "perfil")')">
-                        &larr; Volver al perfil
-                    </button>
-                </div>
-
-                @if (urlAvatar != null)
-                {
-                    <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" class="rounded-circle cargo-avatar-lg mx-auto mb-2 shadow-sm" />
-                }
-                else
-                {
-                    <div class="rounded-circle cargo-avatar-lg mx-auto mb-2 d-flex align-items-center justify-content-center shadow-sm">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        @* ---------- Columna izquierda ---------- *@
+        <aside class="cg-perfil-left">
+            <section class="cg-perfil-card cg-perfil-id" aria-labelledby="perfilNombre">
+                <div class="cg-perfil-avatar">
+                    @if (urlAvatar != null)
+                    {
+                        <img src="@urlAvatar" alt="Foto de @Model.NombreCompleto" />
+                    }
+                    else
+                    {
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <circle cx="12" cy="8" r="4" />
                             <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
                         </svg>
-                    </div>
-                }
-
-                <div class="fs-4 mb-3" aria-label="Valoración 4 de 5 estrellas">
-                    <span class="cargo-star-filled">&#9733;</span>
-                    <span class="cargo-star-filled">&#9733;</span>
-                    <span class="cargo-star-filled">&#9733;</span>
-                    <span class="cargo-star-filled">&#9733;</span>
-                    <span class="cargo-star-empty">&#9733;</span>
+                    }
+                    @if (esPropietario || esAdmin)
+                    {
+                        <label for="Foto" class="cg-perfil-foto-btn" title="Cambiar foto de perfil">
+                            @await Html.PartialAsync("_CgIcono", "camara")
+                            <span class="visually-hidden">Cambiar foto de perfil</span>
+                        </label>
+                    }
                 </div>
 
-                <div class="d-grid text-start">
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn cargo-pill-olive justify-content-start px-4 my-2">Editar perfil</a>
+                <h1 id="perfilNombre" class="cg-perfil-nombre">@Model.NombreCompleto</h1>
+                <p class="cg-perfil-rol">
+                    @if (esAdmin && esPropietario)
+                    {
+                        <span class="cg-chip cg-chip--plum">Administrador</span>
+                    }
+                    @if (dniVerificado)
+                    {
+                        <span class="cg-chip cg-chip--ok">@await Html.PartialAsync("_CgIcono", "check") DNI verificado</span>
+                    }
+                    else
+                    {
+                        <span class="cg-chip cg-chip--light">DNI sin verificar</span>
+                    }
+                </p>
 
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Home" asp-action="Privacy" class="btn cargo-pill-olive justify-content-start px-4 my-2">Tu privacidad</a>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Home" asp-action="SobreNosotros" class="btn cargo-pill-olive justify-content-start px-4 my-2">Sobre nosotros</a>
-
-                    <hr class="cargo-divider" />
-                    <a asp-controller="Home" asp-action="Ayuda" class="btn cargo-pill-olive justify-content-start px-4 my-2">Ayuda</a>
-
-                    <hr class="cargo-divider" />
+                @* Valoración real: media de las reseñas que ha recibido como conductor *@
+                <div class="cg-perfil-valoracion">
+                    <span class="cg-perfil-estrellas" role="img" aria-label="@(valoracion is null ? "Sin valoraciones todavía" : $"Valoración {valoracion.Value.ToString("0.0", esp)} de 5")">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <span class="@(mediosPuntos >= i * 2 ? "is-on" : mediosPuntos == i * 2 - 1 ? "is-half" : "")" aria-hidden="true">&#9733;</span>
+                        }
+                    </span>
+                    @if (valoracion is null)
+                    {
+                        <span class="cg-perfil-nota">Aún sin reseñas</span>
+                    }
+                    else
+                    {
+                        <span class="cg-perfil-nota"><strong>@valoracion.Value.ToString("0.0", esp)</strong> · @numResenas @(numResenas == 1 ? "reseña" : "reseñas")</span>
+                    }
                 </div>
 
-                @if (esPropietario)
+                @if (esPropietario || esAdmin)
                 {
-                    <button type="button" class="btn btn-cargo-danger px-4 mt-2" data-bs-toggle="modal" data-bs-target="#modalCerrarSesion">
-                        Cerrar sesión
-                    </button>
+                    <form asp-controller="Usuario" asp-action="ActualizarFoto" method="post" enctype="multipart/form-data" class="cg-perfil-foto-form" id="formFoto">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="file" id="Foto" name="Foto" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" required />
+                        <span class="cg-perfil-foto-nombre" id="fotoElegida" aria-live="polite"></span>
+                        <button type="submit" class="cg-btn cg-btn--plum cg-btn--sm d-none" id="btnSubirFoto">Guardar foto</button>
+                    </form>
                 }
+            </section>
+
+            @if (esPropietario || esAdmin)
+            {
+                <nav class="cg-perfil-card cg-perfil-ajustes" aria-labelledby="tituloAjustes">
+                    <h2 id="tituloAjustes" class="cg-perfil-h2">Ajustes</h2>
+                    <ul>
+                        <li><a asp-action="Edit" asp-route-id="@Model.Id">@await Html.PartialAsync("_CgIcono", "editar") Editar perfil</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">@await Html.PartialAsync("_CgIcono", "insignia") Tu privacidad</a></li>
+                        <li><a asp-controller="Home" asp-action="SobreNosotros">@await Html.PartialAsync("_CgIcono", "chispa") Sobre nosotros</a></li>
+                        <li><a asp-controller="Home" asp-action="Ayuda">@await Html.PartialAsync("_CgIcono", "persona") Ayuda</a></li>
+                    </ul>
+                    @if (esPropietario)
+                    {
+                        <button type="button" class="cg-perfil-salir" data-bs-toggle="modal" data-bs-target="#modalCerrarSesion">Cerrar sesión</button>
+                    }
+                </nav>
+            }
+        </aside>
+
+        @* ---------- Columna derecha ---------- *@
+        <div class="cg-perfil-right">
+            <h2 class="cg-perfil-h2 cg-perfil-h2--fuera">Tu actividad</h2>
+            <div class="cg-perfil-opciones">
+                <a class="cg-perfil-opcion" asp-controller="Viaje" asp-action="MisViajes">
+                    <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "pin")</span>
+                    <span><strong>Mis viajes</strong><small>Los que conduces y en los que vas de pasajero</small></span>
+                </a>
+                <a class="cg-perfil-opcion" asp-controller="Resena" asp-action="Index">
+                    <span class="cg-perfil-opcion-ico">&#9733;</span>
+                    <span><strong>Mis reseñas</strong><small>Valora tus viajes y mira lo que opinan de ti</small></span>
+                </a>
+                <a class="cg-perfil-opcion" asp-controller="Vehiculo" asp-action="Index">
+                    <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "coche")</span>
+                    <span><strong>Mis coches</strong><small>Ficha, fotos y comprobante de matrícula</small></span>
+                </a>
+                <a class="cg-perfil-opcion" asp-controller="Notificacion" asp-action="Index">
+                    <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "campana")</span>
+                    <span><strong>Notificaciones</strong><small>Avisos de reservas, pagos y viajes</small></span>
+                </a>
             </div>
 
+            @if (esAdmin && esPropietario)
+            {
+                <h2 class="cg-perfil-h2 cg-perfil-h2--fuera">Administración</h2>
+                <div class="cg-perfil-opciones">
+                    <a class="cg-perfil-opcion cg-perfil-opcion--admin" asp-controller="Usuario" asp-action="Buscar" asp-route-filtro="bloqueados">
+                        <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "persona")</span>
+                        <span><strong>Usuarios bloqueados</strong><small>Revisa y desbloquea cuentas</small></span>
+                    </a>
+                    <a class="cg-perfil-opcion cg-perfil-opcion--admin" asp-controller="Usuario" asp-action="Buscar" asp-route-filtro="dnis">
+                        <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "insignia")</span>
+                        <span><strong>Verificación de DNI</strong><small>Usuarios pendientes de verificar</small></span>
+                    </a>
+                    <a class="cg-perfil-opcion cg-perfil-opcion--admin" asp-controller="Vehiculo" asp-action="Comprobantes">
+                        <span class="cg-perfil-opcion-ico">@await Html.PartialAsync("_CgIcono", "check")</span>
+                        <span><strong>Comprobantes de matrícula</strong><small>Aprueba o rechaza documentos</small></span>
+                    </a>
+                    <a class="cg-perfil-opcion cg-perfil-opcion--admin" asp-controller="Resena" asp-action="Gestionar">
+                        <span class="cg-perfil-opcion-ico">&#9733;</span>
+                        <span><strong>Reseñas bloqueadas</strong><small>Moderación de reseñas</small></span>
+                    </a>
+                </div>
+                <details class="cg-perfil-card cg-perfil-db">
+                    <summary>Gestionar base de datos</summary>
+                    <div class="cg-perfil-db-links">
+                        <a asp-controller="Usuario" asp-action="Index">Usuarios</a>
+                        <a asp-controller="Viaje" asp-action="Index">Viajes</a>
+                        <a asp-controller="Reserva" asp-action="Gestionar">Reservas</a>
+                        <a asp-controller="Pago" asp-action="Gestionar">Pagos</a>
+                        <a asp-controller="Vehiculo" asp-action="Index">Vehículos</a>
+                        <a asp-controller="Notificacion" asp-action="Index">Notificaciones</a>
+                    </div>
+                </details>
+            }
+
+            <section class="cg-perfil-card" aria-labelledby="tituloDatos">
+                <h2 id="tituloDatos" class="cg-perfil-h2">Datos de la cuenta</h2>
+                <dl class="cg-perfil-datos">
+                    <div><dt>Email</dt><dd>@Model.Email</dd></div>
+                    <div><dt>Teléfono</dt><dd>@(string.IsNullOrWhiteSpace(Model.Telefono) ? "No indicado" : Model.Telefono)</dd></div>
+                    <div><dt>Verificación</dt><dd>@Model.EstadoVerificacion</dd></div>
+                </dl>
+
+                @if (esPropietario && !dniVerificado)
+                {
+                    <form asp-controller="Usuario" asp-action="VerificarDni" method="post" class="cg-perfil-dni">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="p_oid" value="@Model.Id" />
+                        <label for="p_dni">Verifica tu DNI para dar más confianza a otros usuarios</label>
+                        <div class="cg-perfil-dni-row">
+                            <input id="p_dni" name="p_dni" class="form-control" maxlength="9" placeholder="12345678Z" autocomplete="off" required />
+                            <button type="submit" class="cg-btn cg-btn--plum">Verificar</button>
+                        </div>
+                    </form>
+                }
+            </section>
         </div>
     </div>
 </div>
@@ -304,14 +223,15 @@
 
 @section Scripts {
     <script>
-        function cambiarVistaPerfil(destino) {
-            const adminEl = document.getElementById('vistaAdmin');
-            const perfilEl = document.getElementById('vistaPerfil');
-            const ajustesEl = document.getElementById('vistaAjustes');
-
-            if (adminEl) adminEl.classList.toggle('d-none', destino !== 'admin');
-            if (perfilEl) perfilEl.classList.toggle('d-none', destino !== 'perfil');
-            if (ajustesEl) ajustesEl.classList.toggle('d-none', destino !== 'ajustes');
-        }
+        // Al elegir una foto se enseña su nombre y el botón para guardarla
+        (function () {
+            var input = document.getElementById('Foto');
+            if (!input) return;
+            input.addEventListener('change', function () {
+                var hay = input.files && input.files.length > 0;
+                document.getElementById('fotoElegida').textContent = hay ? input.files[0].name : '';
+                document.getElementById('btnSubirFoto').classList.toggle('d-none', !hay);
+            });
+        })();
     </script>
 }

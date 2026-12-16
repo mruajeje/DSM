@@ -197,16 +197,22 @@ public static class SeedData
             var luis = await usuarioSvc.NewAsync("Luis Martinez", "luis@cargo.com", "Luis12345!", false, EstadoVerificacion.Verificado, string.Empty);
             var marta = await usuarioSvc.NewAsync("Marta Lopez", "marta@cargo.com", "Marta12345!", false, EstadoVerificacion.Pendiente, string.Empty);
 
-            var leon = await vehiculoSvc.NewAsync("Seat Leon", "1234-ABC", "Aire acondicionado y cargador USB", false, false, ana.Id);
-            var ibiza = await vehiculoSvc.NewAsync("Seat Ibiza", "0000-BCD", "Coche pequeño, ideal para ciudad", false, false, ana.Id);
-            var clio = await vehiculoSvc.NewAsync("Renault Clio", "5678-DEF", "Aire acondicionado", false, false, luis.Id);
+            var leon = await vehiculoSvc.NewAsync("Seat Leon", "1234LMN", "Aire acondicionado y cargador USB", false, false, ana.Id);
+            var ibiza = await vehiculoSvc.NewAsync("Seat Ibiza", "0000BCD", "Coche pequeño, ideal para ciudad", false, false, ana.Id);
+            var clio = await vehiculoSvc.NewAsync("Renault Clio", "5678DFG", "Aire acondicionado", false, false, luis.Id);
 
             // Ficha técnica de los coches (plazas, maletas, año, km, revisiones...)
-            await vehiculoSvc.ActualizarFichaAsync(leon.Id, 4, 3, true, 2019, 84500, "Gris", "Diésel", hoy0.AddMonths(-4), "Cambio de embrague (2023). Neumáticos nuevos (2025).");
+            await vehiculoSvc.ActualizarFichaAsync(leon.Id, 4, 3, true, 2019, 84500, "Gris", "Diésel", hoy0.AddMonths(-4), "Cambio de embrague (2023)\nNeumáticos nuevos (2025)");
             await vehiculoSvc.ActualizarFichaAsync(ibiza.Id, 4, 2, false, 2021, 32000, "Blanco", "Gasolina", hoy0.AddMonths(-9), string.Empty);
             await vehiculoSvc.ActualizarFichaAsync(clio.Id, 3, 2, true, 2016, 128000, "Azul", "Gasolina", hoy0.AddYears(-1), "Sustitución de la batería (2024).");
             await vehiculoSvc.MarcarPrincipalAsync(leon.Id, ana.Id);
             await vehiculoSvc.MarcarPrincipalAsync(clio.Id, luis.Id);
+
+            // Comprobante de matrícula: el León ya está verificado, el Ibiza espera revisión
+            // y el Clio no tiene comprobante. El PDF de ejemplo está en CarGo.Web/App_Data/comprobantes.
+            await vehiculoSvc.SubirComprobanteAsync(leon.Id, ana.Id, "ejemplo_permiso_circulacion.pdf");
+            await vehiculoSvc.VerificarComprobanteAsync(leon.Id, admin.Id, true, string.Empty);
+            await vehiculoSvc.SubirComprobanteAsync(ibiza.Id, ana.Id, "ejemplo_permiso_circulacion.pdf");
 
             var alicante = new Ubicacion { Ciudad = "Alicante", Direccion = "Estacion de Autobuses", Latitud = 38.3452, Longitud = -0.4810 };
             var valencia = new Ubicacion { Ciudad = "Valencia", Direccion = "Estacio del Nord", Latitud = 39.4699, Longitud = -0.3763 };

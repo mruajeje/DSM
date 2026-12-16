@@ -26,12 +26,13 @@
 
         <label asp-for="MarcaModelo" class="visually-hidden">Marca y modelo</label>
         <input asp-for="MarcaModelo" class="cg-name-input" placeholder="Marca y modelo (ej. Seat Ibiza)" autocomplete="off" />
-        <span asp-validation-for="MarcaModelo" class="d-block text-center small text-warning"></span>
+        <span asp-validation-for="MarcaModelo" class="d-block text-center cg-error"></span>
 
         <div class="text-center mt-2">
             <label asp-for="Matricula" class="visually-hidden">Matrícula</label>
-            <span class="cg-plate"><input asp-for="Matricula" class="cg-plate-input" placeholder="0000ABC" autocomplete="off" /></span>
-            <span asp-validation-for="Matricula" class="d-block small text-warning"></span>
+            <span class="cg-plate"><input asp-for="Matricula" class="cg-plate-input" placeholder="1234 BCD" autocomplete="off" aria-describedby="ayudaMatricula" maxlength="@CarGo.Web.ViewModels.VehiculoViewModel.MaxLongitudMatricula" data-val-length="La matrícula no puede tener más de 10 caracteres." data-val-length-max="10" /></span>
+            <span id="ayudaMatricula" class="d-block cg-hint mt-1">4 números y 3 consonantes. Después podrás subir el comprobante para verificarla.</span>
+            <span asp-validation-for="Matricula" class="d-block cg-error"></span>
         </div>
 
         <div class="cg-car-stage">
@@ -56,7 +57,7 @@
                 <button type="button" class="cg-step" data-step="1" data-target="NumPlazas" aria-label="Una plaza más">@await Html.PartialAsync("_CgIcono", "arriba")</button>
             </div>
         </div>
-        <span asp-validation-for="NumPlazas" class="d-block small text-warning"></span>
+        <span asp-validation-for="NumPlazas" class="d-block cg-error"></span>
 
         <div class="cg-row">
             @await Html.PartialAsync("_CgIcono", "maleta")
@@ -67,7 +68,7 @@
                 <button type="button" class="cg-step" data-step="1" data-target="NumMaletas" aria-label="Una maleta más">@await Html.PartialAsync("_CgIcono", "arriba")</button>
             </div>
         </div>
-        <span asp-validation-for="NumMaletas" class="d-block small text-warning"></span>
+        <span asp-validation-for="NumMaletas" class="d-block cg-error"></span>
 
         <div class="cg-row">
             @await Html.PartialAsync("_CgIcono", "viaje-largo")

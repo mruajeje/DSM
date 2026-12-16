@@ -1,0 +1,20 @@
+@model CarGo.Domain.Enums.EstadoVerificacion?
+@*
+    Etiqueta del estado del comprobante de matrícula.
+    Uso: <partial name="_EstadoMatricula" model="Model.EstadoComprobante" />
+*@
+@switch (Model)
+{
+    case CarGo.Domain.Enums.EstadoVerificacion.Verificado:
+        <span class="cg-chip cg-chip--ok" title="Un administrador ha comprobado el permiso de circulación">@await Html.PartialAsync("_CgIcono", "revision") Matrícula verificada</span>
+        break;
+    case CarGo.Domain.Enums.EstadoVerificacion.Pendiente:
+        <span class="cg-chip cg-chip--warn" title="El comprobante está esperando revisión">@await Html.PartialAsync("_CgIcono", "reloj") Comprobante en revisión</span>
+        break;
+    case CarGo.Domain.Enums.EstadoVerificacion.Rechazado:
+        <span class="cg-chip cg-chip--bad" title="Hay que subir otro comprobante">Comprobante rechazado</span>
+        break;
+    default:
+        <span class="cg-chip cg-chip--light">Matrícula sin verificar</span>
+        break;
+}

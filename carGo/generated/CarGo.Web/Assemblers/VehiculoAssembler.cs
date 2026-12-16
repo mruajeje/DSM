@@ -47,6 +47,11 @@ public static class VehiculoAssembler
         model.FechaUltimaRevision = entity.FechaUltimaRevision;
         model.HistorialReparaciones = entity.HistorialReparaciones;
         model.FotoUrl = string.IsNullOrWhiteSpace(entity.Foto) ? null : entity.Foto;
+        model.EstadoComprobante = CarGo.Application.Services.VehiculoService.EstadoComprobante(entity);
+        model.FechaSubidaComprobante = entity.FechaSubidaComprobante;
+        model.FechaVerificacionComprobante = entity.FechaVerificacionComprobante;
+        model.MotivoRechazoComprobante = entity.MotivoRechazoComprobante;
+        model.ComprobanteNombre = entity.ComprobanteMatricula;
         return model;
     }
     /*PROTECTED REGION END*/

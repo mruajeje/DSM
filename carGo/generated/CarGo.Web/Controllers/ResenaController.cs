@@ -68,11 +68,22 @@ public partial class ResenaController : Controller
     /*PROTECTED REGION END*/
     public async Task<IActionResult> Create()
     {
-    /*PROTECTED REGION ID(ResenaController_Create_GET_body) START*/
+    /*PROTECTED REGION ID(ResenaController_Create_GET_body) ENABLED START*/
 
         var model = new CarGo.Web.ViewModels.ResenaViewModel();
 
+        // Solo se ofrecen los viajes que el usuario ha hecho; si viene ?viajeId=... (desde
+        // "Mis viajes" o el detalle del viaje) ese viaje sale ya elegido.
         await LoadFormOptionsAsync(model);
+        if (int.TryParse(Request.Query["viajeId"], out var viajePedido) &&
+            model.ViajeOptions.Any(o => o.Value == Convert.ToString(viajePedido, System.Globalization.CultureInfo.InvariantCulture)))
+        {
+            model.ViajeId = viajePedido;
+        }
+        else if (model.ViajeOptions.Count == 1 && int.TryParse(model.ViajeOptions[0].Value, out var unico))
+        {
+            model.ViajeId = unico;
+        }
         return View(model);
     /*PROTECTED REGION END*/
     }
@@ -267,18 +278,44 @@ public partial class ResenaController : Controller
     /*PROTECTED REGION ID(ResenaController_method_LoadFormOptionsAsync_CarGoWebViewModelsResenaViewModel_CarGoApplicationAbstractionsIUnitOfWork) ENABLED START*/
     private async Task LoadFormOptionsAsync(CarGo.Web.ViewModels.ResenaViewModel model, CarGo.Application.Abstractions.IUnitOfWork unitOfWork)
     {
-        var viajes = await unitOfWork.ViajeRepository.ReadAllAsync();
+        // Viajes que se pueden valorar: los finalizados en los que el usuario fue pasajero
+        // con la reserva aceptada y que todavía no ha valorado. El admin puede elegir cualquiera.
+        var yo = UsuarioActualId();
+        IEnumerable<Viaje> viajes;
+        if (User.IsInRole("Admin"))
+        {
+            viajes = await unitOfWork.ViajeRepository.ReadAllAsync();
+        }
+        else
+        {
+            var yaValorados = (await unitOfWork.ResenaRepository.ReadAllAsync())
+                .Where(r => r.Autor?.Id == yo && r.Viaje != null)
+                .Select(r => r.Viaje.Id)
+                .ToHashSet();
+            viajes = (await unitOfWork.ReservaRepository.ReadAllAsync())
+                .Where(r => r.Pasajero?.Id == yo
+                            && r.Estado == EstadoReserva.Aceptada
+                            && r.Viaje != null
+                            && r.Viaje.Estado == EstadoViaje.Finalizado
+                            && (!yaValorados.Contains(r.Viaje.Id) || r.Viaje.Id == model.ViajeId))
+                .Select(r => r.Viaje)
+                .GroupBy(v => v.Id).Select(g => g.First())
+                .OrderByDescending(v => v.FechaHoraSalida)
+                .ToList();
+        }
+
         model.ViajeOptions = viajes.Select(item =>
         {
             var origen = item.Origen?.Ciudad ?? "Origen";
             var destino = item.Destino?.Ciudad ?? "Destino";
             var fecha = item.FechaHoraSalida.ToString("dd/MM/yyyy HH:mm");
-            var extra = !string.IsNullOrWhiteSpace(item.Observaciones) ? $" ({item.Observaciones})" : "";
+            var conductor = item.Conductor?.NombreCompleto;
+            var con = string.IsNullOrWhiteSpace(conductor) ? "" : $" · con {conductor}";
 
             return new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
             {
                 Value = Convert.ToString(item.Id, System.Globalization.CultureInfo.InvariantCulture),
-                Text = $"{origen} → {destino} · {fecha}{extra}"
+                Text = $"{origen} → {destino} · {fecha}{con}"
             };
         }).ToList();
 

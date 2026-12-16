@@ -232,10 +232,18 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="p_oid" value="@item.Id" />
                                 <input type="hidden" name="p_usuario_oid" value="@usuarioActualId" />
-                                <button type="submit" class="cargo-eye-btn" title="Marcar como leída" aria-label="Marcar como leída">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <button type="submit" class="cg-visto-btn" title="Marcar como vista">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+                                    <span>Marcar como vista</span>
                                 </button>
                             </form>
+                        }
+                        else if (item.Leida)
+                        {
+                            <span class="cg-visto-ok" title="Ya la has visto">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 12 5 5 9-10"/><path d="m11 16 1 1 9-10"/></svg>
+                                Vista
+                            </span>
                         }
                         <a asp-action="Details" asp-route-id="@item.Id" class="cargo-eye-btn text-decoration-none" title="Ver detalle" aria-label="Ver detalle">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>

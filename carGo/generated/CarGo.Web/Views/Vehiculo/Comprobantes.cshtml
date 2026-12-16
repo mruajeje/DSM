@@ -1,0 +1,89 @@
+@model List<CarGo.Web.ViewModels.VehiculoViewModel>
+@using CarGo.Domain.Enums
+
+@{
+    ViewData["Title"] = "Revisar comprobantes";
+    var filtro = ViewData["Filtro"] as string ?? "pendientes";
+}
+
+<div class="cg-page cg-page--wide">
+    <div class="cg-head">
+        <a href="javascript:history.back()" class="cg-back" aria-label="Volver" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
+        <div class="cg-head-text">
+            <h1 class="cg-head-title">Comprobantes de matrícula</h1>
+            <p class="cg-head-sub">Comprueba que la matrícula y el titular del documento coinciden con el coche registrado.</p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string ok)
+    {
+        <div class="alert alert-success" role="status">@ok</div>
+    }
+    @if (TempData["ErrorMessage"] is string err)
+    {
+        <div class="alert alert-danger" role="alert">@err</div>
+    }
+
+    <nav class="cg-tabs" aria-label="Filtrar comprobantes">
+        <a asp-action="Comprobantes" class="cg-tab @(filtro == "pendientes" ? "is-active" : "")" aria-current="@(filtro == "pendientes" ? "page" : null)">Por revisar <span>@ViewData["Pendientes"]</span></a>
+        <a asp-action="Comprobantes" asp-route-estado="verificados" class="cg-tab @(filtro == "verificados" ? "is-active" : "")" aria-current="@(filtro == "verificados" ? "page" : null)">Verificados <span>@ViewData["Verificados"]</span></a>
+        <a asp-action="Comprobantes" asp-route-estado="rechazados" class="cg-tab @(filtro == "rechazados" ? "is-active" : "")" aria-current="@(filtro == "rechazados" ? "page" : null)">Rechazados <span>@ViewData["Rechazados"]</span></a>
+    </nav>
+
+    @if (!Model.Any())
+    {
+        <div class="cg-panel text-center">
+            <span class="cg-notch" aria-hidden="true"></span>
+            <p class="fw-semibold mb-1">@(filtro == "pendientes" ? "No hay comprobantes por revisar." : "No hay comprobantes en esta lista.")</p>
+            <p class="cg-hint mb-0">Cuando un conductor suba su permiso de circulación aparecerá aquí.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cg-review">
+            @foreach (var v in Model)
+            {
+                <article class="cg-panel cg-review-item" aria-labelledby="comp-@v.Id">
+                    <span class="cg-notch" aria-hidden="true"></span>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h3 id="comp-@v.Id">@v.MarcaModelo</h3>
+                            <span class="cg-plate"><span>@v.MatriculaFormateada</span></span>
+                            <partial name="_EstadoMatricula" model="v.EstadoComprobante" />
+                        </div>
+                        <p class="cg-review-meta">
+                            Propietario: <strong>@v.PropietarioLabel</strong> ·
+                            enviado el @(v.FechaSubidaComprobante?.ToString("dd/MM/yyyy HH:mm") ?? "—")
+                            @if (v.FechaVerificacionComprobante is DateTime revisado)
+                            {
+                                <text> · revisado el @revisado.ToString("dd/MM/yyyy")</text>
+                            }
+                        </p>
+                        @if (v.EstadoComprobante == EstadoVerificacion.Rechazado)
+                        {
+                            <div class="cg-doc-reason"><strong>Motivo:</strong> @v.MotivoRechazoComprobante</div>
+                        }
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a asp-action="VerComprobante" asp-route-id="@v.Id" target="_blank" rel="noopener" class="cg-btn cg-btn--white cg-btn--sm">Abrir documento</a>
+                            <a asp-action="Details" asp-route-id="@v.Id" asp-fragment="comprobante" class="cg-btn cg-btn--white cg-btn--sm">Ver ficha del coche</a>
+                        </div>
+                    </div>
+
+                    @if (v.EstadoComprobante == EstadoVerificacion.Pendiente)
+                    {
+                        <form asp-action="VerificarComprobante" asp-route-id="@v.Id" method="post">
+                            <div class="cg-field mb-2">
+                                <label for="motivo-@v.Id">Motivo (solo si lo rechazas)</label>
+                                <input id="motivo-@v.Id" name="motivo" class="form-control" maxlength="300" placeholder="Ej.: el titular no coincide" />
+                            </div>
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button type="submit" name="aprobado" value="false" class="cg-btn cg-btn--danger cg-btn--sm">Rechazar</button>
+                                <button type="submit" name="aprobado" value="true" class="cg-btn cg-btn--plum cg-btn--sm">Verificar</button>
+                            </div>
+                        </form>
+                    }
+                </article>
+            }
+        </div>
+    }
+</div>

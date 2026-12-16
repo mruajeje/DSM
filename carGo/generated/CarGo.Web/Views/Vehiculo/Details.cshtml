@@ -1,9 +1,29 @@
 @model CarGo.Web.ViewModels.VehiculoViewModel
+@using CarGo.Domain.Enums
 
 @{
     ViewData["Title"] = Model.MarcaModelo;
     var esMio = ViewData["EsMio"] as bool? ?? false;
+    var esAdmin = User.IsInRole("Admin");
     var titulo = Model.MarcaModelo + (string.IsNullOrWhiteSpace(Model.Color) ? "" : $" • {Model.Color}");
+    var estado = Model.EstadoComprobante;
+    var claseDoc = estado switch
+    {
+        EstadoVerificacion.Verificado => "cg-doc--ok",
+        EstadoVerificacion.Pendiente => "cg-doc--warn",
+        EstadoVerificacion.Rechazado => "cg-doc--bad",
+        _ => ""
+    };
+    // Pasos: 1 subir, 2 revisión, 3 verificada
+    string Paso(int n) => (n, estado) switch
+    {
+        (1, null) or (1, EstadoVerificacion.Rechazado) => "is-current",
+        (1, _) => "is-done",
+        (2, EstadoVerificacion.Pendiente) => "is-current",
+        (2, EstadoVerificacion.Verificado) => "is-done",
+        (3, EstadoVerificacion.Verificado) => "is-done",
+        _ => ""
+    };
 }
 
 <div class="cg-page">
@@ -11,7 +31,7 @@
         <a asp-action="Index" class="cg-back" aria-label="Volver a Mis coches" title="Volver">@await Html.PartialAsync("_CgIcono", "atras")</a>
         <div class="cg-head-text">
             <h1 class="cg-head-title">Ficha del coche</h1>
-            <p class="cg-head-sub">@titulo · @Model.Matricula</p>
+            <p class="cg-head-sub">@titulo · @Model.MatriculaFormateada</p>
         </div>
         @if (esMio)
         {
@@ -23,11 +43,11 @@
 
     @if (TempData["SuccessMessage"] is string ok)
     {
-        <div class="alert alert-success rounded-4" role="status">@ok</div>
+        <div class="alert alert-success" role="status">@ok</div>
     }
     @if (TempData["ErrorMessage"] is string err)
     {
-        <div class="alert alert-danger rounded-4" role="alert">@err</div>
+        <div class="alert alert-danger" role="alert">@err</div>
     }
 
     <div class="cg-detail-grid">
@@ -46,10 +66,15 @@
                         <button type="submit" class="cg-principal-btn">Hacer principal</button>
                     </form>
                 }
+                else
+                {
+                    <span></span>
+                }
+                <partial name="_EstadoMatricula" model="Model.EstadoComprobante" />
             </div>
 
             <h2 class="cg-car-name">@titulo</h2>
-            <div class="text-center"><span class="cg-plate"><span>@Model.Matricula</span></span></div>
+            <div class="text-center"><span class="cg-plate"><span>@Model.MatriculaFormateada</span></span></div>
 
             <div class="cg-car-stage">
                 @if (Model.FotoUrl != null)
@@ -88,83 +113,164 @@
             }
         </section>
 
-        @* ---------- Ficha técnica ---------- *@
-        <section class="cg-panel cg-panel--light" aria-labelledby="tituloFicha">
-            <span class="cg-notch" aria-hidden="true"></span>
-            <h2 class="cg-panel-title" id="tituloFicha">Ficha técnica</h2>
-            <span class="cg-panel-sub">Estado y mantenimiento del coche</span>
+        <div>
+            @* ---------- Ficha técnica ---------- *@
+            <section class="cg-panel" aria-labelledby="tituloFicha">
+                <span class="cg-notch" aria-hidden="true"></span>
+                <h2 class="cg-panel-title" id="tituloFicha">Ficha técnica</h2>
+                <span class="cg-panel-sub">Estado y mantenimiento del coche</span>
 
-            <div class="cg-specs-big">
-                <dl>
-                    <div class="cg-spec">
-                        <dt>@await Html.PartialAsync("_CgIcono", "calendario") Año de fabricación</dt>
-                        <dd>
-                            @if (Model.AnyoFabricacion is int anyo)
-                            {
-                                <text>@anyo <span class="fw-normal text-body-secondary">(@Model.Antiguedad @(Model.Antiguedad == 1 ? "año" : "años"))</span></text>
-                            }
-                            else
-                            {
-                                <span class="fw-normal text-body-secondary">Sin indicar</span>
-                            }
-                        </dd>
-                    </div>
-                    <div class="cg-spec">
-                        <dt>@await Html.PartialAsync("_CgIcono", "km") Kilómetros</dt>
-                        <dd>@(Model.Kilometraje is > 0 ? $"{Model.Kilometraje:N0} km" : "Sin indicar")</dd>
-                    </div>
-                    <div class="cg-spec">
-                        <dt>@await Html.PartialAsync("_CgIcono", "gota") Combustible</dt>
-                        <dd>@(Model.Combustible ?? "Sin indicar")</dd>
-                    </div>
-                    <div class="cg-spec">
-                        <dt>@await Html.PartialAsync("_CgIcono", "pintura") Color</dt>
-                        <dd>@(Model.Color ?? "Sin indicar")</dd>
-                    </div>
-                    <div class="cg-spec">
-                        <dt>@await Html.PartialAsync("_CgIcono", "revision") Última revisión / ITV</dt>
-                        <dd>
-                            @if (Model.FechaUltimaRevision is DateTime revision)
-                            {
-                                <text>@revision.ToString("dd/MM/yyyy")</text>
-                                <span class="cg-chip @(Model.RevisionAlDia ? "cg-chip--ok" : "cg-chip--warn") ms-1">@(Model.RevisionAlDia ? "Al día" : "Hace más de un año")</span>
-                            }
-                            else
-                            {
-                                <span class="fw-normal text-body-secondary">Sin indicar</span>
-                            }
-                        </dd>
-                    </div>
-                    @if (User.IsInRole("Admin"))
-                    {
+                <div class="cg-specs-big">
+                    <dl>
                         <div class="cg-spec">
-                            <dt>@await Html.PartialAsync("_CgIcono", "persona") Propietario</dt>
-                            <dd>@Model.PropietarioLabel</dd>
+                            <dt>@await Html.PartialAsync("_CgIcono", "calendario") Año de fabricación</dt>
+                            <dd>
+                                @if (Model.AnyoFabricacion is int anyo)
+                                {
+                                    <text>@anyo <span class="fw-normal text-body-secondary">(@Model.Antiguedad @(Model.Antiguedad == 1 ? "año" : "años"))</span></text>
+                                }
+                                else
+                                {
+                                    <span class="fw-normal text-body-secondary">Sin indicar</span>
+                                }
+                            </dd>
                         </div>
-                    }
-                </dl>
-            </div>
+                        <div class="cg-spec">
+                            <dt>@await Html.PartialAsync("_CgIcono", "km") Kilómetros</dt>
+                            <dd>@(Model.Kilometraje is > 0 ? $"{Model.Kilometraje:N0} km" : "Sin indicar")</dd>
+                        </div>
+                        <div class="cg-spec">
+                            <dt>@await Html.PartialAsync("_CgIcono", "gota") Combustible</dt>
+                            <dd>@(Model.Combustible ?? "Sin indicar")</dd>
+                        </div>
+                        <div class="cg-spec">
+                            <dt>@await Html.PartialAsync("_CgIcono", "pintura") Color</dt>
+                            <dd>@(Model.Color ?? "Sin indicar")</dd>
+                        </div>
+                        <div class="cg-spec">
+                            <dt>@await Html.PartialAsync("_CgIcono", "revision") Última revisión / ITV</dt>
+                            <dd>
+                                @if (Model.FechaUltimaRevision is DateTime revision)
+                                {
+                                    <text>@revision.ToString("dd/MM/yyyy")</text>
+                                    <span class="cg-chip @(Model.RevisionAlDia ? "cg-chip--ok" : "cg-chip--warn") ms-1">@(Model.RevisionAlDia ? "Al día" : "Hace más de un año")</span>
+                                }
+                                else
+                                {
+                                    <span class="fw-normal text-body-secondary">Sin indicar</span>
+                                }
+                            </dd>
+                        </div>
+                        @if (esAdmin)
+                        {
+                            <div class="cg-spec">
+                                <dt>@await Html.PartialAsync("_CgIcono", "persona") Propietario</dt>
+                                <dd>@Model.PropietarioLabel</dd>
+                            </div>
+                        }
+                    </dl>
+                </div>
 
-            <h3 class="h6 mt-4 mb-0 d-flex align-items-center gap-2">@await Html.PartialAsync("_CgIcono", "llave") Reparaciones</h3>
-            @if (Model.Reparaciones.Count == 0)
+                <h3 class="cg-subtitle">@await Html.PartialAsync("_CgIcono", "llave") Reparaciones</h3>
+                @if (Model.Reparaciones.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">No consta ninguna reparación.</p>
+                }
+                else
+                {
+                    <ul class="cg-repairs">
+                        @foreach (var reparacion in Model.Reparaciones)
+                        {
+                            <li>@reparacion</li>
+                        }
+                    </ul>
+                }
+
+                <h3 class="cg-subtitle">Información adicional</h3>
+                <p class="mb-0 @(string.IsNullOrWhiteSpace(Model.InformacionAdicional) ? "text-body-secondary" : "")">
+                    @(string.IsNullOrWhiteSpace(Model.InformacionAdicional) ? "Sin información adicional." : Model.InformacionAdicional)
+                </p>
+            </section>
+
+            @* ---------- Comprobante de matrícula ---------- *@
+            @if (esMio || esAdmin)
             {
-                <p class="text-body-secondary mt-2 mb-0">No consta ninguna reparación.</p>
-            }
-            else
-            {
-                <ul class="cg-repairs">
-                    @foreach (var reparacion in Model.Reparaciones)
+                <section class="cg-panel" id="comprobante" aria-labelledby="tituloComprobante">
+                    <span class="cg-notch" aria-hidden="true"></span>
+                    <h2 class="cg-panel-title" id="tituloComprobante">Comprobante de matrícula</h2>
+                    <span class="cg-panel-sub">Demuestra que el coche es tuyo y tus pasajeros verán el sello de matrícula verificada.</span>
+
+                    <ol class="cg-steps" aria-label="Pasos de la verificación">
+                        <li class="@Paso(1)">Subes el permiso de circulación</li>
+                        <li class="@Paso(2)">Lo revisamos (24-48 h)</li>
+                        <li class="@Paso(3)">Matrícula verificada</li>
+                    </ol>
+
+                    <div class="cg-doc @claseDoc mt-3">
+                        <div class="cg-doc-icon" aria-hidden="true">@await Html.PartialAsync("_CgIcono", estado == EstadoVerificacion.Verificado ? "revision" : "editar")</div>
+                        <div>
+                            @switch (estado)
+                            {
+                                case EstadoVerificacion.Verificado:
+                                    <h4>Matrícula @Model.MatriculaFormateada verificada</h4>
+                                    <p>Revisado el @(Model.FechaVerificacionComprobante?.ToString("dd/MM/yyyy")). Si cambias la matrícula tendrás que subir otro comprobante.</p>
+                                    break;
+                                case EstadoVerificacion.Pendiente:
+                                    <h4>Comprobante en revisión</h4>
+                                    <p>Lo enviaste el @(Model.FechaSubidaComprobante?.ToString("dd/MM/yyyy 'a las' HH:mm")). Te avisaremos con una notificación.</p>
+                                    break;
+                                case EstadoVerificacion.Rechazado:
+                                    <h4>No hemos podido verificarlo</h4>
+                                    <div class="cg-doc-reason"><strong>Motivo:</strong> @Model.MotivoRechazoComprobante</div>
+                                    <p>Sube otro documento en el que se lea bien la matrícula y el nombre del titular.</p>
+                                    break;
+                                default:
+                                    <h4>Todavía no has subido el comprobante</h4>
+                                    <p>Vale el permiso de circulación o la ficha técnica, en PDF o foto (JPG, PNG). Solo lo verá el equipo de CarGo.</p>
+                                    break;
+                            }
+
+                            @if (estado != null)
+                            {
+                                <div class="cg-doc-actions">
+                                    <a asp-action="VerComprobante" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="cg-btn cg-btn--white cg-btn--sm">Ver documento</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (esMio && estado != EstadoVerificacion.Verificado)
                     {
-                        <li>@reparacion</li>
+                        <form asp-action="SubirComprobante" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="mt-3" id="formComprobante">
+                            <label class="cg-dropzone" id="cgDropzone">
+                                <input type="file" name="comprobante" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required id="cgComprobante" />
+                                @await Html.PartialAsync("_CgIcono", "camara")
+                                <span><strong>@(estado == null ? "Elige el archivo" : "Elige otro archivo")</strong> o arrástralo aquí</span>
+                                <span id="cgComprobanteNombre">PDF, JPG o PNG · máximo 8 MB</span>
+                            </label>
+                            <div class="cg-actions mt-2">
+                                <button type="submit" class="cg-btn cg-btn--plum">@(estado == null ? "Enviar comprobante" : "Enviar de nuevo")</button>
+                            </div>
+                        </form>
                     }
-                </ul>
-            }
 
-            <h3 class="h6 mt-4 mb-1">Información adicional</h3>
-            <p class="mb-0 @(string.IsNullOrWhiteSpace(Model.InformacionAdicional) ? "text-body-secondary" : "")">
-                @(string.IsNullOrWhiteSpace(Model.InformacionAdicional) ? "Sin información adicional." : Model.InformacionAdicional)
-            </p>
-        </section>
+                    @if (esAdmin && estado == EstadoVerificacion.Pendiente)
+                    {
+                        <form asp-action="VerificarComprobante" asp-route-id="@Model.Id" method="post" class="mt-3">
+                            <input type="hidden" name="volver" value="ficha" />
+                            <div class="cg-field mb-2">
+                                <label for="motivoRechazo">Motivo (solo si lo rechazas)</label>
+                                <input id="motivoRechazo" name="motivo" class="form-control" maxlength="300" placeholder="Ej.: no se lee la matrícula" />
+                            </div>
+                            <div class="d-flex gap-2 justify-content-end">
+                                <button type="submit" name="aprobado" value="false" class="cg-btn cg-btn--danger">Rechazar</button>
+                                <button type="submit" name="aprobado" value="true" class="cg-btn cg-btn--plum">Verificar matrícula</button>
+                            </div>
+                        </form>
+                    }
+                </section>
+            }
+        </div>
     </div>
 
     <div class="cg-actions">
@@ -175,3 +281,33 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Comprobante: muestra el nombre del archivo elegido y permite arrastrarlo
+        (function () {
+            var input = document.getElementById('cgComprobante');
+            var zona = document.getElementById('cgDropzone');
+            var nombre = document.getElementById('cgComprobanteNombre');
+            if (!input || !zona) return;
+            function mostrar() {
+                if (input.files && input.files[0]) {
+                    var f = input.files[0];
+                    nombre.textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
+                    if (f.size > 8 * 1048576) nombre.textContent += ' (demasiado grande: máximo 8 MB)';
+                }
+            }
+            input.addEventListener('change', mostrar);
+            ['dragenter', 'dragover'].forEach(function (ev) {
+                zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('is-over'); });
+            });
+            ['dragleave', 'drop'].forEach(function (ev) {
+                zona.addEventListener(ev, function () { zona.classList.remove('is-over'); });
+            });
+            zona.addEventListener('drop', function (e) {
+                e.preventDefault();
+                if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; mostrar(); }
+            });
+        })();
+    </script>
+}

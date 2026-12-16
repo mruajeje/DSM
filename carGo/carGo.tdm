@@ -90,6 +90,10 @@ ConceptualModel CarGo {
             private combustible : String (0, 1);
             private fechaUltimaRevision : TimeStamp (0, 1);
             private historialReparaciones : String (0, 1);
+            private comprobanteMatricula : File (0, 1);
+            private fechaSubidaComprobante : TimeStamp (0, 1);
+            private fechaVerificacionComprobante : TimeStamp (0, 1);
+            private motivoRechazoComprobante : String (0, 1);
         }
         
         operations {
@@ -101,6 +105,8 @@ ConceptualModel CarGo {
             public actualizarFoto::Custom (p_oid : OID -> Vehiculo, p_foto : File) : Void;
             public actualizarFicha::Custom (p_oid : OID -> Vehiculo, p_numPlazas : Integer, p_numMaletas : Integer, p_aceptaViajesLargos : Boolean, p_anyoFabricacion : Integer, p_kilometraje : Integer, p_color : String, p_combustible : String, p_fechaUltimaRevision : TimeStamp, p_historialReparaciones : String) : Void;
             public marcarPrincipal::Custom (p_oid : OID -> Vehiculo, p_usuario_oid : OID -> Usuario) : Void;
+            public subirComprobante::Custom (p_oid : OID -> Vehiculo, p_usuario_oid : OID -> Usuario, p_comprobante : File) : Void;
+            public verificarComprobante::Custom (p_oid : OID -> Vehiculo, p_admin_oid : OID -> Usuario, p_aprobado : Boolean, p_motivo : String) : Void;
         }
     };
 

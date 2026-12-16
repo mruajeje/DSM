@@ -109,6 +109,7 @@ public partial class VehiculoController : Controller
             !model.PropietarioOptions.Any(option => option.Value == Convert.ToString(selectedPropietario, System.Globalization.CultureInfo.InvariantCulture)))
             ModelState.AddModelError("PropietarioId", "Selecciona un registro existente de Usuario.");
         if (model.PropietarioId is null) ModelState.AddModelError("PropietarioId", "Debes seleccionar una opción.");
+        await ComprobarMatriculaRepetidaAsync(service, model.Matricula, null);
 
         if (!ModelState.IsValid) return View(model);
 
@@ -116,7 +117,7 @@ public partial class VehiculoController : Controller
         try
         {
             model.MarcaModelo = model.MarcaModelo.Trim();
-            model.Matricula = model.Matricula.Trim().ToUpperInvariant();
+            model.Matricula = VehiculoService.NormalizarMatricula(model.Matricula);
             model.InformacionAdicional = string.IsNullOrWhiteSpace(model.InformacionAdicional)
                 ? null
                 : model.InformacionAdicional.Trim();
@@ -183,6 +184,7 @@ public partial class VehiculoController : Controller
         }
 
         var model = VehiculoAssembler.ToViewModelConFicha(entity);
+        model.Matricula = VehiculoService.FormatearMatricula(model.Matricula); // "1234 BCD", más fácil de leer
         await LoadFormOptionsAsync(model);
         return View(model);
     /*PROTECTED REGION END*/
@@ -214,13 +216,17 @@ public partial class VehiculoController : Controller
         if (model.PropietarioId is null) ModelState.AddModelError("PropietarioId", "Debes seleccionar una opción.");
 
         model.FotoUrl = entity.Foto;
+        await ComprobarMatriculaRepetidaAsync(service, model.Matricula, id);
         if (!ModelState.IsValid) return View(model);
 
         await unitOfWork.BeginTransactionAsync("MVC.Vehiculo.Edit");
         try
         {
             model.MarcaModelo = model.MarcaModelo.Trim();
-            model.Matricula = model.Matricula.Trim().ToUpperInvariant();
+            model.Matricula = VehiculoService.NormalizarMatricula(model.Matricula);
+
+            // Si cambia la matrícula, el comprobante antiguo ya no sirve: hay que subir otro
+            var matriculaAnterior = entity.Matricula;
 
             // EsPrincipal se deja como estaba: si se pide, MarcarPrincipalAsync lo cambia más abajo
             await service.ModifyAsync(id, model.MarcaModelo, model.Matricula, model.AceptaViajesLargos, entity.EsPrincipal);
@@ -229,6 +235,15 @@ public partial class VehiculoController : Controller
             entity.InformacionAdicional = string.IsNullOrWhiteSpace(model.InformacionAdicional)
                 ? null
                 : model.InformacionAdicional.Trim();
+            if (!string.Equals(matriculaAnterior, model.Matricula, StringComparison.OrdinalIgnoreCase)
+                && entity.ComprobanteMatricula != null)
+            {
+                entity.ComprobanteMatricula = null;
+                entity.FechaSubidaComprobante = null;
+                entity.FechaVerificacionComprobante = null;
+                entity.MotivoRechazoComprobante = null;
+                TempData["ErrorMessage"] = "Has cambiado la matrícula: sube otra vez el comprobante para volver a verificarla.";
+            }
 
             await service.ModifierVehiculoDefaultAsync(entity);
 

@@ -116,12 +116,38 @@ public sealed class VehiculoViewModel : IValidatableObject
                 new[] { nameof(MarcaModelo) });
         }
 
-        if (!string.IsNullOrWhiteSpace(Matricula) && Matricula.Trim().Length < 4)
+        if (!string.IsNullOrWhiteSpace(Matricula) && Matricula.Trim().Length > MaxLongitudMatricula)
         {
             yield return new ValidationResult(
-                "La matrícula debe tener al menos 4 caracteres.",
+                $"La matrícula no puede tener más de {MaxLongitudMatricula} caracteres.",
+                new[] { nameof(Matricula) });
+        }
+        else if (!string.IsNullOrWhiteSpace(Matricula) && !CarGo.Application.Services.VehiculoService.EsMatriculaValida(Matricula))
+        {
+            yield return new ValidationResult(
+                "La matrícula no tiene un formato válido. Escríbela como 1234 BCD (4 números y 3 consonantes) o, si es antigua, como A 1234 BC.",
                 new[] { nameof(Matricula) });
         }
     }
+
+    // "AB 1234 CD" es la matrícula más larga posible (con espacios): 10 caracteres
+    public const int MaxLongitudMatricula = 10;
+
+    // ----- Comprobante de matrícula (solo lectura, lo pone el servidor) -----
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public CarGo.Domain.Enums.EstadoVerificacion? EstadoComprobante { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public DateTime? FechaSubidaComprobante { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public DateTime? FechaVerificacionComprobante { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public string? MotivoRechazoComprobante { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever, Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public string? ComprobanteNombre { get; set; }
+
+    public bool MatriculaVerificada => EstadoComprobante == CarGo.Domain.Enums.EstadoVerificacion.Verificado;
+
+    // "1234BCD" -> "1234 BCD"; "A1234BC" -> "A 1234 BC"
+    public string MatriculaFormateada => CarGo.Application.Services.VehiculoService.FormatearMatricula(Matricula);
     /*PROTECTED REGION END*/
 }

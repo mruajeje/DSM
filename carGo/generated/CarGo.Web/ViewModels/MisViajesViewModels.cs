@@ -77,4 +77,5 @@ public sealed class ViajeVistaPreviaViewModel
     public int? CocheMaletas { get; set; }
     public int? CocheAnyo { get; set; }
     public int? CocheId { get; set; }
+    public EstadoVerificacion? CocheEstadoComprobante { get; set; }
 }
