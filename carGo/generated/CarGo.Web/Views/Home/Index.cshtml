@@ -169,8 +169,11 @@ else
             <!-- Rejilla fluida: 1 col móvil, 2 tablet, 3 ordenador -->
             @if (Model?.Resultados != null && Model.Resultados.Any())
             {
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-                    @foreach (var item in Model.Resultados)
+                @* Se ven 6 (3 en el móvil) y el resto con "Ver más"; primero los que salen antes *@
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3" data-paginar="6" data-paginar-movil="3">
+                    @foreach (var item in Model.Resultados
+                        .OrderBy(v => v.FechaHoraSalida < DateTime.Now ? 1 : 0)
+                        .ThenBy(v => v.FechaHoraSalida))
                     {
                         <div class="col">
                             <article class="cargo-post-card">

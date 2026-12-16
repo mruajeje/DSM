@@ -136,7 +136,8 @@
             }
             else
             {
-                <ul class="cg-result-list">
+                @* Se ven 5 (4 en el móvil) y el resto con "Ver más"; el mapa solo marca los que se ven *@
+                <ul class="cg-result-list" data-paginar="5" data-paginar-movil="4">
                     @foreach (var v in Model.Resultados)
                     {
                         <li class="cg-result" data-viaje="@v.Id" tabindex="-1">

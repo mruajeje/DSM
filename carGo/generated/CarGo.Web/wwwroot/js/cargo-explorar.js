@@ -59,15 +59,8 @@
     // ---------- Datos de cada viaje ----------
     var coords = {};         // id -> { o: [lat,lon], d: [lat,lon] }
     var puntos = [];         // puntos de salida (para encuadrar)
-    var lugares = {};        // "lat,lon" -> { pos, viajes: [] }
 
     function clave(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }
-
-    function anyadirSalida(p, v) {
-        var k = clave(p);
-        if (!lugares[k]) lugares[k] = { pos: p, viajes: [] };
-        lugares[k].viajes.push(v);
-    }
 
     function iconoSalida(n) {
         var html = '<span class="cg-dot cg-dot--o">O</span>' + (n > 1 ? '<span class="cg-dot-count">' + n + '</span>' : '');
@@ -151,25 +144,55 @@
     }
 
     // ---------- Cargar los viajes en el mapa ----------
+    var capaSalidas = L.layerGroup().addTo(mapa);
+    var datosViaje = {};     // id -> viaje (para los globos)
+    var cargado = false;
+
+    function idsVisibles() {
+        var tarjetas = document.querySelectorAll('.cg-result');
+        if (!tarjetas.length) return null; // sin lista: se enseñan todos
+        return Array.prototype.filter.call(tarjetas, function (li) { return !li.hidden; })
+            .map(function (li) { return li.dataset.viaje; });
+    }
+
+    // Puntos de salida de los viajes que se ven en la lista ("Ver más" va añadiendo)
+    function pintarSalidas(encuadrarMapa) {
+        if (!cargado) return;
+        capaSalidas.clearLayers();
+        var visibles = idsVisibles();
+        var lugares = {};
+        var pts = [];
+        Object.keys(coords).forEach(function (id) {
+            if (visibles && visibles.indexOf(id) < 0) return;
+            var p = coords[id].o, k = clave(p);
+            if (!lugares[k]) lugares[k] = { pos: p, viajes: [] };
+            lugares[k].viajes.push(datosViaje[id]);
+            pts.push(p);
+        });
+        Object.keys(lugares).forEach(function (k) {
+            var lugar = lugares[k];
+            var m = L.marker(lugar.pos, { icon: iconoSalida(lugar.viajes.length), title: 'Salida de ' + lugar.viajes.length + ' viaje(s)' })
+                .addTo(capaSalidas)
+                .bindPopup(popupLugar(lugar));
+            if (lugar.viajes.length === 1) m.on('click', function () { fijar(lugar.viajes[0].id, false); });
+        });
+        puntos = pts;
+        if (encuadrarMapa) encuadrar();
+        if (fijado != null && visibles && visibles.indexOf(fijado) < 0) fijar(null, false);
+    }
+
     async function cargar() {
         for (var i = 0; i < viajes.length; i++) {
             var v = viajes[i];
             var o = (v.oLat || v.oLon) ? [v.oLat, v.oLon] : await geocodificar(v.origen);
             var d = (v.dLat || v.dLon) ? [v.dLat, v.dLon] : await geocodificar(v.destino);
-            if (o) { anyadirSalida(o, v); puntos.push(o); }
-            if (o && d) coords[String(v.id)] = { o: o, d: d };
+            if (o && d) { coords[String(v.id)] = { o: o, d: d }; datosViaje[String(v.id)] = v; }
         }
-        Object.keys(lugares).forEach(function (k) {
-            var lugar = lugares[k];
-            var m = L.marker(lugar.pos, { icon: iconoSalida(lugar.viajes.length), title: 'Salida de ' + lugar.viajes.length + ' viaje(s)' })
-                .addTo(mapa)
-                .bindPopup(popupLugar(lugar));
-            // Si de ese punto sale un único viaje, al pulsarlo ya se ve su recorrido
-            if (lugar.viajes.length === 1) m.on('click', function () { fijar(lugar.viajes[0].id, false); });
-        });
-        encuadrar();
+        cargado = true;
+        pintarSalidas(true);
         if (fijado != null) mostrarRuta(fijado, false);
     }
+    document.addEventListener('cg:paginado', function () { pintarSalidas(true); });
     cargar();
 
     // Botón "Ver recorrido" dentro del globo de un punto con varios viajes
