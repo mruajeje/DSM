@@ -14,4 +14,8 @@
   <ItemGroup>
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
   </ItemGroup>
+
+    <ItemGroup>
+      <Content Update="wwwroot\uploads\**" Watch="false" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
 </Project>

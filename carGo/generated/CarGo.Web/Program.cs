@@ -67,6 +67,8 @@ app.UseAuthentication();
 // HARIA-WEB: SECURITY MIDDLEWARE END
 app.UseAuthorization();
 
+app.UseStaticFiles();
+ 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
