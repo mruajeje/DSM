@@ -168,7 +168,8 @@
                             </div>
 
                             <div class="col-12 col-lg-4 d-flex flex-wrap justify-content-lg-end gap-1">
-                                @if (item.Estado != EstadoResena.Aceptada)
+                                @* Solo se modera una vez: aprobar o bloquear solo sale en las pendientes (igual que en el servicio) *@
+                            @if (esPendiente)
                                 {
                                     <form asp-action="ModerarContenido" method="post" class="d-inline">
                                         @Html.AntiForgeryToken()
@@ -178,12 +179,12 @@
                                         <input type="hidden" name="p_motivo" value="Aprobada por administración" />
                                         <input type="hidden" name="returnTo" value="Gestionar" />
                                         <button type="submit" class="btn btn-sm rounded-pill text-white fw-semibold" style="background-color: var(--cargo-olive);">
-                                            @(esBloqueada ? "Desbloquear" : "Aprobar")
+                                            Aprobar
                                         </button>
                                     </form>
                                 }
 
-                                @if (!esBloqueada)
+                                @if (esPendiente)
                                 {
                                     <form asp-action="ModerarContenido" method="post" class="d-inline">
                                         @Html.AntiForgeryToken()
@@ -216,8 +217,41 @@
     </div>
 </div>
 
+@* Ventana para confirmar el borrado. La abre el botón "Eliminar" de cada reseña. *@
+<div class="modal fade" id="modalEliminarResena" tabindex="-1" aria-labelledby="modalEliminarResenaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Delete" method="post" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5 fw-bold" id="modalEliminarResenaTitulo" style="color: var(--cargo-plum);">Eliminar reseña</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="eliminarResenaId" value="" />
+                <input type="hidden" name="returnTo" value="Gestionar" />
+                <p class="mb-0">¿Seguro que quieres eliminar la reseña de <strong id="eliminarResenaAutor"></strong>? No se puede deshacer.</p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-cargo-outline px-4" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section Scripts {
     <script>
+        // Rellena la ventana de borrado con la reseña del botón pulsado
+        (function () {
+            const modal = document.getElementById('modalEliminarResena');
+            if (!modal) return;
+            modal.addEventListener('show.bs.modal', function (e) {
+                const boton = e.relatedTarget;
+                if (!boton) return;
+                document.getElementById('eliminarResenaId').value = boton.getAttribute('data-resena-id');
+                document.getElementById('eliminarResenaAutor').textContent = boton.getAttribute('data-resena-autor');
+            });
+        })();
+
         (function () {
             const input = document.getElementById('buscadorAdminResenas');
             if (!input) return;
