@@ -225,26 +225,13 @@ public static class SeedData
             var v2 = await viajeSvc.NewAsync(alicante, madrid, hoy.AddDays(2).AddHours(7), 4, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 25 }, false, true, EstadoViaje.Publicado, ana.Id);
             await viajeSvc.NewAsync(valencia, barcelona, hoy.AddDays(3).AddHours(8), 2, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 20 }, true, false, EstadoViaje.Publicado, luis.Id);
             await viajeSvc.NewAsync(murcia, alicante, hoy.AddDays(1).AddHours(18), 3, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 8 }, true, true, EstadoViaje.Publicado, luis.Id);
-            // Se publica con 1 plaza para que Luis pueda aceptar a Marta; luego se marca como finalizado
-            var v5 = await viajeSvc.NewAsync(madrid, valencia, hoy.AddDays(-5).AddHours(10), 1, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Publicado, luis.Id);
+            var v5 = await viajeSvc.NewAsync(madrid, valencia, hoy.AddDays(-5).AddHours(10), 0, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Finalizado, luis.Id);
             await viajeSvc.NewAsync(barcelona, alicante, hoy.AddDays(4).AddHours(6), 3, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 30 }, true, true, EstadoViaje.Cancelado, ana.Id);
 
             await reservaSvc.NewAsync(1, EstadoReserva.Pendiente, DateTime.Now, v1.Id, marta.Id);
-            // Las reservas aceptadas pasan por aceptarPasajero, igual que en la web: restan las plazas,
-            // añaden a Marta como pasajera del viaje, crean el pago pendiente y le mandan la notificación.
-            var r2 = await reservaSvc.NewAsync(2, EstadoReserva.Pendiente, DateTime.Now, v2.Id, marta.Id);
-            await reservaSvc.AceptarPasajeroAsync(r2.Id, ana.Id);
-
-            // Viaje ya realizado por Marta (aparece en "Viajes realizados" de Mis viajes): aceptado, pagado y finalizado
-            var r5 = await reservaSvc.NewAsync(1, EstadoReserva.Pendiente, hoy.AddDays(-8), v5.Id, marta.Id);
-            await reservaSvc.AceptarPasajeroAsync(r5.Id, luis.Id);
-            var pagoSvc = new PagoService(unitOfWorkFactory);
-            var r5Leida = await reservaSvc.ReadOIDAsync(r5.Id);
-            if (r5Leida?.Pago is not null)
-            {
-                await pagoSvc.ModifyAsync(r5Leida.Pago.Id, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = r5Leida.Pago.Monto.Cantidad }, hoy.AddDays(-6), EstadoPago.Completado);
-            }
-            await viajeSvc.ModifyAsync(v5.Id, madrid, valencia, v5.FechaHoraSalida, 0, new Dinero { Moneda = EnumMoneda.EUR, Cantidad = 18 }, false, true, EstadoViaje.Finalizado);
+            await reservaSvc.NewAsync(2, EstadoReserva.Aceptada, DateTime.Now, v2.Id, marta.Id);
+            // Viaje ya realizado por Marta (aparece en "Viajes realizados" de Mis viajes)
+            await reservaSvc.NewAsync(1, EstadoReserva.Aceptada, hoy.AddDays(-8), v5.Id, marta.Id);
 
             await notifSvc.NewAsync("Bienvenida", "Bienvenido a CarGo", DateTime.Now, false, marta.Id);
             Console.WriteLine("Demo data inserted (4 usuarios, 3 vehiculos, 6 viajes, 3 reservas).");

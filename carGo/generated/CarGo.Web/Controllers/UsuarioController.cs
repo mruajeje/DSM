@@ -1,4 +1,4 @@
-﻿// HARIA-WEB MVC managed controller
+// HARIA-WEB MVC managed controller
 /*PROTECTED REGION ID(UsuarioController_usings) ENABLED START*/
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -151,19 +151,6 @@ public partial class UsuarioController : Controller
             ModelState.AddModelError(nameof(model.Password), "Las contraseñas no coinciden.");
         }
 
-        // Coche opcional del registro: si se rellena, hacen falta la marca y una matrícula válida
-        var cocheMarca = Request.Form["MarcaModelo"].ToString().Trim();
-        var cocheMatricula = Request.Form["Matricula"].ToString().Trim();
-        var cocheInfo = Request.Form["InfoAdicional"].ToString().Trim();
-        var quiereCoche = cocheMarca.Length > 0 || cocheMatricula.Length > 0;
-        if (quiereCoche)
-        {
-            if (cocheMarca.Length == 0)
-                ModelState.AddModelError(string.Empty, "Para añadir tu coche indica también la marca y el modelo.");
-            else if (!VehiculoService.EsMatriculaValida(cocheMatricula))
-                ModelState.AddModelError(string.Empty, "La matrícula del coche debe tener 4 números y 3 consonantes (ej. 1234 BCD).");
-        }
-
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -190,34 +177,6 @@ public partial class UsuarioController : Controller
             _logger.LogError(error, "Could not create the record.");
             ModelState.AddModelError(string.Empty, "No se ha podido guardar el registro: " + error.Message);
             return View(model);
-        }
-
-        // Si ha rellenado su coche, se guarda ya: así entra directamente con el rol de conductor
-        if (quiereCoche)
-        {
-            try
-            {
-                var cocheFactory = (IUnitOfWorkFactory)HttpContext.RequestServices.GetService(typeof(IUnitOfWorkFactory))!;
-                await using var cocheUow = cocheFactory.Create();
-                var vehiculoService = new VehiculoService(cocheUow);
-                var matriculaNormal = VehiculoService.NormalizarMatricula(cocheMatricula);
-                var repetida = (await vehiculoService.ReadAllAsync())
-                    .Any(v => VehiculoService.NormalizarMatricula(v.Matricula) == matriculaNormal);
-                if (repetida)
-                {
-                    TempData["Error"] = "Tu cuenta se ha creado, pero ya hay un coche registrado con esa matrícula. Puedes añadir el tuyo desde Mis coches.";
-                }
-                else
-                {
-                    var coche = await vehiculoService.NewAsync(cocheMarca, matriculaNormal, cocheInfo.Length == 0 ? null! : cocheInfo, false, true, createdUser.Id);
-                    createdUser.Vehiculos.Add(coche);
-                }
-            }
-            catch (Exception error) when (error is not OperationCanceledException)
-            {
-                _logger.LogError(error, "La cuenta se ha creado, pero no se ha podido guardar el coche.");
-                TempData["Error"] = "Tu cuenta se ha creado, pero no se ha podido guardar el coche. Puedes añadirlo desde Mis coches.";
-            }
         }
 
         try
@@ -345,7 +304,7 @@ public partial class UsuarioController : Controller
         // Evitar que el administrador borre su propia sesión activa
         if (int.TryParse(User.Identity?.Name, out var adminId) && adminId == id)
         {
-            TempData["Error"] = "No puedes eliminar tu propia cuenta de administrador.";
+            TempData["MensajeError"] = "No puedes eliminar tu propia cuenta de administrador.";
             return RedirectToAction(nameof(Buscar));
         }
 
@@ -422,12 +381,12 @@ public partial class UsuarioController : Controller
 
             // 7. Finalmente eliminamos el usuario
             await _usuarioService.DestroyAsync(id);
-            TempData["Exito"] = "Usuario eliminado correctamente.";
+            TempData["MensajeExito"] = "Usuario eliminado correctamente.";
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al eliminar el usuario {UserId}", id);
-            TempData["Error"] = "No se pudo eliminar el usuario: " + ex.Message;
+            TempData["MensajeError"] = "No se pudo eliminar el usuario: " + ex.Message;
         }
 
         return RedirectToAction(nameof(Buscar));
