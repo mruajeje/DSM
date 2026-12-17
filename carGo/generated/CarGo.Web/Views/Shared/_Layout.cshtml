@@ -14,16 +14,23 @@
     <link rel="stylesheet" href="~/css/cargo-theme.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100 bg-body-tertiary cargo-has-dock">
-    <script>
-        // Recuerda si el menú lateral estaba abierto (antes de pintar, para que no "salte")
-        try { if (window.innerWidth >= 992 && localStorage.getItem('cgMenuAbierto') === '1') document.documentElement.classList.add('cg-side-open'); } catch (e) { }
-    </script>
 @{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     string Activo(params string[] controladores) =>
         controladores.Contains(ctrl, StringComparer.OrdinalIgnoreCase) ? "active" : "";
     var autenticado = User.Identity?.IsAuthenticated == true;
 }
+    <script>
+        // Recuerda si el menú lateral estaba abierto (solo si hay sesión iniciada)
+        try {
+            if (@autenticado.ToString().ToLower() && window.innerWidth >= 992 && localStorage.getItem('cgMenuAbierto') === '1') {
+                document.documentElement.classList.add('cg-side-open');
+            } else {
+                document.documentElement.classList.remove('cg-side-open');
+            }
+        } catch (e) { }
+    </script>
+
     @* ===================== Barra superior =====================
        Ordenador (mockup): barra blanca redondeada con el botón de menú (tres rayitas),
        el logo (siempre lleva a la página principal), "Crear Viaje", reseñas y notificaciones.
