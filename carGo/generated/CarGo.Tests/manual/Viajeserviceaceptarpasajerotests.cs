@@ -329,7 +329,6 @@ public sealed class ViajeServiceAceptarPasajeroTests
         public Task<Viaje?> ReadAsync(object id) => _inner.ReadAsync(id);
         public Task SaveAsync(Viaje entity) => _inner.SaveAsync(entity);
         public Task DeleteAsync(Viaje entity) => _inner.DeleteAsync(entity);
-        public Task<bool> HasRelatedRecordsAsync(int viajeId) => Task.FromResult(false);
 
         public Task<IReadOnlyList<Viaje>> ReadFilterByOrigenDestinoAsync(string p_origen, string p_destino) =>
             throw new NotImplementedException();

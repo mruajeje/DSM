@@ -1,4 +1,4 @@
-// HARIA-WEB MVC managed controller
+﻿// HARIA-WEB MVC managed controller
 /*PROTECTED REGION ID(ResenaController_usings) START*/
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -263,6 +263,10 @@ public partial class ResenaController : Controller
 
         if (!ModelState.IsValid) return View("Delete", new CarGo.Web.ViewModels.ResenaViewModel());
         await _resenaService.DestroyAsync(id);
+        TempData["Exito"] = "Reseña eliminada correctamente.";
+        // Desde el panel de moderación se vuelve al panel; desde el resto, a Mis reseñas
+        if (string.Equals(Request.Form["returnTo"], "Gestionar", StringComparison.OrdinalIgnoreCase))
+            return RedirectToAction("Gestionar");
         return RedirectToAction(nameof(Index));
     /*PROTECTED REGION END*/
     }

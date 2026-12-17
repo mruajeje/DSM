@@ -1,7 +1,10 @@
-using CarGo.Application.Exceptions;
+﻿using CarGo.Application.Exceptions;
 using CarGo.Domain.Enums;
 
-// Archivo nuevo (no lo genera HARIA).
+/*PROTECTED REGION ID(usingCarGo.Application.Services_Reserva_eliminarReservaPasajero) ENABLED START*/
+// references to other libraries
+/*PROTECTED REGION END*/
+
 namespace CarGo.Application.Services;
 
 public sealed partial class ReservaService
@@ -13,6 +16,7 @@ public sealed partial class ReservaService
     /// </summary>
     public async Task EliminarReservaPasajeroAsync(int p_oid, int p_pasajero_oid)
     {
+        /*PROTECTED REGION ID(CarGo.Application.Services_Reserva_eliminarReservaPasajero) ENABLED START*/
         await _unitOfWork.BeginTransactionAsync("ReservaService.EliminarReservaPasajeroAsync");
 
         try
@@ -58,5 +62,6 @@ public sealed partial class ReservaService
             await _unitOfWork.RollbackAsync();
             throw;
         }
+        /*PROTECTED REGION END*/
     }
 }

@@ -1,4 +1,4 @@
-// HARIA-WEB MVC managed controller
+﻿// HARIA-WEB MVC managed controller
 /*PROTECTED REGION ID(ViajeController_usings) START*/
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -245,7 +245,7 @@ public ViajeController(
             return View(model);
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(MisViajes)); // allí se ve el aviso y el viaje nuevo
     /*PROTECTED REGION END*/
     }
 
@@ -342,7 +342,7 @@ public ViajeController(
             return View(model);
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Details), new { id }); // vuelve a la ficha del viaje, que enseña el aviso
     /*PROTECTED REGION END*/
     }
 
@@ -396,7 +396,8 @@ public ViajeController(
                 }
             }
 
-            await _viajeService.DestroyAsync(id);
+            // Comprueba antes que no tenga reservas, pasajeros, mensajes ni reseñas (operación eliminarViaje del modelo)
+            await _viajeService.EliminarViajeAsync(id);
             TempData["SuccessMessage"] = "Viaje eliminado correctamente.";
         }
         catch (ModelException ex)
@@ -409,7 +410,7 @@ public ViajeController(
             TempData["ErrorMessage"] = "No se puede eliminar el viaje porque tiene reservas o registros asociados.";
         }
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(MisViajes)); // Mis viajes enseña el aviso de éxito o error
     /*PROTECTED REGION END*/
     }
 
